@@ -2,6 +2,24 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [28 de Noviembre, 2026] - Alineación del aviso de cuenta restringida
+- **Solicitud:** Tras probar el aviso, alinear su texto a la izquierda en lugar de justificarlo.
+- **Código:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` cambia la alineación de las alertas de error de la franja de mensajes a `left`; se conservan los márgenes interiores, el interlineado y el espacio del botón de cierre.
+- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro. La lista existente de `subir_archivos_puntuales.sh` ya contiene únicamente el SCSS de esta solicitud.
+- **Validación:** Revisión estática; compilación y prueba visual del nuevo ajuste pendientes en Vesta.
+
+## [28 de Noviembre, 2026] - Márgenes del aviso de cuenta restringida
+- **Solicitud:** Mejorar los márgenes y justificar el aviso mostrado al intentar publicar o reservar con la cuenta restringida.
+- **Código:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` aplica 14 px de separación vertical, 16 px horizontal, texto justificado y un margen para el botón de cierre a las alertas de error de la franja de mensajes del usuario. Esta regla también alcanza otras alertas de error de esa franja, sin modificar vistas ni restricciones.
+- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh` para el SCSS. El cambio anterior de `resources/js/general/mensajes.js` sigue pendiente de confirmación de subida.
+- **Validación:** Revisión estática del HTML y del alcance de los selectores; compilación y prueba visual en Vesta pendientes.
+
+## [28 de Noviembre, 2026] - Legibilidad del aviso de restricción de mediaciones
+- **Solicitud:** Agrandar el mensaje mostrado al intentar iniciar una mediación con la cuenta restringida.
+- **Código:** `packages/Reda/RedaAlojamiento/resources/js/general/mensajes.js` asigna la clase temporal `reda-error-mediacion` a los errores de envío y la elimina al cerrar el modal. `packages/Reda/RedaAlojamiento/resources/sass/main.scss` aplica al mensaje de error el tamaño de 1.6 rem y el interlineado del aviso de éxito. No se modifican la validación ni los datos.
+- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh` para los dos archivos desplegables. Los despliegues anteriores de reinicio de reservaciones y KYC siguen pendientes de confirmación y sus rutas constan en Git.
+- **Validación:** Sintaxis JavaScript, formato de diferencias y rutas de subida comprobados; pendientes compilación y prueba visual en Vesta.
+
 ## [28 de Noviembre, 2026] - Fusión de reinicio de reservaciones y KYC
 - **Solicitud:** Integrar el trabajo local de reinicio de reservaciones y mediaciones con el trabajo remoto de eliminación de verificaciones KYC.
 - **Resolución:** Se conservaron las entradas de ambos trabajos en `LOG_DESARROLLO_REDA.md` y `previo_cambios_realizados.md`. En `subir_archivos_puntuales.sh` se unieron ambas listas pendientes, sin duplicar `resources/lang/es.json` ni modificar la estructura del script.

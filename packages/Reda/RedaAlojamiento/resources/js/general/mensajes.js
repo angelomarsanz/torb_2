@@ -5,7 +5,7 @@
  * detalles de reservación. Permite verificar disputas, solicitar nuevas mediaciones
  * y enriquecer el chat original con información del plugin Reda. Al enviar una solicitud,
  * transforma el modal de espera en la notificación de resultado sin cerrarlo antes
- * y aplica un estilo temporal al aviso de éxito de la mediación.
+ * y aplica estilos temporales a los avisos de resultado de la mediación.
  */
 import { mediacionSvg } from './iconos';
 
@@ -485,12 +485,12 @@ const getModalMediacionHtml = () => {
 
     /**
      * Configura el formulario y los archivos; conserva visible el resultado hasta que el usuario lo cierre
-     * y retira el estilo de éxito de mediación al cerrar la notificación.
+     * y retira los estilos de resultado de mediación al cerrar la notificación.
      */
     const configurarEventosModal = () => {
         $(document).off('hidden.bs.modal.redaExitoMediacion', '#modal-notificacion')
             .on('hidden.bs.modal.redaExitoMediacion', '#modal-notificacion', function() {
-                $(this).removeClass('reda-exito-mediacion');
+                $(this).removeClass('reda-exito-mediacion reda-error-mediacion');
             });
 
         // Trigger para el input oculto
@@ -564,6 +564,7 @@ const getModalMediacionHtml = () => {
             } else {
                 const errorTitle = window.RedaAlojamientoJson["Error"] || "Error";
                 if (window.RedaNotificaciones && typeof window.RedaNotificaciones.notificar === 'function') {
+                    $('#modal-notificacion').addClass('reda-error-mediacion');
                     window.RedaNotificaciones.notificar(errorTitle, response.mensaje_usuario, 'error');
                 } else {
                     if (window.RedaNotificaciones && typeof window.RedaNotificaciones.ocultar === 'function') {

@@ -1,4 +1,4 @@
-/* Estilos generales frontend del plugin, incluidos el resumen de reserva y los mensajes del inbox. */
+/* Estilos frontend del plugin, incluidos el resumen de reserva y las alertas y mensajes del usuario. */
 .reda-photo-controls {
     position: absolute;
     top: 10px;
@@ -4018,6 +4018,17 @@
     }
 }
 
+/* Alertas de error de la franja de mensajes del usuario. */
+.flash-message > .row > .alert-danger.top-message-text {
+    padding: 14px 16px;
+    text-align: left;
+    line-height: 1.5;
+
+    .close {
+        margin-left: 12px;
+    }
+}
+
 /* --- ESTILOS PARA EL MODAL DE NOTIFICACIONES (FRONTEND) --- */
 #modal-notificacion {
     .modal-content {
@@ -4041,7 +4052,10 @@
         #notificacion-titulo {
             font-size: 2rem;
         }
+    }
 
+    &.reda-exito-mediacion,
+    &.reda-error-mediacion {
         #notificacion-mensaje {
             font-size: 1.6rem;
             line-height: 1.5;
