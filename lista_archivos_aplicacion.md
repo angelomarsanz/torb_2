@@ -19,6 +19,9 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     resources/views/admin/roles/add.blade.php
     resources/views/admin/roles/edit.blade.php
 
+PRUEBAS DE LA APLICACIÓN
+    tests/Feature/ReinicioReservacionesTest.php
+
 ARCHIVOS PARA LAS DIRECTRICES Y DOCUMENTACIÓN DEL PROYECTO 
 
     .github/copilot-instructions.md
@@ -46,6 +49,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Observers/ReservaObserver.php
     packages/Reda/RedaAlojamiento/src/Services/MediacionAlertaService.php
     packages/Reda/RedaAlojamiento/src/Services/ReinicioMediacionesService.php
+    packages/Reda/RedaAlojamiento/src/Services/ReinicioReservacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php
 
     packages/Reda/RedaAlojamiento/resources/sass/main.scss

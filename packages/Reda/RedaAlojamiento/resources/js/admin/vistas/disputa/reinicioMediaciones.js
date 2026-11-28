@@ -1,5 +1,5 @@
 /**
- * Controla la confirmación, la espera y los avisos de adjuntos pendientes del reinicio.
+ * Controla la confirmación, la espera y los resultados de ambos reinicios de pruebas.
  */
 (( $ ) => {
     'use strict';
@@ -33,7 +33,7 @@
         const traducciones = window.RedaAlojamientoJson || {};
         const $estado = $('#estado-reinicio');
         const $boton = $('#confirmar-reinicio');
-        const frase = 'Estoy seguro de reiniciar las mediaciones';
+        const frase = $formulario.attr('data-frase');
         let procesando = false;
 
         $('#modal-reinicio-mediaciones').on('hide.bs.modal', (evento) => {
@@ -50,7 +50,10 @@
             procesando = true;
             $boton.prop('disabled', true);
             $formulario.find('input, [data-bs-dismiss]').prop('disabled', true);
-            $estado.removeClass('text-danger').text(traducciones['Se están reiniciando las mediaciones. Por favor espere...'] || 'Se están reiniciando las mediaciones. Por favor espere...');
+            const mensajeEspera = frase === 'Estoy seguro de reiniciar las mediaciones'
+                ? (traducciones['Se están reiniciando las mediaciones. Por favor espere...'] || 'Se están reiniciando las mediaciones. Por favor espere...')
+                : (traducciones['Se están reiniciando las reservaciones y mediaciones. Por favor espere...'] || 'Se están reiniciando las reservaciones y mediaciones. Por favor espere...');
+            $estado.removeClass('text-danger').text(mensajeEspera);
             $estado.prepend($('<i class="fa fa-spinner fa-spin me-2" aria-hidden="true"></i>'));
             const respuesta = await solicitarReinicio($formulario.attr('action'), datos);
             procesando = false;
@@ -68,6 +71,16 @@
                     `${traducciones['Adjuntos pendientes de eliminar'] || 'Adjuntos pendientes de eliminar'}: ${resultado.adjuntosPendientes}`,
                     `${traducciones['Adjuntos conservados por respaldo histórico'] || 'Adjuntos conservados por respaldo histórico'}: ${resultado.adjuntosConservados}`
                 ];
+                if (resultado.reservaciones) {
+                    resumen.push(
+                        `${traducciones['Reservas y consultas'] || 'Reservas y consultas'}: ${resultado.reservaciones.reservas}`,
+                        `${traducciones['Mensajes de alojamiento'] || 'Mensajes de alojamiento'}: ${resultado.reservaciones.mensajes}`,
+                        `${traducciones['Fechas liberadas'] || 'Fechas liberadas'}: ${resultado.reservaciones.fechas}`,
+                        `${traducciones['Reseñas eliminadas'] || 'Reseñas eliminadas'}: ${resultado.reservaciones.resenas}`,
+                        `${traducciones['Billeteras reiniciadas'] || 'Billeteras reiniciadas'}: ${resultado.reservaciones.billeteras}`,
+                        `${traducciones['Comprobantes identificados'] || 'Comprobantes identificados'}: ${resultado.reservaciones.comprobantes}`
+                    );
+                }
                 $('#resultado-reinicio').text(`${respuesta.mensaje_usuario} ${resumen.join('; ')}.`);
                 $formulario.find('input').prop('disabled', true);
             } else {

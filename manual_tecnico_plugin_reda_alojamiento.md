@@ -173,6 +173,29 @@ Herramienta destructiva y deshabilitada por defecto. Solo se muestra y ejecuta c
   Declaran la bandera, las dos rutas y los datos de disponibilidad para el menú. La verificación del controlador es independiente de la visibilidad.
 - **packages/Reda/RedaAlojamiento/resources/js/admin/general/menus/menuLateralAdmin.js** y **packages/Reda/RedaAlojamiento/resources/js/admin/general/main.js**
   Insertan el submenú «Pruebas aplicación» cuando el servidor lo permite e incluyen el controlador de la pantalla en el bundle administrativo existente. Al desplegarlo, el menú desplaza solamente `.sidebar-wrapper` si el enlace «Reiniciar mediaciones» queda por debajo de su área visible; mantiene `aria-expanded` sincronizado.
+
+## Reinicio conjunto de reservaciones de alojamiento y mediaciones
+
+Es destructivo y utiliza la misma bandera, entorno y rol 1 del reinicio de mediaciones. Exige una frase distinta y una ventana sin usuarios, pagos, chat ni procesos automáticos; respalde tanto la base como los archivos antes de usarlo. No bloquea por sí mismo el resto de procesos. No revierte transferencias, pagos externos ni correos. La sincronización iCal puede volver a bloquear fechas. No afecta las reservaciones de negocios.
+
+- **packages/Reda/RedaAlojamiento/src/Services/ReinicioReservacionesService.php**
+  `reiniciar()` se ejecuta en la transacción y bloqueo del servicio de mediaciones. Elimina reservas de alojamiento y consultas, mensajes de alojamiento y sus metadatos, detalles, huéspedes, fechas bancarias, reseñas vinculadas, pagos, penalizaciones y retiros; pone a cero todas las billeteras. Elimina filas de fechas bloqueadas, incluidas las manuales y externas: también se pierden sus precios y restricciones, pero se conservan las fechas disponibles. Al eliminar en vez de marcar disponible se evita convertir un precio bloqueado en cero en una tarifa reservable. Conserva propiedades y reservaciones de negocios. `agregarComprobantes()` identifica listas JSON y nombres históricos; `agregarComprobantesHuerfanos()` inspecciona el directorio sin seguir enlaces y añade nombres con el patrón del cargador. `comprobanteEnUso()` protege referencias nuevas al reintentar la cola. No identifica ni elimina otros archivos huérfanos. Si existe `payment_logs`, no presente en el respaldo revisado, aborta hasta estudiar su estructura.
+- **packages/Reda/RedaAlojamiento/src/Services/ReinicioMediacionesService.php**
+  `reiniciar()` acepta una operación adicional que se ejecuta dentro de su transacción y bloqueo, antes de procesar la cola tras el commit. `encolarComprobante()` y `validarNombreComprobante()` limitan los comprobantes a nombres individuales; `archivoSeguro()` comprueba su ruta y rechaza enlaces simbólicos. La cola conserva archivos sin huella o cuya eliminación falle y el resultado informa los pendientes. El reinicio solo de mediaciones conserva su comportamiento anterior.
+- **packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/ReinicioMediacionesController.php**
+  `indexReservaciones()` y `reiniciarReservaciones()` ofrecen la variante conjunta; `procesar()` verifica la autorización y la frase, ejecuta ambas operaciones y limpia la caché de disponibilidad. La selección de cuentas a reactivar sigue siendo voluntaria.
+- **packages/Reda/RedaAlojamiento/routes/web.php** y **packages/Reda/RedaAlojamiento/resources/views/admin/general/main_footer.blade.php**
+  Registran las rutas GET y POST de la nueva opción y exponen su dirección al menú administrativo.
+- **packages/Reda/RedaAlojamiento/resources/views/admin/disputa/reinicio_mediaciones.blade.php**
+  La misma vista muestra advertencias y una frase de confirmación específicas para el reinicio conjunto; conserva la selección de cuentas y el modal existente.
+- **packages/Reda/RedaAlojamiento/resources/js/admin/general/menus/menuLateralAdmin.js**
+  Inserta «Reiniciar reservaciones y mediaciones» junto a «Reiniciar mediaciones», bajo la misma condición de acceso y con desplazamiento de la barra lateral.
+- **packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/reinicioMediaciones.js**
+  Reutiliza el formulario y la espera para ambas opciones, lee la frase de la vista y muestra los contadores adicionales y los adjuntos pendientes.
+- **packages/Reda/RedaAlojamiento/resources/lang/es.json**
+  Contiene las nuevas advertencias, confirmaciones, mensajes y contadores en español.
+- **tests/Feature/ReinicioReservacionesTest.php**
+  Pruebas aisladas con SQLite en memoria para el alcance acordado, rutas de comprobantes inválidas, referencias vigentes y detección de `payment_logs`. No sustituyen pruebas integrales en un entorno de desarrollo y no se han ejecutado.
 - **packages/Reda/RedaAlojamiento/resources/lang/es.json**
   Incluye los textos nuevos del modal, las advertencias y los resultados. Para el selector de pasos de mediaciones incluye su etiqueta, el mensaje para pasos no disponibles y los mensajes de la transición a revisión.
 

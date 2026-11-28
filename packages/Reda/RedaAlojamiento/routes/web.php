@@ -99,6 +99,8 @@ Route::group(['prefix' => 'admin/reda', 'middleware' => ['web', 'guest:admin']],
     Route::delete('plantillas/textos/{id}', [PlantillaTextoController::class, 'eliminar'])->whereNumber('id')->name('reda.admin.plantillas.eliminar');
     Route::get('pruebas/reiniciar-mediaciones', [ReinicioMediacionesController::class, 'index'])->name('reda.admin.pruebas.mediaciones');
     Route::post('pruebas/reiniciar-mediaciones', [ReinicioMediacionesController::class, 'reiniciar'])->name('reda.admin.pruebas.mediaciones.reiniciar');
+    Route::get('pruebas/reiniciar-reservaciones-mediaciones', [ReinicioMediacionesController::class, 'indexReservaciones'])->name('reda.admin.pruebas.reservaciones');
+    Route::post('pruebas/reiniciar-reservaciones-mediaciones', [ReinicioMediacionesController::class, 'reiniciarReservaciones'])->name('reda.admin.pruebas.reservaciones.reiniciar');
 
     // Subgrupo para Disputas (Admin)
     Route::prefix('disputas')->as('reda.admin.disputas.')->group(function () {

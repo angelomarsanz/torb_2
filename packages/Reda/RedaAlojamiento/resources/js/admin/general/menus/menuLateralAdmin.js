@@ -9,7 +9,7 @@
  * para el rol 2, e inserta el submenú en un anclaje alternativo en ese caso.
  * Convierte las plantillas de correo en un submenú de correos y textos con ícono SVG propio.
  * Actualiza dinámicamente los contadores del menú.
- * Incluye el acceso a pruebas de mediaciones cuando el servidor lo habilita para el rol 1
+ * Incluye los accesos a reinicios de pruebas cuando el servidor los habilita para el rol 1
  * y desplaza la barra lateral si la subopción queda fuera del área visible.
  */
 import { mediacionSvg } from '../../../general/iconos';
@@ -87,6 +87,8 @@ export const menuLateralAdmin = () =>
                             <ul id="submenu-pruebas-aplicacion" class="nav nav-treeview treeview-menu reda-admin-menu-hidden">
                                 <li class="nav-item"><a class="nav-link btn-menu-reinicio" href="${window.RedaAdminUser.rutaReinicioMediaciones}">
                                     <i class="nav-icon far fa-circle"></i><p>${traducciones["Reiniciar mediaciones"] || "Reiniciar mediaciones"}</p></a></li>
+                                <li class="nav-item"><a class="nav-link btn-menu-reinicio" href="${window.RedaAdminUser.rutaReinicioReservaciones}">
+                                    <i class="nav-icon far fa-circle"></i><p>${traducciones["Reiniciar reservaciones y mediaciones"] || "Reiniciar reservaciones y mediaciones"}</p></a></li>
                             </ul>
                         </li>`);
                     $(containerId).append($menuPruebas);
@@ -104,7 +106,7 @@ export const menuLateralAdmin = () =>
                         if (abrir) {
                             $subMenu.slideDown('fast', function () {
                                 const barra = $menuPruebas.closest('.sidebar-wrapper')[0];
-                                const opcion = $menuPruebas.find('.btn-menu-reinicio')[0];
+                                const opcion = $menuPruebas.find('.btn-menu-reinicio').last()[0];
                                 if (barra && opcion) {
                                     const diferencia = opcion.getBoundingClientRect().bottom - barra.getBoundingClientRect().bottom;
                                     if (diferencia > 0) barra.scrollTop += diferencia;

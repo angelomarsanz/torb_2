@@ -3,7 +3,7 @@
 /**
  * Reinicia datos inequívocos de mediación y conserva una cola durable de adjuntos pendientes.
  * Debe ejecutarse durante una ventana sin actividad de mediaciones ni de su chat.
- * Incluye solicitudes de información y archivos privados; conserva los fallos en la cola.
+ * Incluye solicitudes, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
  */
 
 namespace Reda\RedaAlojamiento\Services;
@@ -34,9 +34,10 @@ class ReinicioMediacionesService
 
     /**
      * Elimina datos en una transacción y procesa después la cola persistente de archivos.
-     * El bloqueo de MySQL impide reinicios simultáneos. Los archivos pendientes sobreviven al commit.
+     * El bloqueo de MySQL impide reinicios simultáneos. Una operación adicional opcional participa
+     * en la misma transacción; los archivos pendientes sobreviven al commit.
      */
-    public function reiniciar(array $usuarios): array
+    public function reiniciar(array $usuarios, ?callable $operacionAdicional = null): array
     {
         $bloqueo = DB::selectOne('SELECT GET_LOCK(?, 0) AS obtenido', ['reda_reinicio_mediaciones']);
         if (!$bloqueo || (int) $bloqueo->obtenido !== 1) {
@@ -44,7 +45,7 @@ class ReinicioMediacionesService
         }
 
         try {
-            $resultado = DB::transaction(function () use ($usuarios) {
+            $resultado = DB::transaction(function () use ($usuarios, $operacionAdicional) {
                 $elegibles = $this->usuariosElegibles()->whereIn('users.id', $usuarios)
                     ->lockForUpdate()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
                 if (count($elegibles) !== count($usuarios)) {
@@ -111,13 +112,34 @@ class ReinicioMediacionesService
                 $avisos = DB::table('usuarios_avisos_mediaciones')->delete();
                 $cantidadDisputas = DB::table('disputas')->delete();
 
-                return compact('cantidadDisputas', 'cantidadMensajes', 'alertas', 'avisos', 'reactivados', 'adjuntosConservados', 'solicitudes');
+                $resultado = compact('cantidadDisputas', 'cantidadMensajes', 'alertas', 'avisos', 'reactivados', 'adjuntosConservados', 'solicitudes');
+                if ($operacionAdicional !== null) {
+                    $resultado['reservaciones'] = $operacionAdicional();
+                }
+                return $resultado;
             });
 
             $resultado['adjuntosPendientes'] = $this->procesarAdjuntos();
             return $resultado;
         } finally {
             DB::selectOne('SELECT RELEASE_LOCK(?) AS liberado', ['reda_reinicio_mediaciones']);
+        }
+    }
+
+    /** Encola un comprobante identificado por nombre, sin aceptar rutas ni caracteres de control. */
+    public function encolarComprobante(string $nombre): void
+    {
+        $this->validarNombreComprobante($nombre);
+        $this->encolarAdjunto('reserva:' . $nombre);
+    }
+
+    /** Comprueba que el nombre sea un único componente de archivo. */
+    private function validarNombreComprobante(string $nombre): void
+    {
+        if ($nombre === '' || $nombre === '.' || $nombre === '..'
+            || str_contains($nombre, '/') || str_contains($nombre, '\\')
+            || preg_match('/[\x00-\x1f\x7f]/', $nombre)) {
+            throw new RuntimeException('Se encontró un nombre de comprobante no válido.');
         }
     }
 
@@ -153,7 +175,12 @@ class ReinicioMediacionesService
     /** Rechaza rutas fuera de las áreas previstas y enlaces simbólicos en sus componentes. */
     private function archivoSeguro(string $ruta): ?string
     {
-        if (str_starts_with($ruta, 'privado:')) {
+        if (str_starts_with($ruta, 'reserva:')) {
+            $nombre = substr($ruta, strlen('reserva:'));
+            $this->validarNombreComprobante($nombre);
+            $ruta = 'uploads/booking/' . $nombre;
+            $actual = rtrim(public_path(), DIRECTORY_SEPARATOR);
+        } elseif (str_starts_with($ruta, 'privado:')) {
             $ruta = substr($ruta, strlen('privado:'));
             if (!preg_match('#^reda/mediaciones/informacion/[0-9]+/[A-Za-z0-9_-]+\\.[A-Za-z0-9]+$#D', $ruta)) {
                 throw new RuntimeException('Ruta privada de adjunto no válida.');
@@ -189,8 +216,14 @@ class ReinicioMediacionesService
     {
         foreach (AdjuntoMediacionPendiente::orderBy('id')->get() as $pendiente) {
             try {
-                if (!str_starts_with($pendiente->ruta, 'privado:') && Schema::hasTable('disputas_respaldo')) {
+                if (!str_starts_with($pendiente->ruta, 'privado:')
+                    && !str_starts_with($pendiente->ruta, 'reserva:')
+                    && Schema::hasTable('disputas_respaldo')) {
                     throw new RuntimeException('Existe disputas_respaldo; se conservan los adjuntos por precaución.');
+                }
+                if (str_starts_with($pendiente->ruta, 'reserva:')
+                    && (new ReinicioReservacionesService())->comprobanteEnUso(substr($pendiente->ruta, strlen('reserva:')))) {
+                    throw new RuntimeException('El comprobante está referenciado por una reserva o mensaje de pago.');
                 }
                 $archivo = $this->archivoSeguro($pendiente->ruta);
                 if ($archivo !== null) {

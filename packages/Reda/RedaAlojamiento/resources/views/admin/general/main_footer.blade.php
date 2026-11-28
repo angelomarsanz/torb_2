@@ -57,7 +57,8 @@
         kycPendientes: {{ (int) $kycPendientes }},
         esAdminTotal: {{ ($roleIdActual === 1 || in_array($roleNombreNorm, ['admin'])) ? 'true' : 'false' }},
         reinicioMediacionesHabilitado: {{ (config('reda-alojamiento.reinicio_mediaciones_habilitado') === true && app()->environment(['local', 'development', 'dev']) && $adminActual && \DB::table('role_admin')->where('admin_id', $adminActual->id)->where('role_id', 1)->exists()) ? 'true' : 'false' }},
-        rutaReinicioMediaciones: @json(route('reda.admin.pruebas.mediaciones'))
+        rutaReinicioMediaciones: @json(route('reda.admin.pruebas.mediaciones')),
+        rutaReinicioReservaciones: @json(route('reda.admin.pruebas.reservaciones'))
     };
 </script>
 
