@@ -1,8 +1,14 @@
 # Documentación de Archivos del Plugin RedaAlojamiento
 
+## Documentación y manifiesto de subida
+
+Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
+
 ## Plantillas de textos y mensaje de pago por transferencia
 
 El permiso `manage_email_template` controla tanto la visibilidad del menú como todas las operaciones administrativas. «Mensaje al anfitrión» contiene dos grupos independientes: **Reserva inicial** (`mensaje_reserva`) y **Confirmación de pago** (`mensaje_anfitrion`). Las opciones se ordenan por `orden` e ID dentro de cada grupo; la primera se selecciona si el huésped no tiene una nota previa. Las plantillas ya existentes permanecen en confirmación. El nuevo grupo empieza vacío y, hasta que el administrador cree opciones, el huésped escribe su mensaje manualmente.
+
+Un tercer grupo independiente, **Respuestas de mediación** (`mensaje_mediacion`), permite crear respuestas rápidas desde Plantillas → Textos con el mismo permiso administrativo. El chat del administrador o agente autorizado muestra las opciones por `orden` e ID, pero comienza vacío: se eligen manualmente y, si ya hay un borrador, pide confirmación antes de reemplazarlo. Las respuestas son editables, se envían manualmente en texto plano y no sustituyen variables automáticas. Si no existen opciones, el chat sigue admitiendo texto manual. Enter envía y Shift+Enter agrega una línea.
 
 El editor guarda HTML, pero el huésped recibe y envía texto plano: se conservan saltos y viñetas, no los estilos visuales. Las variables son `{anfitrion}`, `{huesped}`, `{alojamiento}`, `{llegada}`, `{salida}`, `{adultos}`, `{ninos}`, `{total_personas}`, `{pais}` y `{metodo_pago}`. El total es la suma del mismo desglose de adultos y niños utilizado en el mensaje. El país y el método corresponden a los valores elegidos en la pantalla inicial y, en confirmación, a los datos guardados en sesión; si no existen se muestra «No seleccionado». En una solicitud sin selectores tampoco se reutilizan datos anteriores. Cuando el huésped modifica el texto, se considera personalizado y los cambios de selección no lo sobrescriben. Para una reserva existente se usa su desglose persistido; el helper preexistente considera a todos adultos si no existe dicho desglose. La nota admite hasta 10.000 caracteres.
 
@@ -16,13 +22,13 @@ El procesador original coloca las imágenes en `public/uploads/booking`: el nuev
   `up()` crea las tablas auxiliares `plantillas_textos` y `mensajes_pagos`; sus campos son nulos salvo ID. `down()` impide la reversión si cualquiera contiene registros.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/PlantillaTexto.php`
-  Modelo de nombre, contenido HTML, contexto y orden de las opciones. Las constantes `CONTEXTO_RESERVA` y `CONTEXTO_PAGO` identifican los grupos sin cambiar tablas existentes.
+  Modelo de nombre, contenido HTML, contexto y orden de las opciones. Las constantes `CONTEXTO_RESERVA`, `CONTEXTO_PAGO` y `CONTEXTO_MEDIACION` identifican los grupos sin cambiar tablas existentes.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/MensajePago.php`
   Modelo del mensaje íntegro, reserva real, identificador del mensaje y nombres de comprobantes.
 
 ### `packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php`
-  `opcionesPago($usarDatosPago)` verifica la reserva existente cuando corresponde, obtiene el desglose, suma adultos y niños para `{total_personas}` y filtra las plantillas según la pantalla. En reserva inicial usa `formatearFechaReserva()` para convertir las fechas válidas a `dd/mm/AAAA` sin alterar la sesión; el formato no reconocido produce un error explícito. Para confirmación obtiene el nombre del país y de la pasarela desde las selecciones guardadas en sesión y conserva las fechas originales; devuelve además el texto con las variables de pago para que el selector inicial pueda actualizarlas. `textoPlano()` elimina etiquetas y conserva saltos y viñetas.
+  `opcionesPago($usarDatosPago)` verifica la reserva existente cuando corresponde, obtiene el desglose, suma adultos y niños para `{total_personas}` y filtra las plantillas según la pantalla. En reserva inicial usa `formatearFechaReserva()` para convertir las fechas válidas a `dd/mm/AAAA` sin alterar la sesión; el formato no reconocido produce un error explícito. Para confirmación obtiene el nombre del país y de la pasarela desde las selecciones guardadas en sesión y conserva las fechas originales; devuelve además el texto con las variables de pago para que el selector inicial pueda actualizarlas. `opcionesMediacion()` devuelve solo respuestas de mediación ordenadas; `textoPlano()` elimina etiquetas y conserva saltos y viñetas.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/PlantillaTextoController.php`
   `autorizar()` comprueba el permiso; `index()` valida el contexto, pagina diez opciones y permite seleccionar una; `guardar()` valida y persiste dentro del contexto elegido; `eliminar()` valida el contexto y elimina únicamente la opción de ese grupo.
@@ -37,7 +43,7 @@ El procesador original coloca las imágenes en `public/uploads/booking`: el nuev
   `mostrar()` verifica el mensaje, la reserva, sus participantes y la ruta real antes de entregar un archivo, con cabeceras sin caché.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php`
-  Vista adaptable con enlaces a los dos grupos independientes, listado paginado, selección y edición de opciones, orden y referencia de variables, incluidos `{pais}`, `{metodo_pago}` y `{total_personas}`; comunica que el mensaje se enviará en texto plano y advierte cuando el pago aún no tiene selección.
+  Vista adaptable con enlaces a los tres grupos independientes, listado paginado, selección y edición de opciones, orden y referencia de variables para reserva y pago. El grupo de mediación informa que no hay variables automáticas y que las respuestas se envían como texto plano.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js`
   `iniciarEditor()` configura CKEditor con negritas, cursivas, listas y alineación. El archivo gestiona confirmación de eliminación y espera al navegar o enviar.
@@ -65,10 +71,10 @@ El procesador original coloca las imágenes en `public/uploads/booking`: el nuev
   En `boot()` sustituye únicamente las acciones de finalización y callback de pasarela por el controlador extendido del plugin.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` y `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
-  Definen respectivamente la distribución adaptable de tres columnas del editor, la máscara del ícono de plantillas que hereda el color del menú, y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
+  Definen respectivamente la distribución adaptable del editor, la máscara del ícono de plantillas, el campo multilínea y los saltos del chat administrativo; y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
-  Agrega los textos en español de la interfaz y los errores de plantillas y pago.
+  Agrega los textos en español de la interfaz, las respuestas de mediación y los errores de plantillas y pago.
 
 ### `webpack.mix.js`
   Integra el nuevo JavaScript administrativo en la compilación del plugin. La migración, compilación y pruebas funcionales se realizan exclusivamente en Vesta.
@@ -118,7 +124,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `getMessages()` exige que el usuario participe en la reserva antes de entregar el historial.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php`
-  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes.
+  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Entrega al chat autorizado las respuestas rápidas del grupo de mediación, sin modificar los mensajes guardados.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/DisputaController.php`
   `obtenerDisputasPaginadas()` incorpora archivos privados autorizados, cantidad de correos pendientes y localización de la mediación en el filtro de espera.
@@ -127,7 +133,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `obtenerDisputasPaginadas()` muestra los archivos privados propios, filtra avisos ajenos del contador y reconoce el estado persistido en español.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js`
-  `abrirSolicitudInformacion()` construye el formulario, controla asignación y muestra la confirmación y eventual renovación de plazos. Los manejadores cambian a la pestaña de espera y permiten reintentar correos. `generarListaAdjuntosHtml()` y `abrirMediaViewer()` reconocen y muestran archivos privados, y el chat escapa el texto de los mensajes.
+  `abrirSolicitudInformacion()` construye el formulario, controla asignación y muestra la confirmación y eventual renovación de plazos. Los manejadores cambian a la pestaña de espera y permiten reintentar correos. `generarListaAdjuntosHtml()` y `abrirMediaViewer()` reconocen y muestran archivos privados. `abrirMensajesMediacion()` carga las respuestas junto a los mensajes; el selector no preselecciona ninguna, confirma el reemplazo de borradores y permite editar antes de enviar. `renderizarMensajes()` escapa el texto y conserva los saltos.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js`
   `generarListaAdjuntosHtml()` y `abrirMediaViewer()` muestran archivos propios, incluso PDF con rutas autenticadas; `renderizarMensajes()` escapa el contenido.
@@ -297,7 +303,7 @@ Es destructivo y utiliza la misma bandera, entorno y rol 1 del reinicio de media
 ... (resto del archivo)
 
 - **packages/Reda/RedaAlojamiento/resources/views/admin/disputa/index.blade.php**
-  Vista de administración para el listado y gestión de mediaciones (Disputas). Esta interfaz permite a los administradores visualizar todos los casos de mediación, filtrarlos por estado, realizar seguimiento del progreso mediante una línea de tiempo y acceder a los chats de comunicación entre las partes involucradas.
+  Vista de administración para el listado y gestión de mediaciones (Disputas). Permite visualizar y filtrar casos, seguir su progreso y acceder al chat, cuyo selector de respuestas rápidas y campo multilínea permiten editar el mensaje antes de enviarlo.
 
 ### JavaScript (Vistas)
 - **packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js**
@@ -317,7 +323,7 @@ Es destructivo y utiliza la misma bandera, entorno y rol 1 del reinicio de media
   Script encargado de inyectar o actualizar el botón de "Reservar" / "Ver reserva" en las tarjetas de inmuebles de toda la aplicación (Home, Detalle de Propiedad y Mis Viajes). Utiliza una lógica centralizada basada en una "Lista Blanca" proporcionada por el servidor, asegurando consistencia absoluta entre las tres vistas. Implementa una jerarquía de decisión donde la vigencia de la fecha tiene prioridad máxima, permitiendo revertir botones a "Reservar" si la estancia ya concluyó. Incluye protecciones contra recursividad infinita mediante *debouncing*.
 
 - **packages/Reda/RedaAlojamiento/resources/js/general/mensajes.js**
-  Script de integración general para funcionalidades de mediación. Este archivo se encarga de inyectar la lógica de mediación en vistas preexistentes del proyecto principal, como el Inbox (chat general) y la barra lateral de detalles de reservación. Permite verificar disputas, solicitar nuevas mediaciones y enriquecer el chat original con información del plugin Reda. `guardarMediacionReda()` conserva el `mensaje_usuario` recibido en errores HTTP, incluido el 403 de acciones restringidas. En `configurarEventosModal()` el resultado de la solicitud reemplaza el contenido del modal de espera sin ejecutar antes su cierre diferido; la notificación permanece abierta hasta que el usuario la cierre. Se aplica `reda-exito-mediacion` o `reda-error-mediacion` para ampliar el texto del resultado y ambas se retiran al cerrar el modal compartido. Si no está disponible `notificar()`, se oculta la espera y se usa una alerta alternativa.
+  Script de integración general para funcionalidades de mediación. Este archivo se encarga de inyectar la lógica de mediación en vistas preexistentes del proyecto principal, como el Inbox (chat general) y la barra lateral de detalles de reservación. Permite verificar disputas, solicitar nuevas mediaciones y enriquecer el chat original con información del plugin Reda. `renderizarMensajesEnriquecidosInbox()` escapa el mensaje como texto y conserva sus saltos. `guardarMediacionReda()` conserva el `mensaje_usuario` recibido en errores HTTP, incluido el 403 de acciones restringidas. En `configurarEventosModal()` el resultado de la solicitud reemplaza el contenido del modal de espera sin ejecutar antes su cierre diferido; la notificación permanece abierta hasta que el usuario la cierre. Se aplica `reda-exito-mediacion` o `reda-error-mediacion` para ampliar el texto del resultado y ambas se retiran al cerrar el modal compartido. Si no está disponible `notificar()`, se oculta la espera y se usa una alerta alternativa.
 
 - **packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js**
   Script para la gestión y reestructuración del menú lateral y dashboard del usuario. Este archivo se encarga de inyectar dinámicamente las opciones del plugin REDA en el sidebar (escritorio y móvil) y añadir la tarjeta de "Negocios" en el tablero principal (Dashboard). Implementa la lógica de submenús colapsables para Alojamientos y Reseñas, e integra el contador dinámico de mediaciones activas.

@@ -22,7 +22,7 @@ class PlantillaTextoController extends Controller
     public function index(Request $solicitud)
     {
         $this->autorizar();
-        $solicitud->validate(['contexto' => ['sometimes', 'required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA]]);
+        $solicitud->validate(['contexto' => ['sometimes', 'required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA . ',' . PlantillaTexto::CONTEXTO_MEDIACION]]);
         $contexto = $solicitud->query('contexto', PlantillaTexto::CONTEXTO_PAGO);
         $plantillas = PlantillaTexto::where('contexto', $contexto)
             ->orderBy('orden')->orderBy('id')->paginate(10)->withQueryString();
@@ -38,7 +38,7 @@ class PlantillaTextoController extends Controller
         $this->autorizar();
         $datos = $solicitud->validate([
             'id' => ['nullable', 'integer', 'min:1'],
-            'contexto' => ['required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA],
+            'contexto' => ['required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA . ',' . PlantillaTexto::CONTEXTO_MEDIACION],
             'nombre' => ['required', 'string', 'max:191'],
             'contenido' => ['required', 'string', 'max:100000'],
             'orden' => ['required', 'integer', 'min:0', 'max:999999'],
@@ -60,7 +60,7 @@ class PlantillaTextoController extends Controller
     {
         $this->autorizar();
         $datos = $solicitud->validate([
-            'contexto' => ['required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA],
+            'contexto' => ['required', 'in:' . PlantillaTexto::CONTEXTO_PAGO . ',' . PlantillaTexto::CONTEXTO_RESERVA . ',' . PlantillaTexto::CONTEXTO_MEDIACION],
         ]);
         PlantillaTexto::where('contexto', $datos['contexto'])->findOrFail($id)->delete();
         return redirect()->route('reda.admin.plantillas.textos', ['contexto' => $datos['contexto']])

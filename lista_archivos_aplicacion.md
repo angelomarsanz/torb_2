@@ -21,12 +21,15 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/ReinicioReservacionesTest.php
+    tests/Feature/RespuestasMediacionTest.php
 
 ARCHIVOS PARA LAS DIRECTRICES Y DOCUMENTACIÓN DEL PROYECTO 
 
     .github/copilot-instructions.md
     manual_tecnico_plugin_reda_alojamiento.md
     LOG_DESARROLLO_REDA.md
+    previo_cambios_realizados.md
+    lista_archivos_aplicacion.md
     registrar_sesion.sh
 
 ARCHIVOS PARA SUBIR LOS CAMBIOS AL SERVIDOR Y COMPILAR 

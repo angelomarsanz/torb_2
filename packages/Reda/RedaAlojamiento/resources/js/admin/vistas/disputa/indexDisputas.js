@@ -4,7 +4,7 @@
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
  * gestionar mensajes entre las partes y visualizar documentos adjuntos (fotos/PDFs).
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
- * permite cambiar el paso a «En revisión» y solicitar información con plazo y correos reintentables.
+ * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo.
  */
 import {
     todosSvg,
@@ -585,7 +585,7 @@ import {
     };
 
     /**
-     * Renderiza burbujas de chat enriquecidas con fotos y roles en el modal de mensajes.
+     * Renderiza burbujas con fotos y roles, escapando el mensaje y conservando sus saltos.
      * @param {Array} mensajes - Lista de objetos de mensaje.
      * @param {object} booking - Datos de la reserva relacionada.
      * @param {number} currentUserId - ID del usuario administrador actual.
@@ -616,7 +616,7 @@ import {
                     <div class="d-flex flex-column msg-bubble-container">
                         <div class="msg-admin p-2 px-3">
                             <span class="d-block text-10 fw-700 text-uppercase mb-1 opacity-75">${nombreSender} (${roleSender})</span>
-                            <p class="m-0 text-13">${$('<div>').text(m.message || '').html()}</p>
+                            <p class="m-0 text-13 reda-texto-chat-admin">${$('<div>').text(m.message || '').html()}</p>
                         </div>
                         <div class="time-admin text-10 mt-1 opacity-50">
                             ${m.created_at_humans || m.created_time || ''}
@@ -842,7 +842,7 @@ import {
     };
 
     /**
-     * Prepara y muestra el modal de conversación para un caso de mediación.
+     * Prepara el chat y sus respuestas rápidas para una mediación, sin precargar mensajes.
      * @param {number|string} bookingId - ID de la reservación.
      * @param {number|string} disputaId - ID de la mediación.
      */
@@ -855,13 +855,23 @@ import {
         container.html('<div class="text-center py-5"><div class="spinner-border text-success" role="status"></div></div>');
         $('#btn-enviar-mensaje-admin').attr('data-booking-id', bookingId);
         $('#input-mensaje-admin').val('');
+        const $respuestas = $('#reda-respuestas-rapidas');
+        $respuestas.empty().append($('<option value=""></option>').text(trans["Seleccione una respuesta rápida"] || "Seleccione una respuesta rápida")).prop('disabled', true);
 
         const bsModal = new bootstrap.Modal(modalElement, { focus: false });
         bsModal.show();
 
         const data = await obtenerMensajesMediacion(bookingId);
+        if (String($('#btn-enviar-mensaje-admin').attr('data-booking-id')) !== String(bookingId)) return;
         if (data.success) {
             const b = data.respuesta.booking;
+            data.respuesta.respuestas_rapidas.forEach((opcion) => {
+                $respuestas.append($('<option></option>').val(String(opcion.id)).text(opcion.nombre).data('texto', opcion.texto));
+            });
+            if (!data.respuesta.respuestas_rapidas.length) {
+                $respuestas.find('option:first').text(trans["No hay respuestas rápidas configuradas"] || "No hay respuestas rápidas configuradas");
+            }
+            $respuestas.prop('disabled', data.respuesta.respuestas_rapidas.length === 0);
 
             // Configurar receptores en el dropdown
             $('#send-to-turista').attr('data-id', b.user_id);
@@ -1724,9 +1734,24 @@ import {
                 }
             });
 
-            // Enviar mensaje al presionar Enter
+            // Aplicar la respuesta solo tras confirmar el reemplazo de un borrador.
+            $(document).on('change', '#reda-respuestas-rapidas', function () {
+                const $selector = $(this);
+                const $mensaje = $('#input-mensaje-admin');
+                const texto = $selector.find(':selected').data('texto');
+                if (typeof texto !== 'string') return;
+                const trans = window.RedaAlojamientoJson || {};
+                if ($mensaje.val().trim() && !window.confirm(trans["¿Reemplazar el mensaje que está escribiendo?"] || "¿Reemplazar el mensaje que está escribiendo?")) {
+                    $selector.val('');
+                    return;
+                }
+                $mensaje.val(texto).trigger('input').trigger('focus');
+                $selector.val('');
+            });
+
+            // Enter envía; Shift+Enter permite escribir varias líneas.
             $(document).off('keydown', '#input-mensaje-admin').on('keydown', '#input-mensaje-admin', function(e) {
-                if (e.which === 13) {
+                if (e.which === 13 && !e.shiftKey && !e.originalEvent?.isComposing) {
                     e.preventDefault();
                     e.stopPropagation();
                     $('#btn-enviar-mensaje-admin').click();

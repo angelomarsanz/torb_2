@@ -1521,6 +1521,7 @@
     padding-top: 15px;
 
     .cht_msg_admin {
+        resize: vertical;
         border-radius: 20px;
         padding: 10px 15px;
         border: 1px solid #ddd;
@@ -1543,6 +1544,11 @@
             filter: brightness(1.1);
         }
     }
+}
+
+.reda-texto-chat-admin {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 #select-receptor-reda {

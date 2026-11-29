@@ -1,6 +1,6 @@
 <?php
 
-/** Administra los chats administrativos y protege las solicitudes privadas de otras mediaciones. */
+/** Administra los chats administrativos, sus respuestas rápidas y las solicitudes privadas de mediación. */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\Admin\Disputa;
 
@@ -13,6 +13,7 @@ use App\Models\Admin;
 use Reda\RedaAlojamiento\Models\Disputa\Disputa;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeDeMediacion;
+use Reda\RedaAlojamiento\Services\PlantillasTextoService;
 use Auth;
 use Validator;
 use Illuminate\Support\Facades\Log;
@@ -21,9 +22,9 @@ use Illuminate\Support\Facades\DB;
 class MensajeController extends Controller
 {
     /**
-     * Obtiene los mensajes de una mediación autorizada sin marcar como leídos los avisos privados a usuarios.
+     * Obtiene mensajes y respuestas rápidas de una mediación autorizada sin marcar avisos privados.
      */
-    public function getMessages($booking_id)
+    public function getMessages($booking_id, PlantillasTextoService $servicio)
     {
         $booking = Bookings::with(['users', 'host'])->find($booking_id);
         if (!$booking) {
@@ -177,6 +178,7 @@ class MensajeController extends Controller
         }
 
         $disputa = $disputas->get($booking_id);
+        $plantillas = $servicio->opcionesMediacion();
 
         return response()->json([
             'success' => true,
@@ -186,6 +188,7 @@ class MensajeController extends Controller
                 'messages' => $messages,
                 'booking' => $booking,
                 'disputa' => $disputa,
+                'respuestas_rapidas' => $plantillas,
                 'current_user_id' => Auth::guard('admin')->id()
             ],
             'code' => 200

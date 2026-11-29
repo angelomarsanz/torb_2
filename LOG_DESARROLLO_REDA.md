@@ -2,6 +2,19 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [29 de Noviembre, 2026] - Documentación en la subida puntual
+- **Solicitud:** Incluir en las subidas los archivos de documentación y control modificados fuera de `documentacion-torbian-2`; excluir la documentación dentro de esa carpeta.
+- **Cambios:** `.github/copilot-instructions.md` precisa la regla; `lista_archivos_aplicacion.md` incorpora los documentos de control que faltaban en su categoría; `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro documentan el ajuste. Se actualiza únicamente la lista de `subir_archivos_puntuales.sh`.
+- **Antecedente:** Los archivos de aplicación de respuestas rápidas de mediación siguen pendientes de subida y validación en Vesta. No se ejecutó ningún script de subida.
+
+## [29 de Noviembre, 2026] - Respuestas rápidas de mediación
+- **Solicitud y decisiones:** Crear opciones de respuesta para el chat administrativo de mediaciones. El usuario eligió mantener el mensaje vacío, seleccionar manualmente y pedir confirmación antes de reemplazar un borrador. Las opciones se ordenan por `orden` e ID; ninguna se aplica automáticamente.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261129-1722.sql`, cabecera 16:22:27. Contiene dos mediaciones abiertas sin agente asignado, tres plantillas en otros contextos y tablas de mensajes, metadatos y reservas. Se reutiliza la columna `contexto` sin modificar registros ni estructuras.
+- **Plantillas:** `packages/Reda/RedaAlojamiento/src/Models/PlantillaTexto.php`, `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/PlantillaTextoController.php`, `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` y `packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php` habilitan el grupo independiente «Respuestas de mediación»; conserva el permiso `manage_email_template`, la paginación y la conversión a texto plano. No incorpora variables automáticas.
+- **Chat:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php` entrega las respuestas en la consulta del chat después de la autorización existente. `packages/Reda/RedaAlojamiento/resources/views/admin/disputa/index.blade.php`, `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` y `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` incorporan el selector, edición multilínea y visualización de saltos. Enter envía y Shift+Enter agrega una línea. `packages/Reda/RedaAlojamiento/resources/js/general/mensajes.js` escapa el mensaje del inbox dinámico y conserva sus saltos. `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Prueba y documentación:** `tests/Feature/RespuestasMediacionTest.php` contempla separación, orden, conversión y ausencia de opciones con SQLite en memoria. Se actualizaron `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. No se ejecutó SQL ni se modificaron datos históricos.
+- **Validación:** Sintaxis PHP, JavaScript y JSON comprobadas; pruebas automatizadas y funcionales y compilación pendientes en Vesta.
+
 ## [28 de Noviembre, 2026] - Alineación del aviso de cuenta restringida
 - **Solicitud:** Tras probar el aviso, alinear su texto a la izquierda en lugar de justificarlo.
 - **Código:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` cambia la alineación de las alertas de error de la franja de mensajes a `left`; se conservan los márgenes interiores, el interlineado y el espacio del botón de cierre.

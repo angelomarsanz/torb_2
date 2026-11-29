@@ -1,6 +1,6 @@
 <?php
 
-/** Convierte plantillas a texto plano y resuelve variables de reserva y pago, incluidas fechas visibles. */
+/** Resuelve plantillas de reserva y pago y prepara respuestas de mediación en texto plano. */
 namespace Reda\RedaAlojamiento\Services;
 
 use App\Models\Properties;
@@ -67,6 +67,15 @@ class PlantillasTextoService
                     'pais' => $variablesPago['{pais}'],
                     'metodo_pago' => $variablesPago['{metodo_pago}'],
                 ];
+            })->all();
+    }
+
+    /** Devuelve las respuestas de mediación en orden, sin estilos ni plantillas de otros contextos. */
+    public function opcionesMediacion(): array
+    {
+        return PlantillaTexto::where('contexto', PlantillaTexto::CONTEXTO_MEDIACION)
+            ->orderBy('orden')->orderBy('id')->get()->map(function (PlantillaTexto $plantilla) {
+                return ['id' => $plantilla->id, 'nombre' => $plantilla->nombre, 'texto' => $this->textoPlano($plantilla->contenido)];
             })->all();
     }
 

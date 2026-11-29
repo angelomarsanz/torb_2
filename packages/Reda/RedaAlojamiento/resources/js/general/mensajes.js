@@ -5,7 +5,8 @@
  * detalles de reservación. Permite verificar disputas, solicitar nuevas mediaciones
  * y enriquecer el chat original con información del plugin Reda. Al enviar una solicitud,
  * transforma el modal de espera en la notificación de resultado sin cerrarlo antes
- * y aplica estilos temporales a los avisos de resultado de la mediación.
+ * y aplica estilos temporales a los avisos de resultado de la mediación. Escapa el texto
+ * de mensajes del inbox dinámico y conserva sus saltos de línea.
  */
 import { mediacionSvg } from './iconos';
 
@@ -205,7 +206,7 @@ const getModalMediacionHtml = () => {
 
     /**
      * Reemplaza el contenido del Inbox original por burbujas de chat enriquecidas del plugin Reda.
-     * Ajusta roles, fotos y estados de lectura (check/doble check).
+     * Ajusta roles, fotos y estados de lectura; escapa mensajes y conserva sus saltos.
      * @param {Array<Object>} mensajes - Lista de objetos de mensaje con metadatos.
      * @param {Object} booking - Datos de la reservación asociada.
      * @param {number} currentUserId - ID del usuario autenticado en la sesión.
@@ -250,7 +251,7 @@ const getModalMediacionHtml = () => {
                     <div class="d-flex flex-column msg-bubble-container">
                         <div class="msg-reda shadow-sm p-2 px-3">
                             <span class="d-block text-10 font-weight-700 text-uppercase mb-1 opacity-75">${nombreSender} (${roleSender})</span>
-                            <p class="m-0 text-13">${m.message}</p>
+                            <p class="m-0 text-13 reda-mensaje-texto">${$('<div>').text(m.message || '').html()}</p>
                         </div>
                         <div class="time-reda text-10 mt-1 opacity-50">
                             ${m.created_at_humans || m.created_time || ''}

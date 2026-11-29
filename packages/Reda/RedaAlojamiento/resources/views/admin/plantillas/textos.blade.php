@@ -1,4 +1,4 @@
-{{-- Editor de opciones independientes para reserva y pago; los mensajes se envían en texto plano. --}}
+{{-- Editor de opciones independientes para reserva, pago y mediación; se envían en texto plano. --}}
 @extends('admin.template')
 
 @section('main')
@@ -18,12 +18,13 @@
         <div class="reda-plantillas-disposicion">
             <aside class="card reda-plantillas-lista">
                 <div class="card-body">
-                    <h2 class="h5">{{ __('Mensaje al anfitrión') }}</h2>
+                    <h2 class="h5">{{ __('Tipos de texto') }}</h2>
                     <div class="list-group mb-3">
                         <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA]) }}">{{ __('Reserva inicial') }}</a>
                         <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_PAGO ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_PAGO]) }}">{{ __('Confirmación de pago') }}</a>
+                        <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION]) }}">{{ __('Respuestas de mediación') }}</a>
                     </div>
-                    <h3 class="h6">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? __('Reserva inicial') : __('Confirmación de pago') }}</h3>
+                    <h3 class="h6">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? __('Reserva inicial') : ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? __('Respuestas de mediación') : __('Confirmación de pago')) }}</h3>
                     <a class="btn btn-outline-primary btn-sm mb-3" href="{{ route('reda.admin.plantillas.textos', ['contexto' => $contexto]) }}">{{ __('Nueva opción') }}</a>
                     <div class="list-group">
                         @forelse ($plantillas as $plantilla)
@@ -41,7 +42,7 @@
             <main class="card reda-plantillas-editor">
                 <div class="card-body">
                     <h2 class="h5">{{ $seleccionada ? __('Editar opción') : __('Nueva opción') }}</h2>
-                    <p class="text-muted">{{ __('El huésped recibirá texto plano; los estilos no se enviarán.') }}</p>
+                    <p class="text-muted">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? __('Las respuestas se envían en texto plano; los estilos no se enviarán.') : __('El huésped recibirá texto plano; los estilos no se enviarán.') }}</p>
                     <form id="form-plantilla-texto" action="{{ route('reda.admin.plantillas.guardar') }}" method="POST">
                         @csrf
                         <input type="hidden" name="contexto" value="{{ $contexto }}">
@@ -67,6 +68,9 @@
             <aside class="card reda-plantillas-variables">
                 <div class="card-body">
                     <h2 class="h5">{{ __('Variables disponibles') }}</h2>
+                    @if ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION)
+                    <p class="text-muted small">{{ __('Las respuestas de mediación no usan variables automáticas.') }}</p>
+                    @else
                     <p class="text-muted small">{{ __('Copie las variables en el texto; se sustituirán con los datos de la reserva.') }}</p>
                     <ul class="list-unstyled mb-0">
                         <li><code>{anfitrion}</code> — {{ __('Nombre del anfitrión') }}</li>
@@ -81,6 +85,7 @@
                         <li><code>{metodo_pago}</code> — {{ __('Método de pago') }}</li>
                     </ul>
                     <p class="text-muted small mt-3">{{ __('El país y el método de pago se muestran como no seleccionados cuando no están disponibles.') }}</p>
+                    @endif
                 </div>
             </aside>
         </div>

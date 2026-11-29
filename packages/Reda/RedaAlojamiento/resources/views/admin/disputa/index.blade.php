@@ -2,7 +2,7 @@
     Resumen: Vista de administración para el listado y gestión de mediaciones (Disputas).
     Esta interfaz permite a los administradores visualizar todos los casos de mediación,
     filtrarlos por estado, realizar seguimiento del progreso mediante una línea de tiempo
-    y acceder a los chats de comunicación entre las partes involucradas.
+    y acceder a los chats con respuestas rápidas editables entre las partes involucradas.
 --}}
 @extends('admin.template')
 
@@ -98,9 +98,13 @@
                     </div>
                     
                     <div class="message-footer-admin mt-3 border-top pt-3">
+                        <label class="form-label" for="reda-respuestas-rapidas">{{ __('Respuestas rápidas') }}</label>
+                        <select class="form-select mb-2" id="reda-respuestas-rapidas" disabled>
+                            <option value="">{{ __('Seleccione una respuesta rápida') }}</option>
+                        </select>
                         <div class="row g-2 align-items-center">
                             <div class="col">
-                                <input type="text" class="form-control cht_msg_admin" id="input-mensaje-admin" placeholder="{{ __('Escribe un mensaje...') }}" />
+                                <textarea class="form-control cht_msg_admin" id="input-mensaje-admin" rows="2" placeholder="{{ __('Escribe un mensaje...') }}" aria-label="{{ __('Escribe un mensaje...') }}"></textarea>
                             </div>
                             <div class="col-auto">
                                 <button class="btn btn-success rounded-circle send-btn-admin p-2" type="button" id="btn-enviar-mensaje-admin" title="{{ __('Enviar mensaje') }}">
