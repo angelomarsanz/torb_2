@@ -178,7 +178,8 @@ class SearchController extends Controller
             $data['lat'] = $minLat;
 
         } else {
-            if ($json->{'results'}) {
+            // $json es null si la geocodificación del servidor falla (clave inválida, sin red)
+            if (!empty($json->results)) {
                 $data['lat'] = $json->{'results'}[0]->{'geometry'}->{'location'}->{'lat'};
                 $data['long'] = $json->{'results'}[0]->{'geometry'}->{'location'}->{'lng'};
 

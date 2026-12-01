@@ -10,6 +10,11 @@ Archivos del proyecto original modificados (fuera del plugin) para que el mapa d
 ### `app/Http/Controllers/SearchController.php`
     En `index()` la dirección se envía a la geocodificación de Google con `urlencode()` (los acentos y las comas sin codificar, como en "Falcón", podían fallar). Si la geocodificación no devuelve resultados (clave de Google con restricción de referente, API no habilitada, cuota, etc.) se registra en `storage/logs/laravel.log` una advertencia "Geocodificación fallida en búsqueda [...]" con el estado y el mensaje de Google. En ese caso `$lat` y `$long` salen en 0 y el navegador completa el trabajo (ver `map-search.js`).
 
+    `searchResult()` comprueba `!empty($json->results)` antes de leer las coordenadas: si la geocodificación del servidor devuelve algo que no es JSON, se usa la búsqueda por ciudad en lugar de lanzar un error.
+
+### `resources/views/admin/api_credentials.blade.php`
+    Los campos "Browser Key" y "GeoCode Key" muestran la clave en claro. Antes usaban `base64_encode()` y, como el controlador guarda el valor tal cual, cada guardado corrompía las claves de Google en el `.env` y en los ajustes `googleMap`.
+
 ### `public/js/map-search.js` y `public/js/map-search.min.js`
     Nueva función `centrarMapaEnUbicacion(map, ubicacion, alTerminar)`. Al cargar la página, si el servidor no entregó coordenadas (latitud y longitud en 0) y hay texto de ubicación, geocodifica en el navegador con `google.maps.Geocoder`, centra el mapa con el zoom habitual y solo después pide las propiedades con los límites del mapa. Si el navegador tampoco puede geocodificar, se mantiene el comportamiento anterior. Con coordenadas del servidor no cambia nada. El `.min.js` se versiona ya minificado (no lo genera webpack), por eso se editó a mano con la misma lógica.
 

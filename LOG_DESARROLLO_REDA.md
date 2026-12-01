@@ -2,6 +2,23 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [1 de Diciembre, 2026] - Admin: las claves de Google se guardan codificadas en base64
+- **Respaldo:** no aplica; no se consultan ni modifican datos de la base por código.
+- **Causa (fallo del sistema original):** `resources/views/admin/api_credentials.blade.php` mostraba las claves "Browser Key" y "GeoCode Key" con `base64_encode(...)`, pero `SettingsController::apiInformations()` guarda el valor recibido sin decodificarlo. Cada vez que se guardaba el formulario, `GOOGLE_MAP_KEY` y `GOOGLE_MAP_GEOCODE_KEY` (y los ajustes `googleMap` de la base) quedaban en base64; el navegador recibía una clave inválida (`InvalidKeyMapError`). La misma construcción existe en `admin_backup/api_credentials.blade.php` (no se usa).
+- **Archivo modificado:** `resources/views/admin/api_credentials.blade.php` (los dos campos muestran la clave en claro; sin `base64_encode`). El controlador no se tocó.
+- **Pendiente en Vesta:** subir la vista; en el `.env` las dos claves ya están en claro. Los ajustes `googleMap` de la base pudieron quedar en base64: abrir `admin/settings/api-informations` y guardar el formulario una vez para que se reescriban en claro. Después `sudo -u appvac php8.2 artisan config:clear`.
+
+---
+
+## [1 de Diciembre, 2026] - Búsqueda del home: error "results on null" y clave del mapa inválida
+- **Respaldo:** no aplica; no se consultan ni modifican datos de la base.
+- **Evidencia del usuario:** el registro mostró `REQUEST_DENIED API keys with referer restrictions cannot be used with this API`, confirmando la causa del cambio anterior (clave del navegador usada en el servidor). Tras configurar la clave de geocodificación, apareció `Attempt to read property "results" on null` en `SearchController.php` línea 181 y el mapa del navegador mostró `InvalidKeyMapError`.
+- **Diagnóstico:** (1) `searchResult()` leía `$json->results` sin comprobar que `$json` existiera; ocurre cuando el mapa no carga (no envía límites) y la geocodificación del servidor no devuelve JSON. (2) `InvalidKeyMapError` indica que `GOOGLE_MAP_KEY` (clave del navegador) no es válida: al guardar `admin/settings/api-informations` el formulario reescribe `GOOGLE_MAP_KEY` con el campo "Browser Key" y `GOOGLE_MAP_GEOCODE_KEY` con "GeoCode Key"; si se pegó la clave nueva en el campo equivocado o se alteró el valor, el mapa deja de cargar. Se debe revisar el `.env` del servidor.
+- **Archivo modificado:** `app/Http/Controllers/SearchController.php` (`searchResult()` usa `!empty($json->results)`; con `$json` nulo cae a la búsqueda por ciudad en lugar de lanzar error).
+- **Pendiente en Vesta:** subir el archivo, corregir las claves en `.env` según las indicaciones dadas al usuario y ejecutar `sudo -u appvac php8.2 artisan config:clear`.
+
+---
+
 ## [1 de Diciembre, 2026] - Búsqueda del home: el mapa no se posiciona en la ubicación buscada
 - **Respaldo:** no aplica; no se consultan ni modifican datos de la base.
 - **Síntoma:** al buscar "Chichiriviche, Falcón, Venezuela" con la dirección sugerida de Google, `search` abre con el mapa fuera de la zona, sin pines y sin propiedades.

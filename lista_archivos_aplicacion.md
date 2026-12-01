@@ -21,6 +21,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     app/Http/Controllers/SearchController.php
     public/js/map-search.js
     public/js/map-search.min.js
+    resources/views/admin/api_credentials.blade.php
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php
