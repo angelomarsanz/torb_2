@@ -18,6 +18,9 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     resources/views/admin/settings/email.blade.php
     resources/views/admin/roles/add.blade.php
     resources/views/admin/roles/edit.blade.php
+    app/Http/Controllers/SearchController.php
+    public/js/map-search.js
+    public/js/map-search.min.js
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php

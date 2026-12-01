@@ -537,10 +537,46 @@
         getProperties($('#map_view').locationpicker('map').map);
     });
 
+    /**
+     * Centra el mapa en la ubicación buscada usando el geocodificador del navegador. Se usa cuando el servidor
+     * no pudo geocodificar (latitud y longitud en 0) y el mapa quedaría en el océano, sin propiedades.
+     *
+     * @param {google.maps.Map} map        Mapa de la búsqueda.
+     * @param {string}          ubicacion  Texto buscado (p. ej. "Chichiriviche, Falcón, Venezuela").
+     * @param {Function}        alTerminar Se ejecuta una sola vez al terminar, con o sin éxito.
+     */
+    function centrarMapaEnUbicacion(map, ubicacion, alTerminar) {
+        var terminado = false;
+        var terminar = function() {
+            if (terminado) return;
+            terminado = true;
+            alTerminar();
+        };
+        new google.maps.Geocoder().geocode({ address: ubicacion }, function(resultados, estado) {
+            if (estado !== 'OK' || !resultados || !resultados[0]) {
+                terminar();
+                return;
+            }
+            // Los límites del mapa solo están disponibles cuando termina de moverse
+            google.maps.event.addListenerOnce(map, 'idle', terminar);
+            map.setCenter(resultados[0].geometry.location);
+            map.setZoom(zoom);
+            setTimeout(terminar, 1500);
+        });
+    }
+
     $( window ).on( "load", function() {
             allowRefresh = true;
             loadPage = loadPage;
-            getProperties($('#map_view').locationpicker('map').map);
+            var map = $('#map_view').locationpicker('map').map;
+            var ubicacion = $.trim($('#front-search-field').val());
+            if (ubicacion && !parseFloat(latitude) && !parseFloat(longitude)) {
+                centrarMapaEnUbicacion(map, ubicacion, function() {
+                    getProperties(map);
+                });
+            } else {
+                getProperties(map);
+            }
     });
 
     $(document).on('click', '.dropdown-menu-price', function (e) {

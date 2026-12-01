@@ -4,6 +4,15 @@
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
 
+## Corrección del sistema principal: mapa de la búsqueda del home
+Archivos del proyecto original modificados (fuera del plugin) para que el mapa de `search` se posicione en la ubicación buscada.
+
+### `app/Http/Controllers/SearchController.php`
+    En `index()` la dirección se envía a la geocodificación de Google con `urlencode()` (los acentos y las comas sin codificar, como en "Falcón", podían fallar). Si la geocodificación no devuelve resultados (clave de Google con restricción de referente, API no habilitada, cuota, etc.) se registra en `storage/logs/laravel.log` una advertencia "Geocodificación fallida en búsqueda [...]" con el estado y el mensaje de Google. En ese caso `$lat` y `$long` salen en 0 y el navegador completa el trabajo (ver `map-search.js`).
+
+### `public/js/map-search.js` y `public/js/map-search.min.js`
+    Nueva función `centrarMapaEnUbicacion(map, ubicacion, alTerminar)`. Al cargar la página, si el servidor no entregó coordenadas (latitud y longitud en 0) y hay texto de ubicación, geocodifica en el navegador con `google.maps.Geocoder`, centra el mapa con el zoom habitual y solo después pide las propiedades con los límites del mapa. Si el navegador tampoco puede geocodificar, se mantiene el comportamiento anterior. Con coordenadas del servidor no cambia nada. El `.min.js` se versiona ya minificado (no lo genera webpack), por eso se editó a mano con la misma lógica.
+
 ## Plantillas de textos y mensaje de pago por transferencia
 
 El permiso `manage_email_template` controla tanto la visibilidad del menú como todas las operaciones administrativas. «Mensaje al anfitrión» contiene dos grupos independientes: **Reserva inicial** (`mensaje_reserva`) y **Confirmación de pago** (`mensaje_anfitrion`). Las opciones se ordenan por `orden` e ID dentro de cada grupo; la primera se selecciona si el huésped no tiene una nota previa. Las plantillas ya existentes permanecen en confirmación. El nuevo grupo empieza vacío y, hasta que el administrador cree opciones, el huésped escribe su mensaje manualmente.

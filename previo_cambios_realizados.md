@@ -1,9 +1,13 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 30 de noviembre de 2026.
-- **Tarea:** Corregir el error 500 al enviar solicitudes de información con adjuntos.
-- **Evidencia:** El registro de Vesta indica que Laravel no reconoce `validateProhibitedWith` durante la validación. El fallo ocurre antes de iniciar la transacción.
-- **Respaldo:** Se conserva el análisis del respaldo vigente `documentacion-torbian-2/BD/appvac_torbDev2-20261130-1730.sql`, documentado en el registro anterior.
-- **Código:** `InformacionAdicionalController.php` usa `prohibits:archivos` en el campo anterior para impedir la combinación de ambos formatos con una regla existente de Laravel.
-- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`.
-- **Estado:** Revisión estática de la regla completada; validación funcional pendiente en Vesta. No se modificaron datos.
+## Búsqueda del home: el mapa no se posiciona en la ubicación buscada
+
+- **Fecha:** 1 de diciembre de 2026.
+- **Tarea:** Corregir el sistema principal (no el plugin Reda): al buscar un alojamiento desde el home (p. ej. "Chichiriviche, Falcón, Venezuela") el mapa de `search` no se centra en la ubicación y no aparecen propiedades.
+- **Respaldo de BD:** no aplica, no se consultan ni modifican datos.
+- **Análisis:** `SearchController::index()` geocodifica en el servidor con `GOOGLE_MAP_KEY`; si falla (clave con restricción de referente, texto con acento sin codificar) lanza lat/long = 0 y el mapa queda en (0,0). Los `.min.js` de `public/js` se versionan ya minificados (no los genera webpack).
+- **Plan:** `SearchController` (codificar la dirección y registrar el motivo del fallo), `public/js/map-search.js` y `map-search.min.js` (si el servidor no dio coordenadas, geocodificar en el navegador y centrar el mapa antes de pedir las propiedades).
+- **Progreso:**
+  - Hecho: `app/Http/Controllers/SearchController.php` (urlencode de la dirección y Log::warning si la geocodificación falla).
+  - Hecho: `public/js/map-search.js` y `map-search.min.js` (geocodificación en el navegador y centrado del mapa antes de pedir propiedades).
+  - Hecho: lista_archivos_aplicacion.md, manual técnico, LOG_DESARROLLO_REDA.md y lista de subir_archivos_puntuales.sh (3 rutas). Pruebas con Maps simulado: 4 casos x 2 archivos OK. Tarea terminada; falta subir y probar en Vesta.
