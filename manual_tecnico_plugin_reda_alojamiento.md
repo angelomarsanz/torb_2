@@ -12,6 +12,15 @@ Archivos del proyecto original modificados (fuera del plugin) para que el mapa d
 
     `searchResult()` comprueba `!empty($json->results)` antes de leer las coordenadas: si la geocodificación del servidor devuelve algo que no es JSON, se usa la búsqueda por ciudad en lugar de lanzar un error.
 
+## Rediseño del home (estilo Airbnb)
+Archivos del proyecto original modificados (fuera del plugin), llevados desde el trabajo hecho en `dev-app`.
+
+### `resources/views/home/home.blade.php`
+    Vista del home con el marcado simplificado: hero con formulario más compacto (icono de ubicación, campos en bloques `mb-3`, botón de búsqueda con icono), cards de alojamientos con el corazón de favoritos dentro de la imagen y pie con los iconos de huéspedes, dormitorios y baños, y testimonios sin la clase `card-1`. Se conservan los identificadores que usa `front.js` (`front-search-form`, `front-search-field`, `startDate`, `endDate`, `front-search-guests`, `daterange-btn`) y las secciones de scripts.
+
+### `public/css/style.css` y `public/css/style.min.css`
+    Se incorporan las líneas 1 a 1243 del `style.css` de `dev-app` (reglas marcadas `REDESIGN`): variables globales (`--primary-color`, `--radius-card`, sombras), hero con imagen de bordes inferiores redondeados y degradado, formulario del hero con bordes de 20px y campos tipo píldora, cards con borde suave y sombra, testimonios, botones, enlaces y pie de página. No se incluyen los apartados "Single property" ni "Search results" (rediseño de la ficha y de la búsqueda), ni el bloque de `common/head.blade.php` que inyecta `--primary-color` (los valores por defecto ya están en `:root`). El `.min.css` se generó con `clean-css` (la misma herramienta del `style.min.css` de `dev-app`) y no lo produce webpack.
+
 ### `resources/views/admin/api_credentials.blade.php`
     Los campos "Browser Key" y "GeoCode Key" muestran la clave en claro. Antes usaban `base64_encode()` y, como el controlador guarda el valor tal cual, cada guardado corrompía las claves de Google en el `.env` y en los ajustes `googleMap`.
 

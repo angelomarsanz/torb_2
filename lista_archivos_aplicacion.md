@@ -22,6 +22,9 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     public/js/map-search.js
     public/js/map-search.min.js
     resources/views/admin/api_credentials.blade.php
+    resources/views/home/home.blade.php
+    public/css/style.css
+    public/css/style.min.css
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php

@@ -1,10 +1,12 @@
 # Registro previo de cambios en curso
 
-## Admin: las claves de Google se guardan en base64
+## Adaptación del rediseño del home (desde dev-app)
 
 - **Fecha:** 1 de diciembre de 2026.
-- **Tarea:** Al guardar `admin/settings/api-informations` las claves de Google quedaban codificadas en base64 y el mapa fallaba con `InvalidKeyMapError`.
+- **Tarea:** Llevar a `torb_2` el rediseño del home hecho en `dev-app`: cards, bordes suaves de la imagen del hero y del formulario del hero.
 - **Respaldo de BD:** no aplica.
+- **Análisis:** `torb_2` tenía `home.blade.php` y `style.css` originales (sin cambios del colega). `dev-app/public/css/style.css` está reformateado: líneas 1–1243 son el rediseño global/home (marcas `REDESIGN`) y 1244–2088 el rediseño de la ficha de propiedad y de la búsqueda (fuera de alcance). `style.min.css` se versiona ya minificado.
+- **Plan:** `resources/views/home/home.blade.php` (desde dev-app), `public/css/style.css` (líneas 1–1243 de dev-app) y `public/css/style.min.css` (minificado de ese CSS).
 - **Progreso:**
-  - Hecho: `resources/views/admin/api_credentials.blade.php` (se quitó `base64_encode` de los dos campos), `lista_archivos_aplicacion.md`, manual técnico y `LOG_DESARROLLO_REDA.md`.
-  - Pendiente del usuario: subir la vista y guardar el formulario una vez para reescribir los ajustes de la base.
+  - Hecho: `resources/views/home/home.blade.php` y `public/css/style.css` (líneas 1–1243 de dev-app). Falta: style.min.css, documentación y lista de subida.
+  - Hecho: `style.min.css` (clean-css), lista_archivos_aplicacion.md, manual, LOG y subir_archivos_puntuales.sh. Tarea terminada; falta subir y revisar en Vesta.

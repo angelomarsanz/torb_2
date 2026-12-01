@@ -2,6 +2,16 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [1 de Diciembre, 2026] - Adaptación del rediseño del home desde dev-app
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Hallazgos:** `torb_2` tenía `home.blade.php`, `style.css` y `style.min.css` originales (sin cambios del colega). El `style.css` de `dev-app` está reformateado y con marcas `REDESIGN`: líneas 1–1243 son el rediseño global/home y 1244–2088 el de la ficha de propiedad y la búsqueda (no solicitado). Comparado por reglas CSS: solo se pierden 3 reglas del original (dos de `navbar_fixed .nav-link` y `.card-1:hover`), eliminadas a propósito en `dev-app`.
+- **Archivos modificados (sistema principal):** `resources/views/home/home.blade.php` (copia del de `dev-app`), `public/css/style.css` (líneas 1–1243 de `dev-app`) y `public/css/style.min.css` (minificado con `clean-css`, 773 reglas, igual que el fuente). Más `lista_archivos_aplicacion.md`, manual técnico, `subir_archivos_puntuales.sh` y este registro.
+- **No incluido:** rediseño de `property/single.blade.php`, `search/view.blade.php` y `map-search.js` de `dev-app`, y el bloque de `common/head.blade.php` que inyecta `--primary-color` (redundante: `:root` ya trae `#1dbf73`). Las reglas globales de botones, enlaces, cards y pie ya afectan a todas las páginas.
+- **Validación:** `cmp` confirma que el home y el CSS fuente son idénticos a los de `dev-app`; el mínimo tiene las mismas 773 reglas que el fuente. No se probó visualmente en el navegador contra la base de datos real.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh`, recargar con Ctrl+F5 y revisar el home en escritorio y celular.
+
+---
+
 ## [1 de Diciembre, 2026] - Admin: las claves de Google se guardan codificadas en base64
 - **Respaldo:** no aplica; no se consultan ni modifican datos de la base por código.
 - **Causa (fallo del sistema original):** `resources/views/admin/api_credentials.blade.php` mostraba las claves "Browser Key" y "GeoCode Key" con `base64_encode(...)`, pero `SettingsController::apiInformations()` guarda el valor recibido sin decodificarlo. Cada vez que se guardaba el formulario, `GOOGLE_MAP_KEY` y `GOOGLE_MAP_GEOCODE_KEY` (y los ajustes `googleMap` de la base) quedaban en base64; el navegador recibía una clave inválida (`InvalidKeyMapError`). La misma construcción existe en `admin_backup/api_credentials.blade.php` (no se usa).
