@@ -2,6 +2,18 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [30 de Noviembre, 2026] - Corrección de validación de adjuntos de mediación
+- **Diagnóstico:** El usuario comprobó la selección y eliminación de archivos en Vesta, pero el envío devolvió HTTP 500. El log de Laravel identifica `validateProhibitedWith` inexistente; el fallo sucede en la validación previa a la transacción.
+- **Código:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` sustituye `prohibited_with` por `prohibits:archivos`, regla disponible en Laravel. Mantiene el rechazo de ambos formatos simultáneos, el campo anterior y la colección de hasta cinco archivos.
+- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. La prueba existente `tests/Feature/AdjuntosSolicitudInformacionTest.php` contempla ambos formatos, su combinación y la solicitud sin archivos; sigue pendiente de ejecución en Vesta.
+- **Validación:** Se comprobó la implementación de la regla en el código de Laravel; prueba funcional pendiente en Vesta. No se modificaron datos ni se recompilaron recursos.
+
+## [30 de Noviembre, 2026] - Adjuntos múltiples en solicitudes de mediación
+- **Solicitud y decisión:** El formulario administrativo permite agregar archivos en varias selecciones, ver miniaturas y eliminar individualmente antes del envío. El usuario confirmó un máximo de cinco archivos de 10 MB cada uno.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261130-1730.sql`, cabecera 16:29:59. Las tablas de solicitudes, archivos, destinatarios y correos están vacías; hay dos mediaciones y una asignada. La tabla de archivos permite varias filas por solicitud; se revisaron sus índices y relaciones. No se modificaron datos ni el respaldo.
+- **Código:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` valida la colección y conserva el campo singular anterior; guarda archivos de manera transaccional y elimina los escritos al fallar. `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` acumula selecciones, muestra imágenes o un icono PDF y permite retirar elementos; `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` adapta las tarjetas y `packages/Reda/RedaAlojamiento/resources/lang/es.json` contiene los textos.
+- **Pruebas y documentación:** Se agregó `tests/Feature/AdjuntosSolicitudInformacionTest.php`; actualizados `lista_archivos_aplicacion.md`, `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP, JavaScript y JSON y formato de diferencias revisados; pruebas y compilación pendientes en Vesta.
+
 ## [29 de Noviembre, 2026] - Documentación en la subida puntual
 - **Solicitud:** Incluir en las subidas los archivos de documentación y control modificados fuera de `documentacion-torbian-2`; excluir la documentación dentro de esa carpeta.
 - **Cambios:** `.github/copilot-instructions.md` precisa la regla; `lista_archivos_aplicacion.md` incorpora los documentos de control que faltaban en su categoría; `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro documentan el ajuste. Se actualiza únicamente la lista de `subir_archivos_puntuales.sh`.

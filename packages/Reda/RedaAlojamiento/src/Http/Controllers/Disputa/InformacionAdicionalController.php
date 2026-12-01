@@ -1,6 +1,6 @@
 <?php
 
-/** Gestiona solicitudes de información, archivos privados, avisos y correos reintentables. */
+/** Gestiona solicitudes de información, múltiples archivos privados, avisos y correos reintentables. */
 namespace Reda\RedaAlojamiento\Http\Controllers\Disputa;
 
 use App\Http\Controllers\Controller;
@@ -107,17 +107,19 @@ class InformacionAdicionalController extends Controller
             ->where('s.disputa_id', $disputaId)->where('correos_informacion_mediacion.estado', 'pendiente')->count();
     }
 
-    /** Crea la solicitud, renueva únicamente plazos vigentes y entrega mensajes privados. */
+    /** Crea la solicitud con hasta cinco adjuntos, renueva plazos vigentes y entrega mensajes privados. */
     public function crear(Request $peticion)
     {
         $maximoHoras = (int) now()->diffInHours(now()->copy()->setDate(9999, 12, 31)->setTime(23, 59, 59));
         $validador = Validator::make($peticion->all(), [
             'disputa_id' => 'required|integer|min:1', 'destino' => 'required|in:demandante,demandado,ambos',
             'solicitud' => 'required|string|max:10000', 'horas' => 'required|integer|min:1|max:' . $maximoHoras,
-            'archivo' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'archivo' => 'nullable|prohibits:archivos|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'archivos' => 'nullable|array|max:5',
+            'archivos.*' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
         ]);
         if ($validador->fails()) {
-            return $this->responder(false, __('Revise los campos y el archivo de la solicitud.'), $validador->errors(), 422);
+            return $this->responder(false, __('Revise los campos y los archivos de la solicitud.'), $validador->errors(), 422);
         }
         $rutas = [];
         try {
@@ -140,8 +142,11 @@ class InformacionAdicionalController extends Controller
                     'disputa_id' => $disputa->id, 'agente_id' => Auth::guard('admin')->id(),
                     'solicitud' => $peticion->solicitud, 'vence_en' => $vence,
                 ]);
-                if ($peticion->hasFile('archivo')) {
-                    $this->guardarArchivo($peticion->file('archivo'), $solicitud, 'solicitud', null, $rutas);
+                $archivos = $peticion->hasFile('archivo')
+                    ? [$peticion->file('archivo')]
+                    : ($peticion->file('archivos') ?? []);
+                foreach ($archivos as $archivo) {
+                    $this->guardarArchivo($archivo, $solicitud, 'solicitud', null, $rutas);
                 }
                 foreach ($destinos as $usuarioId) {
                     User::findOrFail($usuarioId);

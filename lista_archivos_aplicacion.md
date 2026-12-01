@@ -20,6 +20,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     resources/views/admin/roles/edit.blade.php
 
 PRUEBAS DE LA APLICACIÓN
+    tests/Feature/AdjuntosSolicitudInformacionTest.php
     tests/Feature/ReinicioReservacionesTest.php
     tests/Feature/RespuestasMediacionTest.php
 

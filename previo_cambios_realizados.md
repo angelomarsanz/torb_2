@@ -1,7 +1,9 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 29 de noviembre de 2026.
-- **Tarea:** Corregir las directrices y el manifiesto de subida para incluir documentación y archivos de control fuera de `documentacion-torbian-2`.
-- **Antecedente:** Las respuestas rápidas de mediación y sus pruebas siguen pendientes de subida y validación en Vesta; los detalles constan en `LOG_DESARROLLO_REDA.md`.
-- **Archivos modificados:** `.github/copilot-instructions.md`, `lista_archivos_aplicacion.md`, `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md`, `previo_cambios_realizados.md` y la lista de `subir_archivos_puntuales.sh`.
-- **Estado:** La lista corresponde a esta solicitud; los archivos de aplicación de mediaciones de la solicitud anterior siguen pendientes de subida. No se ejecutó ningún script de subida.
+- **Fecha:** 30 de noviembre de 2026.
+- **Tarea:** Corregir el error 500 al enviar solicitudes de información con adjuntos.
+- **Evidencia:** El registro de Vesta indica que Laravel no reconoce `validateProhibitedWith` durante la validación. El fallo ocurre antes de iniciar la transacción.
+- **Respaldo:** Se conserva el análisis del respaldo vigente `documentacion-torbian-2/BD/appvac_torbDev2-20261130-1730.sql`, documentado en el registro anterior.
+- **Código:** `InformacionAdicionalController.php` usa `prohibits:archivos` en el campo anterior para impedir la combinación de ambos formatos con una regla existente de Laravel.
+- **Documentación y subida:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`.
+- **Estado:** Revisión estática de la regla completada; validación funcional pendiente en Vesta. No se modificaron datos.

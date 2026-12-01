@@ -4,7 +4,8 @@
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
  * gestionar mensajes entre las partes y visualizar documentos adjuntos (fotos/PDFs).
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
- * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo.
+ * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo
+ * y hasta cinco archivos complementarios previsualizados.
  */
 import {
     todosSvg,
@@ -1456,7 +1457,7 @@ import {
                 cargarMediaciones(status);
             });
 
-            /** Abre el formulario de solicitud y restaura el selector si se cancela. */
+            /** Abre el formulario, administra adjuntos temporales y restaura el selector al cerrarlo. */
             const abrirSolicitudInformacion = (item) => {
                 const trans = window.RedaAlojamientoJson || {};
                 if (!item.id_usuario_agente_asignado || Number(item.id_usuario_agente_asignado) !== Number(adminIdActual)) {
@@ -1485,9 +1486,12 @@ import {
                             <textarea class="form-control mb-3" id="reda-texto-informacion" name="solicitud" maxlength="10000" required></textarea>
                             <label class="form-label" for="reda-horas-informacion">${trans["Plazo en horas"] || "Plazo en horas"}</label>
                             <input class="form-control mb-3" type="number" id="reda-horas-informacion" name="horas" min="1" step="1" required>
-                            <label class="form-label" for="reda-archivo-informacion">${trans["Archivo complementario (opcional)"] || "Archivo complementario (opcional)"}</label>
-                            <input class="form-control" type="file" id="reda-archivo-informacion" name="archivo" accept=".jpg,.jpeg,.png,.webp,.pdf">
-                            <small class="text-muted">${trans["JPG, PNG, WebP o PDF; máximo 10 MB."] || "JPG, PNG, WebP o PDF; máximo 10 MB."}</small>
+                            <label class="form-label" for="reda-archivo-informacion">${trans["Archivos complementarios (opcional)"] || "Archivos complementarios (opcional)"}</label>
+                            <input class="visually-hidden" type="file" id="reda-archivo-informacion" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple>
+                            <div><button type="button" class="btn btn-outline-success reda-adjuntar-informacion">${trans["Adjuntar archivos"] || "Adjuntar archivos"}</button></div>
+                            <small class="text-muted d-block mt-2">${trans["Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."] || "Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."}</small>
+                            <div class="reda-error-adjuntos text-danger mt-2" role="alert"></div>
+                            <div class="reda-adjuntos-informacion mt-2"></div>
                           </div>
                           <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${trans["Cancelar"] || "Cancelar"}</button><button type="submit" class="btn btn-success">${trans["Enviar solicitud"] || "Enviar solicitud"}</button></div>
                         </form>
@@ -1495,12 +1499,64 @@ import {
                     </div>`);
                 const elemento = document.getElementById('reda-modal-solicitud-informacion');
                 const modal = bootstrap.Modal.getOrCreateInstance(elemento);
+                const archivos = [];
+                const $modal = $(elemento);
+                const $entrada = $modal.find('#reda-archivo-informacion');
+                const $lista = $modal.find('.reda-adjuntos-informacion');
+                const $error = $modal.find('.reda-error-adjuntos');
+
+                /** Actualiza las miniaturas y los controles de los archivos seleccionados. */
+                const renderizarAdjuntos = () => {
+                    $lista.empty();
+                    $modal.find('.reda-adjuntar-informacion').text(archivos.length
+                        ? (trans["Adjuntar más archivos"] || "Adjuntar más archivos")
+                        : (trans["Adjuntar archivos"] || "Adjuntar archivos"));
+                    archivos.forEach((adjunto, indice) => {
+                        const $tarjeta = $('<div class="reda-adjunto-informacion"></div>');
+                        if (adjunto.url) {
+                            $('<img class="reda-adjunto-miniatura" alt="">').attr('src', adjunto.url).appendTo($tarjeta);
+                        } else {
+                            $('<div class="reda-adjunto-miniatura reda-adjunto-pdf" aria-hidden="true"><i class="far fa-file-pdf"></i><span>PDF</span></div>').appendTo($tarjeta);
+                        }
+                        $('<span class="reda-adjunto-nombre"></span>').text(adjunto.archivo.name).appendTo($tarjeta);
+                        $('<button type="button" class="reda-adjunto-eliminar"><span aria-hidden="true">&times;</span></button>')
+                            .attr('aria-label', (trans["Eliminar archivo"] || "Eliminar archivo") + ': ' + adjunto.archivo.name)
+                            .on('click', () => {
+                                if (adjunto.url) URL.revokeObjectURL(adjunto.url);
+                                archivos.splice(indice, 1);
+                                $error.text('');
+                                renderizarAdjuntos();
+                            }).appendTo($tarjeta);
+                        $lista.append($tarjeta);
+                    });
+                };
+
+                $modal.find('.reda-adjuntar-informacion').on('click', () => $entrada.trigger('click'));
+                $entrada.on('change', function () {
+                    const seleccion = Array.from(this.files);
+                    this.value = '';
+                    if (!seleccion.length) return;
+                    if (archivos.length + seleccion.length > 5 || seleccion.some(archivo =>
+                        !/\.(jpe?g|png|webp|pdf)$/i.test(archivo.name) || archivo.size > 10 * 1024 * 1024)) {
+                        $error.text(trans["Seleccione hasta 5 archivos JPG, PNG, WebP o PDF de máximo 10 MB cada uno."] || "Seleccione hasta 5 archivos JPG, PNG, WebP o PDF de máximo 10 MB cada uno.");
+                        return;
+                    }
+                    $error.text('');
+                    seleccion.forEach(archivo => archivos.push({
+                        archivo,
+                        url: /\.(jpe?g|png|webp)$/i.test(archivo.name) ? URL.createObjectURL(archivo) : null
+                    }));
+                    renderizarAdjuntos();
+                });
                 $(elemento).on('hidden.bs.modal', () => {
+                    archivos.forEach(adjunto => { if (adjunto.url) URL.revokeObjectURL(adjunto.url); });
+                    archivos.length = 0;
                     $(`#paso-mediacion-${item.id}`).html(generarOpcionesPasos(item.paso_actual));
                 });
                 $('#reda-form-solicitud').on('submit', async function (evento) {
                     evento.preventDefault();
                     const datos = new FormData(this);
+                    archivos.forEach(adjunto => datos.append('archivos[]', adjunto.archivo));
                     datos.append('disputa_id', item.id);
                     datos.append('_token', $('meta[name="csrf-token"]').attr('content'));
                     const boton = $(this).find('[type="submit"]').prop('disabled', true);
@@ -1518,7 +1574,10 @@ import {
                         if (pendientes) mensaje += '<br>' + (trans["Hay correos pendientes de envío; puede reintentarlos desde la tarjeta."] || "Hay correos pendientes de envío; puede reintentarlos desde la tarjeta.");
                         setTimeout(() => window.RedaNotificaciones.notificar(trans["Información"] || "Información", mensaje, 'exito'), 500);
                     } catch (error) {
-                        window.RedaNotificaciones.notificar(trans["Error"] || "Error", error.responseJSON?.mensaje_usuario || (trans["No se pudo crear la solicitud de información."] || "No se pudo crear la solicitud de información."), 'error');
+                        const mensajeError = error.status === 413
+                            ? (trans["Los archivos superan el tamaño permitido por el servidor. Reduce su tamaño e inténtalo de nuevo."] || "Los archivos superan el tamaño permitido por el servidor. Reduce su tamaño e inténtalo de nuevo.")
+                            : (error.responseJSON?.mensaje_usuario || (trans["No se pudo crear la solicitud de información."] || "No se pudo crear la solicitud de información."));
+                        window.RedaNotificaciones.notificar(trans["Error"] || "Error", mensajeError, 'error');
                         boton.prop('disabled', false);
                     }
                 });
