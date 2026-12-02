@@ -12,12 +12,20 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     app/Http/Middleware/RedirectIfAuthenticated.php
     app/Http/Controllers/EmailController.php
     app/Http/Controllers/UserController.php
+    app/helpers.php
     app/Http/Controllers/Admin/SettingsController.php
     app/Providers/AppServiceProvider.php
     config/mail.php
     resources/views/admin/settings/email.blade.php
     resources/views/admin/roles/add.blade.php
     resources/views/admin/roles/edit.blade.php
+    app/Http/Controllers/SearchController.php
+    public/js/map-search.js
+    public/js/map-search.min.js
+    resources/views/admin/api_credentials.blade.php
+    resources/views/home/home.blade.php
+    public/css/style.css
+    public/css/style.min.css
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php

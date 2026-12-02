@@ -113,7 +113,7 @@
 														<div class="settings-field-row">
 															<label for="google_map_key" class="settings-field-label">Browser Key <span class="text-danger">*</span></label>
 															<div class="settings-field-input">
-																<input type="text" name="google_map_key" class="form-control settings-input" id="google_map_key" placeholder="Google Map Browser Key" value="{{ config("vrent.google_map_key") ? base64_encode(config("vrent.google_map_key")) : base64_encode($google_map['key']) }}">
+																<input type="text" name="google_map_key" class="form-control settings-input" id="google_map_key" placeholder="Google Map Browser Key" value="{{ config("vrent.google_map_key") ?: ($google_map['key'] ?? '') }}">
 																<span class="text-danger f-12">{{ $errors->first("google_map_key") }}</span>
 															</div>
 														</div>
@@ -123,7 +123,7 @@
 															<div class="settings-field-row">
 																<label for="geocode_google_map_key" class="settings-field-label">GeoCode Key <span class="text-danger">*</span></label>
 																<div class="settings-field-input">
-																	<input type="text" name="geocode_google_map_key" class="form-control settings-input" id="geocode_google_map_key" placeholder="Google Map GeoCode Key" value="{{ config("vrent.google_geocode_map_key") ? base64_encode(config("vrent.google_geocode_map_key")) : (isset($google_map['geocode_key']) ? base64_encode($google_map['geocode_key']) : NULL) }}">
+																	<input type="text" name="geocode_google_map_key" class="form-control settings-input" id="geocode_google_map_key" placeholder="Google Map GeoCode Key" value="{{ config("vrent.google_geocode_map_key") ?: ($google_map['geocode_key'] ?? '') }}">
 																	<span class="text-danger f-12">{{ $errors->first("geocode_google_map_key") }}</span>
 																</div>
 															</div>

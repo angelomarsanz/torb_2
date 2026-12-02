@@ -20,6 +20,7 @@ ARCHIVOS_PHP_PUNTUALES=(
     "packages/Reda/RedaAlojamiento/resources/views/emails/informacion_mediacion.blade.php"
     "tests/Feature/AdjuntosSolicitudInformacionTest.php"
     "lista_archivos_aplicacion.md"
+    "app/helpers.php"
     "LOG_DESARROLLO_REDA.md"
     "manual_tecnico_plugin_reda_alojamiento.md"
     "previo_cambios_realizados.md"

@@ -595,6 +595,24 @@ function dataTableOptions(array $options = [])
         'buttons' => [],
         'order' => [0, 'desc'],
         'pageLength' => session()->get('row_per_page') ?? settings('row_per_page'),
+        // Textos propios de DataTables traducidos según el idioma de la sesión (claves en es.json)
+        'language' => [
+            'processing'     => __('Processing...'),
+            'loadingRecords' => __('Loading...'),
+            'lengthMenu'     => __('Show _MENU_ entries'),
+            'zeroRecords'    => __('No matching records found'),
+            'emptyTable'     => __('No data available in table'),
+            'info'           => __('Showing _START_ to _END_ of _TOTAL_ entries'),
+            'infoEmpty'      => __('Showing 0 to 0 of 0 entries'),
+            'infoFiltered'   => __('(filtered from _MAX_ total entries)'),
+            'search'         => __('Search:'),
+            'paginate'       => [
+                'first'    => __('First'),
+                'last'     => __('Last'),
+                'next'     => __('Next'),
+                'previous' => __('Previous page'),
+            ],
+        ],
     ];
 
     return array_merge($default, $options);

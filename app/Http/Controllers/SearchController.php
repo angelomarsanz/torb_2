@@ -29,10 +29,16 @@ class SearchController extends Controller
     public function index(Request $request)
     {
         $location = $request->input('location');
-        $address = str_replace(" ", "+", "$location");
+        // Se codifica la dirección: los acentos y comas sin codificar hacen fallar la geocodificación
+        $address = urlencode((string) $location);
         $map_where = 'https://maps.google.com/maps/api/geocode/json?key=' . $this->mapKey . '&address=' . $address . '&sensor=false';
         $geocode = $this->content_read($map_where);
         $json = json_decode($geocode);
+
+        if (!isset($json->results) || !$json->results) {
+            // Sin coordenadas el mapa queda en (0,0); el navegador intentará geocodificar (map-search.js)
+            \Log::warning('Geocodificación fallida en búsqueda [' . $location . ']: ' . ($json->status ?? 'sin respuesta') . ' ' . ($json->error_message ?? ''));
+        }
 
 
         if (isset($json->{'results'}) && $json->{'results'}) {
@@ -172,7 +178,8 @@ class SearchController extends Controller
             $data['lat'] = $minLat;
 
         } else {
-            if ($json->{'results'}) {
+            // $json es null si la geocodificación del servidor falla (clave inválida, sin red)
+            if (!empty($json->results)) {
                 $data['lat'] = $json->{'results'}[0]->{'geometry'}->{'location'}->{'lat'};
                 $data['long'] = $json->{'results'}[0]->{'geometry'}->{'location'}->{'lng'};
 

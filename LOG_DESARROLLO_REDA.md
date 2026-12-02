@@ -2,6 +2,12 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [2 de Diciembre, 2026] - Fusión de mediaciones y cambios del proyecto principal
+- **Solicitud:** Integrar el commit local de respuestas privadas de mediación con los cinco commits remotos del compañero.
+- **Resolución:** Se conservaron los registros de ambos trabajos en `LOG_DESARROLLO_REDA.md` y `previo_cambios_realizados.md`. La lista de `subir_archivos_puntuales.sh` combina las dos listas en conflicto sin duplicar rutas.
+- **Integración:** Git fusionó automáticamente el manual, el inventario, las traducciones y los archivos de aplicación. No se modificó lógica de la aplicación para resolver los conflictos.
+- **Despliegue:** La lista combinada no incluye necesariamente todos los archivos de los cinco commits remotos anteriores; revisar su estado en Vesta antes de subir. La migración y las pruebas de mediaciones siguen pendientes de confirmación.
+
 ## [1 de Diciembre, 2026] - Respuestas privadas de información adicional
 - **Decisiones:** Se admiten texto, archivos o ambos; cada participante ve únicamente sus propias respuestas y el personal autorizado consulta el historial. Se conservan múltiples envíos mientras el plazo esté vigente.
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261201-1707.sql`, vigente el día de inicio. Contiene una solicitud, un destinatario y cuatro archivos de solicitud vinculados; las fechas se almacenan en campos distintos para plazo y marcas de tiempo. No se modificó el respaldo ni la base de datos.
@@ -10,6 +16,72 @@ Este archivo sirve como memoria técnica para que Gemini pueda recordar los avan
 - **Pruebas y documentación:** `tests/Feature/AdjuntosSolicitudInformacionTest.php` agrega casos para contenido, privacidad, plazo, paginación y reversión. Actualizados `lista_archivos_aplicacion.md`, `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`.
 - **Validación y despliegue:** Sintaxis estática revisada; no se ejecutaron pruebas, migraciones, compilación ni subida. Aplicar la migración en Vesta antes de utilizar el código y probar ambos participantes y el personal autorizado.
 
+
+## [1 de Diciembre, 2026] - Textos de DataTables en español
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Causa:** los encabezados y valores de `TransactionDataTable` ya pasan por `__()`, pero los textos propios de DataTables (menú "Show entries", "Search:", "Showing x to y", "No data available", paginación, "Processing...") vienen en inglés por defecto y ninguna tabla definía la opción `language`.
+- **Archivos modificados (sistema principal):** `app/helpers.php` (`dataTableOptions()` agrega `language` con 12 textos traducidos con `__()`, por lo que sigue el idioma de la sesión; el idioma por defecto es `es`) y `packages/Reda/RedaAlojamiento/resources/lang/es.json` (11 claves nuevas más "Previous page"; "Next" ya existía en el `es.json` principal). Los textos coinciden con los de la librería del admin traducida a mano por el usuario ("entradas", "No hay datos que mostrar", "Anterior"/"Siguiente", "Primero"/"Último"). Aplica a todas las tablas del frontend y del admin que usan `dataTableOptions()`.
+- **Observación:** `public/backend/plugins/DataTables-1.10.18/js/jquery.dataTables.js` aparece modificado sin confirmar desde antes de esta tarea (traducción directa de la librería del admin); no se tocó.
+- **Validación:** `php -l`, JSON válido, sin colisión de claves con `resources/lang/es.json`. Si otro idioma no tiene la clave, se muestra el texto en inglés. No se probó en el navegador.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh`, `sudo -u appvac php8.2 artisan cache:clear` si hay caché de traducciones y recargar `users/transaction-history`.
+
+---
+
+## [1 de Diciembre, 2026] - Iconos de ordenación de DataTables ("E156" y "E150")
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Causa (defecto del CSS original):** `public/css/dataTables.bootstrap.min.css` (hecho para Bootstrap 3) dibuja los iconos de ordenación con códigos de Glyphicons (`\e150`, `\e155`, `\e156`). La regla de `style.css` para `table.dataTable thead .sorting(_asc|_desc):after` fuerza `font-family: 'Font Awesome 5 Free'`, fuente donde esos códigos no existen; el navegador muestra el cuadro con el código hexadecimal.
+- **Archivos modificados (sistema principal):** `public/css/style.css` (bloque nuevo tras esa regla: `content` `\f0dc`, `\f0de` y `\f0dd` de Font Awesome 5, `font-weight: 900` y `background-image: none` para no duplicar con los PNG de `jquery.dataTables.min.css`) y `public/css/style.min.css` (regenerado con `clean-css`). Afecta a todas las tablas DataTables del frontend que cargan esos CSS.
+- **Validación:** comprobada la especificidad (igual que la regla de Bootstrap y `style.min.css` se carga después) y la presencia de las reglas en el minificado; Font Awesome 5 Free define `fa-sort` `f0dc`, `fa-sort-up` `f0de` y `fa-sort-down` `f0dd`. No se probó en el navegador.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh` y recargar con Ctrl+F5.
+
+---
+
+## [1 de Diciembre, 2026] - Error 500 en users/transaction-history
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Evidencia:** `Class "App\Http\Controllers\TransactionDataTable" does not exist` en `ResolvesRouteDependencies`.
+- **Causa:** el commit `272819d` (16 sep, "20260916-2211") reorganizó los `use` de `app/Http/Controllers/UserController.php` y quitó `use App\DataTables\TransactionDataTable;`, aunque `transactionHistory(TransactionDataTable $dataTable)` lo sigue usando. Es el único import perdido en ese commit; el resto de la reorganización (`Auth`, `Cache`, `DB`, etc.) es correcto. `dev-app` tiene el mismo defecto.
+- **Archivo modificado:** `app/Http/Controllers/UserController.php` (se restaura el `use`). Más el manual técnico, `subir_archivos_puntuales.sh` y este registro.
+- **Validación:** `php -l` y comprobación de que la clase `app/DataTables/TransactionDataTable.php` existe en el namespace `App\DataTables`. No se probó la pantalla.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh` y abrir `users/transaction-history`.
+
+---
+
+## [1 de Diciembre, 2026] - Adaptación del rediseño del home desde dev-app
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Hallazgos:** `torb_2` tenía `home.blade.php`, `style.css` y `style.min.css` originales (sin cambios del colega). El `style.css` de `dev-app` está reformateado y con marcas `REDESIGN`: líneas 1–1243 son el rediseño global/home y 1244–2088 el de la ficha de propiedad y la búsqueda (no solicitado). Comparado por reglas CSS: solo se pierden 3 reglas del original (dos de `navbar_fixed .nav-link` y `.card-1:hover`), eliminadas a propósito en `dev-app`.
+- **Archivos modificados (sistema principal):** `resources/views/home/home.blade.php` (copia del de `dev-app`), `public/css/style.css` (líneas 1–1243 de `dev-app`) y `public/css/style.min.css` (minificado con `clean-css`, 773 reglas, igual que el fuente). Más `lista_archivos_aplicacion.md`, manual técnico, `subir_archivos_puntuales.sh` y este registro.
+- **No incluido:** rediseño de `property/single.blade.php`, `search/view.blade.php` y `map-search.js` de `dev-app`, y el bloque de `common/head.blade.php` que inyecta `--primary-color` (redundante: `:root` ya trae `#1dbf73`). Las reglas globales de botones, enlaces, cards y pie ya afectan a todas las páginas.
+- **Validación:** `cmp` confirma que el home y el CSS fuente son idénticos a los de `dev-app`; el mínimo tiene las mismas 773 reglas que el fuente. No se probó visualmente en el navegador contra la base de datos real.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh`, recargar con Ctrl+F5 y revisar el home en escritorio y celular.
+
+---
+
+## [1 de Diciembre, 2026] - Admin: las claves de Google se guardan codificadas en base64
+- **Respaldo:** no aplica; no se consultan ni modifican datos de la base por código.
+- **Causa (fallo del sistema original):** `resources/views/admin/api_credentials.blade.php` mostraba las claves "Browser Key" y "GeoCode Key" con `base64_encode(...)`, pero `SettingsController::apiInformations()` guarda el valor recibido sin decodificarlo. Cada vez que se guardaba el formulario, `GOOGLE_MAP_KEY` y `GOOGLE_MAP_GEOCODE_KEY` (y los ajustes `googleMap` de la base) quedaban en base64; el navegador recibía una clave inválida (`InvalidKeyMapError`). La misma construcción existe en `admin_backup/api_credentials.blade.php` (no se usa).
+- **Archivo modificado:** `resources/views/admin/api_credentials.blade.php` (los dos campos muestran la clave en claro; sin `base64_encode`). El controlador no se tocó.
+- **Pendiente en Vesta:** subir la vista; en el `.env` las dos claves ya están en claro. Los ajustes `googleMap` de la base pudieron quedar en base64: abrir `admin/settings/api-informations` y guardar el formulario una vez para que se reescriban en claro. Después `sudo -u appvac php8.2 artisan config:clear`.
+
+---
+
+## [1 de Diciembre, 2026] - Búsqueda del home: error "results on null" y clave del mapa inválida
+- **Respaldo:** no aplica; no se consultan ni modifican datos de la base.
+- **Evidencia del usuario:** el registro mostró `REQUEST_DENIED API keys with referer restrictions cannot be used with this API`, confirmando la causa del cambio anterior (clave del navegador usada en el servidor). Tras configurar la clave de geocodificación, apareció `Attempt to read property "results" on null` en `SearchController.php` línea 181 y el mapa del navegador mostró `InvalidKeyMapError`.
+- **Diagnóstico:** (1) `searchResult()` leía `$json->results` sin comprobar que `$json` existiera; ocurre cuando el mapa no carga (no envía límites) y la geocodificación del servidor no devuelve JSON. (2) `InvalidKeyMapError` indica que `GOOGLE_MAP_KEY` (clave del navegador) no es válida: al guardar `admin/settings/api-informations` el formulario reescribe `GOOGLE_MAP_KEY` con el campo "Browser Key" y `GOOGLE_MAP_GEOCODE_KEY` con "GeoCode Key"; si se pegó la clave nueva en el campo equivocado o se alteró el valor, el mapa deja de cargar. Se debe revisar el `.env` del servidor.
+- **Archivo modificado:** `app/Http/Controllers/SearchController.php` (`searchResult()` usa `!empty($json->results)`; con `$json` nulo cae a la búsqueda por ciudad en lugar de lanzar error).
+- **Pendiente en Vesta:** subir el archivo, corregir las claves en `.env` según las indicaciones dadas al usuario y ejecutar `sudo -u appvac php8.2 artisan config:clear`.
+
+---
+
+## [1 de Diciembre, 2026] - Búsqueda del home: el mapa no se posiciona en la ubicación buscada
+- **Respaldo:** no aplica; no se consultan ni modifican datos de la base.
+- **Síntoma:** al buscar "Chichiriviche, Falcón, Venezuela" con la dirección sugerida de Google, `search` abre con el mapa fuera de la zona, sin pines y sin propiedades.
+- **Diagnóstico:** `SearchController::index()` geocodifica en el servidor con `GOOGLE_MAP_KEY` (ajuste `restrict_api_key` = No en el respaldo del 27 nov). Si Google no responde con resultados (clave con restricción de referente, que no sirve para llamadas desde el servidor; API de Geocodificación no habilitada; dirección con acento sin codificar), `$lat` y `$long` quedan en 0 y el mapa se centra en (0,0). Como la consulta de propiedades usa los límites del mapa, no se encuentra nada. La causa exacta en Vesta no se pudo comprobar desde aquí; el registro nuevo la mostrará.
+- **Archivos modificados (sistema principal):** `app/Http/Controllers/SearchController.php` (dirección con `urlencode()` y `Log::warning` con el estado de Google), `public/js/map-search.js` y `public/js/map-search.min.js` (si no hay coordenadas del servidor, se geocodifica en el navegador, se centra el mapa y recién entonces se piden las propiedades). Más `lista_archivos_aplicacion.md`, el manual técnico, `subir_archivos_puntuales.sh` (solo la lista) y este registro. El `.min.js` se versiona minificado a mano; no lo genera webpack. Los archivos CRLF conservaron sus finales de línea.
+- **Validación:** `php -l`, `node --check` de ambos `.js` y una prueba con Google Maps simulado en 4 casos para el fuente y el minificado (servidor sin coordenadas y geocodificación correcta: centra y luego pide propiedades; geocodificación fallida: pide propiedades como antes; servidor con coordenadas y sin texto: sin cambios). No se probó contra Google real.
+- **Pendiente en Vesta:** `./subir.sh` (no requiere compilar: no pasan por webpack), recargar con Ctrl+F5 y repetir la búsqueda. Si el mapa sigue sin ubicarse: `grep "Geocodificación fallida" storage/logs/laravel.log | tail` y la consola del navegador.
+
+---
 ## [30 de Noviembre, 2026] - Corrección de validación de adjuntos de mediación
 - **Diagnóstico:** El usuario comprobó la selección y eliminación de archivos en Vesta, pero el envío devolvió HTTP 500. El log de Laravel identifica `validateProhibitedWith` inexistente; el fallo sucede en la validación previa a la transacción.
 - **Código:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` sustituye `prohibited_with` por `prohibits:archivos`, regla disponible en Laravel. Mantiene el rechazo de ambos formatos simultáneos, el campo anterior y la colección de hasta cinco archivos.
@@ -74,6 +146,7 @@ Este archivo sirve como memoria técnica para que Gemini pueda recordar los avan
 - **Archivos modificados:** `src/Services/Kyc/KycService.php` (`eliminarVerificacion()`), `src/Services/Kyc/KycDocumentoService.php` (`eliminarArchivosFisicos()`), `src/Services/Kyc/NotificacionesKycService.php` (correo), `src/Services/Kyc/ConsultaKycAdmin.php`, `src/Support/EtiquetasKyc.php`, `src/Http/Controllers/Admin/Kyc/KycAdminController.php`, `routes/kyc.php`, `src/RedaAlojamientoServiceProvider.php` (escucha del evento), `resources/views/admin/kyc/{detalle,index}.blade.php`, `resources/js/admin/vistas/kyc/detalleKyc.js`, `resources/sass/admin/main.scss`, `resources/lang/es.json` (33 textos), más `lista_archivos_aplicacion.md`, `manual_tecnico_plugin_reda_alojamiento.md`, `REDA_PAUTAS_DESARROLLO.md`, `subir_archivos_puntuales.sh` (solo la lista) y este registro. No hay migraciones: no se modificó ninguna tabla.
 - **Decisiones:** (1) Todo en una transacción con la fila del usuario bloqueada: serializa a dos administradores y al propio usuario; el segundo administrador recibe 404. (2) Los archivos físicos se borran después de confirmar la base: si la transacción falla no se pierde ningún archivo; si un archivo no se puede borrar queda huérfano, cifrado y sin vínculos, y se informa y se registra. (3) Se conservan los eventos y se agrega `kyc_eliminado` con administrador, IP y motivo; el motivo no viaja en el evento ni en el correo al usuario. (4) Una verificación de Didit abierta no se cancela en Didit: su webhook posterior se ignora por sesión desconocida y el usuario sigue sin verificar. (5) `usuarios_kyc` se reinicia en lugar de borrarse, y suma una versión. (6) La acción exige `manage_kyc` en la ruta, el controlador y el servicio, motivo de 5 a 500 caracteres y confirmación en pantalla. (7) Tras eliminar, el usuario conserva sus publicaciones y reservas ya creadas; solo queda sin poder crear nuevas hasta verificarse otra vez.
 - **Validación (sin tocar datos ni compilar):** `php -l`, plantillas Blade y SCSS compilados, y pruebas fuera del repositorio sobre el código de este directorio: 87 de la función (permisos y validaciones, borrado completo, conservación de la auditoría sin datos personales, archivos físicos exactos, volver a verificarse por vía manual y por Didit, varias solicitudes, documento ya eliminado por retención, Didit en curso con webhook tardío, atomicidad ante un fallo, archivo que no se puede borrar, avisos desactivados, correo caído, pantallas, paginación de 10 en 10 y privacidad del registro) y 18 del modal en jsdom con el HTML real y Bootstrap 5; además una prueba de mutación (se dañó el código a propósito y la suite lo detectó) y las 11 suites anteriores sin regresiones.
+- **Incidencia en Vesta (28 nov):** el botón rojo del modal no hacía nada porque `./compilar.sh` no generó los bundles de KYC: el `webpack.mix.js` del servidor no tenía las entradas KYC (no se había subido). Solución: subir `webpack.mix.js` (ya está en la lista de subida) y volver a compilar.
 - **Pendiente en Vesta:** (1) `./subir.sh` con la lista actual; (2) `./compilar.sh` (Reda Alojamiento) para regenerar `detalleKyc.min.js` y los estilos del admin; (3) `sudo -u appvac php8.2 artisan optimize:clear`; (4) prueba funcional con un usuario de prueba: verificarlo, eliminarlo desde el detalle, comprobar el correo y la pestaña "Eliminadas", y volver a enviar su verificación.
 
 ---

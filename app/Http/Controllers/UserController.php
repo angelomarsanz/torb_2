@@ -9,6 +9,7 @@ use App\Http\{
 
 };
 use App\Rules\GoogleReCaptcha;
+use App\DataTables\TransactionDataTable;
 use Illuminate\Support\Facades\{
     Auth,
     Cache,

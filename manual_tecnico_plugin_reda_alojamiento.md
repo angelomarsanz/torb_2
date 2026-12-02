@@ -4,6 +4,38 @@
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
 
+## Corrección del sistema principal: mapa de la búsqueda del home
+Archivos del proyecto original modificados (fuera del plugin) para que el mapa de `search` se posicione en la ubicación buscada.
+
+### `app/Http/Controllers/SearchController.php`
+    En `index()` la dirección se envía a la geocodificación de Google con `urlencode()` (los acentos y las comas sin codificar, como en "Falcón", podían fallar). Si la geocodificación no devuelve resultados (clave de Google con restricción de referente, API no habilitada, cuota, etc.) se registra en `storage/logs/laravel.log` una advertencia "Geocodificación fallida en búsqueda [...]" con el estado y el mensaje de Google. En ese caso `$lat` y `$long` salen en 0 y el navegador completa el trabajo (ver `map-search.js`).
+
+    `searchResult()` comprueba `!empty($json->results)` antes de leer las coordenadas: si la geocodificación del servidor devuelve algo que no es JSON, se usa la búsqueda por ciudad en lugar de lanzar un error.
+
+## Corrección del sistema principal: textos de DataTables
+### `app/helpers.php`
+    `dataTableOptions()` incluye la opción `language` de DataTables con los textos traducidos mediante `__()` (procesando, cargando, menú de cantidad, sin resultados, tabla vacía, información, filtrado, búsqueda y paginación). Las traducciones viven en `packages/Reda/RedaAlojamiento/resources/lang/es.json`; en otros idiomas sin la clave se muestra el texto en inglés. Las tablas pueden sobrescribir cualquier valor pasando su propia opción a `dataTableOptions()`.
+
+## Corrección del sistema principal: historial de transacciones
+### `app/Http/Controllers/UserController.php`
+    Se restaura `use App\DataTables\TransactionDataTable;`, que se perdió al reorganizar los `use` del archivo. Sin él, `users/transaction-history` devolvía un error 500 porque Laravel no podía resolver el parámetro `TransactionDataTable $dataTable` de `transactionHistory()`.
+
+## Rediseño del home (estilo Airbnb)
+Archivos del proyecto original modificados (fuera del plugin), llevados desde el trabajo hecho en `dev-app`.
+
+### `resources/views/home/home.blade.php`
+    Vista del home con el marcado simplificado: hero con formulario más compacto (icono de ubicación, campos en bloques `mb-3`, botón de búsqueda con icono), cards de alojamientos con el corazón de favoritos dentro de la imagen y pie con los iconos de huéspedes, dormitorios y baños, y testimonios sin la clase `card-1`. Se conservan los identificadores que usa `front.js` (`front-search-form`, `front-search-field`, `startDate`, `endDate`, `front-search-guests`, `daterange-btn`) y las secciones de scripts.
+
+### `public/css/style.css` y `public/css/style.min.css`
+    Iconos de ordenación de DataTables: se reemplazan los códigos de Glyphicons de `dataTables.bootstrap.min.css` por los equivalentes de Font Awesome 5 (`\f0dc` sin ordenar, `\f0de` ascendente, `\f0dd` descendente) y se oculta el PNG de `jquery.dataTables.min.css`, para que no se vean cuadros con "E156" y "E150".
+    Se incorporan las líneas 1 a 1243 del `style.css` de `dev-app` (reglas marcadas `REDESIGN`): variables globales (`--primary-color`, `--radius-card`, sombras), hero con imagen de bordes inferiores redondeados y degradado, formulario del hero con bordes de 20px y campos tipo píldora, cards con borde suave y sombra, testimonios, botones, enlaces y pie de página. No se incluyen los apartados "Single property" ni "Search results" (rediseño de la ficha y de la búsqueda), ni el bloque de `common/head.blade.php` que inyecta `--primary-color` (los valores por defecto ya están en `:root`). El `.min.css` se generó con `clean-css` (la misma herramienta del `style.min.css` de `dev-app`) y no lo produce webpack.
+
+### `resources/views/admin/api_credentials.blade.php`
+    Los campos "Browser Key" y "GeoCode Key" muestran la clave en claro. Antes usaban `base64_encode()` y, como el controlador guarda el valor tal cual, cada guardado corrompía las claves de Google en el `.env` y en los ajustes `googleMap`.
+
+### `public/js/map-search.js` y `public/js/map-search.min.js`
+    Nueva función `centrarMapaEnUbicacion(map, ubicacion, alTerminar)`. Al cargar la página, si el servidor no entregó coordenadas (latitud y longitud en 0) y hay texto de ubicación, geocodifica en el navegador con `google.maps.Geocoder`, centra el mapa con el zoom habitual y solo después pide las propiedades con los límites del mapa. Si el navegador tampoco puede geocodificar, se mantiene el comportamiento anterior. Con coordenadas del servidor no cambia nada. El `.min.js` se versiona ya minificado (no lo genera webpack), por eso se editó a mano con la misma lógica.
+
 ## Plantillas de textos y mensaje de pago por transferencia
 
 El permiso `manage_email_template` controla tanto la visibilidad del menú como todas las operaciones administrativas. «Mensaje al anfitrión» contiene dos grupos independientes: **Reserva inicial** (`mensaje_reserva`) y **Confirmación de pago** (`mensaje_anfitrion`). Las opciones se ordenan por `orden` e ID dentro de cada grupo; la primera se selecciona si el huésped no tiene una nota previa. Las plantillas ya existentes permanecen en confirmación. El nuevo grupo empieza vacío y, hasta que el administrador cree opciones, el huésped escribe su mensaje manualmente.
