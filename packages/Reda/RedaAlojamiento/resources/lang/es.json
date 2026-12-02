@@ -1360,5 +1360,17 @@
     "Mientras no vuelvas a verificarte no podrás publicar ni reservar. Puedes enviar tu verificación de nuevo cuando quieras.": "Mientras no vuelvas a verificarte no podrás publicar ni reservar. Puedes enviar tu verificación de nuevo cuando quieras.",
     "Verificación eliminada por un administrador": "Verificación eliminada por un administrador",
     "Marca la casilla para confirmar la eliminación.": "Marca la casilla para confirmar la eliminación.",
-    "Error eliminando la verificación": "Error eliminando la verificación"
+    "Error eliminando la verificación": "Error eliminando la verificación",
+    "Processing...": "Procesando...",
+    "Loading...": "Cargando...",
+    "Show _MENU_ entries": "Mostrar _MENU_ entradas",
+    "No matching records found": "No se encontraron registros coincidentes",
+    "No data available in table": "No hay datos que mostrar",
+    "Showing _START_ to _END_ of _TOTAL_ entries": "Mostrando _START_ a _END_ de _TOTAL_ entradas",
+    "Showing 0 to 0 of 0 entries": "Mostrando 0 a 0 de 0 entradas",
+    "(filtered from _MAX_ total entries)": "(filtrado de _MAX_ entradas totales)",
+    "Search:": "Buscar:",
+    "First": "Primero",
+    "Last": "Último",
+    "Previous page": "Anterior"
 }

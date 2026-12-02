@@ -12,6 +12,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     app/Http/Middleware/RedirectIfAuthenticated.php
     app/Http/Controllers/EmailController.php
     app/Http/Controllers/UserController.php
+    app/helpers.php
     app/Http/Controllers/Admin/SettingsController.php
     app/Providers/AppServiceProvider.php
     config/mail.php

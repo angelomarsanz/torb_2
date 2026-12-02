@@ -2,6 +2,25 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [1 de Diciembre, 2026] - Textos de DataTables en español
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Causa:** los encabezados y valores de `TransactionDataTable` ya pasan por `__()`, pero los textos propios de DataTables (menú "Show entries", "Search:", "Showing x to y", "No data available", paginación, "Processing...") vienen en inglés por defecto y ninguna tabla definía la opción `language`.
+- **Archivos modificados (sistema principal):** `app/helpers.php` (`dataTableOptions()` agrega `language` con 12 textos traducidos con `__()`, por lo que sigue el idioma de la sesión; el idioma por defecto es `es`) y `packages/Reda/RedaAlojamiento/resources/lang/es.json` (11 claves nuevas más "Previous page"; "Next" ya existía en el `es.json` principal). Los textos coinciden con los de la librería del admin traducida a mano por el usuario ("entradas", "No hay datos que mostrar", "Anterior"/"Siguiente", "Primero"/"Último"). Aplica a todas las tablas del frontend y del admin que usan `dataTableOptions()`.
+- **Observación:** `public/backend/plugins/DataTables-1.10.18/js/jquery.dataTables.js` aparece modificado sin confirmar desde antes de esta tarea (traducción directa de la librería del admin); no se tocó.
+- **Validación:** `php -l`, JSON válido, sin colisión de claves con `resources/lang/es.json`. Si otro idioma no tiene la clave, se muestra el texto en inglés. No se probó en el navegador.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh`, `sudo -u appvac php8.2 artisan cache:clear` si hay caché de traducciones y recargar `users/transaction-history`.
+
+---
+
+## [1 de Diciembre, 2026] - Iconos de ordenación de DataTables ("E156" y "E150")
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Causa (defecto del CSS original):** `public/css/dataTables.bootstrap.min.css` (hecho para Bootstrap 3) dibuja los iconos de ordenación con códigos de Glyphicons (`\e150`, `\e155`, `\e156`). La regla de `style.css` para `table.dataTable thead .sorting(_asc|_desc):after` fuerza `font-family: 'Font Awesome 5 Free'`, fuente donde esos códigos no existen; el navegador muestra el cuadro con el código hexadecimal.
+- **Archivos modificados (sistema principal):** `public/css/style.css` (bloque nuevo tras esa regla: `content` `\f0dc`, `\f0de` y `\f0dd` de Font Awesome 5, `font-weight: 900` y `background-image: none` para no duplicar con los PNG de `jquery.dataTables.min.css`) y `public/css/style.min.css` (regenerado con `clean-css`). Afecta a todas las tablas DataTables del frontend que cargan esos CSS.
+- **Validación:** comprobada la especificidad (igual que la regla de Bootstrap y `style.min.css` se carga después) y la presencia de las reglas en el minificado; Font Awesome 5 Free define `fa-sort` `f0dc`, `fa-sort-up` `f0de` y `fa-sort-down` `f0dd`. No se probó en el navegador.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh` y recargar con Ctrl+F5.
+
+---
+
 ## [1 de Diciembre, 2026] - Error 500 en users/transaction-history
 - **Respaldo:** no aplica; no se consultan ni modifican datos.
 - **Evidencia:** `Class "App\Http\Controllers\TransactionDataTable" does not exist` en `ResolvesRouteDependencies`.

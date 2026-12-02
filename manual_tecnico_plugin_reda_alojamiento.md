@@ -12,6 +12,10 @@ Archivos del proyecto original modificados (fuera del plugin) para que el mapa d
 
     `searchResult()` comprueba `!empty($json->results)` antes de leer las coordenadas: si la geocodificación del servidor devuelve algo que no es JSON, se usa la búsqueda por ciudad en lugar de lanzar un error.
 
+## Corrección del sistema principal: textos de DataTables
+### `app/helpers.php`
+    `dataTableOptions()` incluye la opción `language` de DataTables con los textos traducidos mediante `__()` (procesando, cargando, menú de cantidad, sin resultados, tabla vacía, información, filtrado, búsqueda y paginación). Las traducciones viven en `packages/Reda/RedaAlojamiento/resources/lang/es.json`; en otros idiomas sin la clave se muestra el texto en inglés. Las tablas pueden sobrescribir cualquier valor pasando su propia opción a `dataTableOptions()`.
+
 ## Corrección del sistema principal: historial de transacciones
 ### `app/Http/Controllers/UserController.php`
     Se restaura `use App\DataTables\TransactionDataTable;`, que se perdió al reorganizar los `use` del archivo. Sin él, `users/transaction-history` devolvía un error 500 porque Laravel no podía resolver el parámetro `TransactionDataTable $dataTable` de `transactionHistory()`.
@@ -23,6 +27,7 @@ Archivos del proyecto original modificados (fuera del plugin), llevados desde el
     Vista del home con el marcado simplificado: hero con formulario más compacto (icono de ubicación, campos en bloques `mb-3`, botón de búsqueda con icono), cards de alojamientos con el corazón de favoritos dentro de la imagen y pie con los iconos de huéspedes, dormitorios y baños, y testimonios sin la clase `card-1`. Se conservan los identificadores que usa `front.js` (`front-search-form`, `front-search-field`, `startDate`, `endDate`, `front-search-guests`, `daterange-btn`) y las secciones de scripts.
 
 ### `public/css/style.css` y `public/css/style.min.css`
+    Iconos de ordenación de DataTables: se reemplazan los códigos de Glyphicons de `dataTables.bootstrap.min.css` por los equivalentes de Font Awesome 5 (`\f0dc` sin ordenar, `\f0de` ascendente, `\f0dd` descendente) y se oculta el PNG de `jquery.dataTables.min.css`, para que no se vean cuadros con "E156" y "E150".
     Se incorporan las líneas 1 a 1243 del `style.css` de `dev-app` (reglas marcadas `REDESIGN`): variables globales (`--primary-color`, `--radius-card`, sombras), hero con imagen de bordes inferiores redondeados y degradado, formulario del hero con bordes de 20px y campos tipo píldora, cards con borde suave y sombra, testimonios, botones, enlaces y pie de página. No se incluyen los apartados "Single property" ni "Search results" (rediseño de la ficha y de la búsqueda), ni el bloque de `common/head.blade.php` que inyecta `--primary-color` (los valores por defecto ya están en `:root`). El `.min.css` se generó con `clean-css` (la misma herramienta del `style.min.css` de `dev-app`) y no lo produce webpack.
 
 ### `resources/views/admin/api_credentials.blade.php`

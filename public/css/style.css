@@ -974,6 +974,12 @@ div.footer a.Cbtn-danger { background-color: #fc5a5a; color: #FFF; }
 div.footer a.Cbtn-danger:hover { background-color: #fd7676; }
 
 table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after { position: absolute!important; top: 8px!important; right: 8px; display: block!important; font-family: 'Font Awesome 5 Free'!important; }
+/* Iconos de ordenación de DataTables: dataTables.bootstrap trae códigos de Glyphicons (\e150, \e155, \e156) que no existen en Font Awesome; se usan los equivalentes de FA5 y se oculta el PNG de jquery.dataTables para no duplicar el icono */
+table.dataTable thead .sorting, table.dataTable thead .sorting_asc, table.dataTable thead .sorting_desc { background-image: none !important; }
+table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after { font-weight: 900; font-size: 1.2rem; }
+table.dataTable thead .sorting:after { content: "\f0dc"; opacity: .3; }
+table.dataTable thead .sorting_asc:after { content: "\f0de"; opacity: .8; }
+table.dataTable thead .sorting_desc:after { content: "\f0dd"; opacity: .8; }
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: #28a745!important; color: #fff!important; border-color: transparent; }
 
 @media only screen and (max-width: 992px) { .calender_box { height: 80px; } }

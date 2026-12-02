@@ -1,10 +1,11 @@
 # Registro previo de cambios en curso
 
-## Error 500 en users/transaction-history
+## Textos de DataTables en español
 
 - **Fecha:** 1 de diciembre de 2026.
-- **Tarea:** El log mostró `Class "App\Http\Controllers\TransactionDataTable" does not exist`.
+- **Tarea:** Las tablas (p. ej. `users/transaction-history`) muestran los textos propios de DataTables en inglés ("Show entries", "Search", "Showing...", "No data available").
 - **Respaldo de BD:** no aplica.
-- **Causa:** el commit `272819d` (16 sep) reescribió los `use` de `UserController.php` y eliminó `use App\DataTables\TransactionDataTable;`.
+- **Análisis:** todas las tablas usan `dataTableOptions()` de `app/helpers.php`. El idioma por defecto es `es` (tabla `language`). Existe un cambio previo del usuario, sin confirmar, en `public/backend/plugins/DataTables-1.10.18/js/jquery.dataTables.js` (textos fijos en español para el admin); no se toca y se alinean los textos con los suyos ("entradas").
 - **Progreso:**
-  - Hecho: `app/Http/Controllers/UserController.php` (se restaura el `use`), `LOG_DESARROLLO_REDA.md`, `manual_tecnico_plugin_reda_alojamiento.md` y `subir_archivos_puntuales.sh`. `lista_archivos_aplicacion.md` ya registra este archivo.
+  - Hecho: `app/helpers.php` (`language` en `dataTableOptions()` con `__()`), `packages/Reda/RedaAlojamiento/resources/lang/es.json` (+12 claves).
+  - Hecho: `LOG_DESARROLLO_REDA.md`, manual técnico y `subir_archivos_puntuales.sh`.
