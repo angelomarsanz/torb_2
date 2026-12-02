@@ -53,7 +53,7 @@
                             </a>
                         @endfor
                         @if ($message->solicitud_informacion_id ?? null)
-                            <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}">{{ __('Cargar archivos solicitados') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}">{{ __('Responder solicitud') }}</button>
                         @endif
                     </div>			
                     <div class="time-reda text-10 mt-1 opacity-50">

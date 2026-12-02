@@ -105,6 +105,7 @@ PLUGIN REDA ALOJAMIENTO: MODELOS
     packages/Reda/RedaAlojamiento/src/Models/Disputa/CorreoInformacion.php
     packages/Reda/RedaAlojamiento/src/Models/Disputa/DestinatarioInformacion.php
     packages/Reda/RedaAlojamiento/src/Models/Disputa/SolicitudInformacion.php
+    packages/Reda/RedaAlojamiento/src/Models/Disputa/RespuestaInformacion.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/ActividadExperiencia.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/AnfitrionExperiencia.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/CalificacionExperiencia.php
@@ -188,6 +189,7 @@ PLUGIN REDA ALOJAMIENTO: MIGRACIONES
     packages/Reda/RedaAlojamiento/database/migrations/2026_10_18_000002_habilitar_mensajes_para_rol_atencion_usuario.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_07_000000_crear_tablas_reinicio_mediaciones.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_09_100000_crear_solicitudes_informacion_mediaciones.php
+    packages/Reda/RedaAlojamiento/database/migrations/2026_12_01_180000_crear_respuestas_informacion_mediacion.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_18_133000_crear_plantillas_y_mensajes_de_pago.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_19_100000_crear_tabla_solicitudes_kyc.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_19_100100_crear_tabla_usuarios_kyc.php
@@ -322,6 +324,7 @@ ARCHIVOS JAVASCRIPT CARPETA FRONTEND
 
 ARCHIVOS JAVASCRIPT FUERA DE LA CARPETA FRONTEND 
     packages/Reda/RedaAlojamiento/resources/js/general/main.js
+    packages/Reda/RedaAlojamiento/resources/js/general/selectorAdjuntosInformacion.js
     packages/Reda/RedaAlojamiento/resources/js/general/mensajes.js
     packages/Reda/RedaAlojamiento/resources/js/general/iconos/index.js
     packages/Reda/RedaAlojamiento/resources/js/general/iconos/plantillas.svg

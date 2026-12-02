@@ -1,6 +1,6 @@
 <?php
 
-/** Gestiona solicitudes de información, múltiples archivos privados, avisos y correos reintentables. */
+/** Gestiona solicitudes y respuestas privadas de mediación, archivos, historial, avisos y correos. */
 namespace Reda\RedaAlojamiento\Http\Controllers\Disputa;
 
 use App\Http\Controllers\Controller;
@@ -21,6 +21,7 @@ use Reda\RedaAlojamiento\Models\Disputa\DestinatarioInformacion;
 use Reda\RedaAlojamiento\Models\Disputa\Disputa;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeDeMediacion;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
+use Reda\RedaAlojamiento\Models\Disputa\RespuestaInformacion;
 use Reda\RedaAlojamiento\Models\Disputa\SolicitudInformacion;
 use Throwable;
 
@@ -53,8 +54,8 @@ class InformacionAdicionalController extends Controller
             ->where('usuario_id', Auth::id())->exists(), 403);
     }
 
-    /** Guarda un documento fuera del directorio público y registra su ruta. */
-    private function guardarArchivo($archivo, SolicitudInformacion $solicitud, string $tipo, ?int $usuarioId, array &$rutas): void
+    /** Guarda un documento privado y lo vincula opcionalmente a la respuesta que lo incluye. */
+    private function guardarArchivo($archivo, SolicitudInformacion $solicitud, string $tipo, ?int $usuarioId, array &$rutas, ?int $respuestaId = null): void
     {
         $ruta = $archivo->store('reda/mediaciones/informacion/' . $solicitud->id, ['disk' => 'local', 'visibility' => 'private']);
         if (!$ruta) {
@@ -62,7 +63,7 @@ class InformacionAdicionalController extends Controller
         }
         $rutas[] = $ruta;
         ArchivoInformacion::create([
-            'solicitud_id' => $solicitud->id, 'usuario_id' => $usuarioId, 'tipo' => $tipo,
+            'solicitud_id' => $solicitud->id, 'usuario_id' => $usuarioId, 'tipo' => $tipo, 'respuesta_id' => $respuestaId,
             'ruta' => $ruta, 'nombre' => basename(str_replace('\\', '/', $archivo->getClientOriginalName())),
             'mime' => $archivo->getMimeType(),
         ]);
@@ -218,8 +219,8 @@ class InformacionAdicionalController extends Controller
         return redirect(url('inbox') . '?' . http_build_query(['id' => $disputa->booking_id, 'solicitud_informacion' => $id]));
     }
 
-    /** Comprueba destinatario y plazo antes de mostrar el formulario de carga. */
-    public function consultar(int $id)
+    /** Comprueba destinatario y plazo y entrega únicamente las respuestas propias paginadas. */
+    public function consultar(Request $peticion, int $id)
     {
         $solicitud = SolicitudInformacion::findOrFail($id);
         $this->autorizarDestinatario($solicitud);
@@ -227,21 +228,76 @@ class InformacionAdicionalController extends Controller
             return $this->responder(false, __('El plazo para cargar los archivos ha vencido.'), '', 410);
         }
         $archivos = ArchivoInformacion::where('solicitud_id', $id)->where('tipo', 'solicitud')->get(['id', 'nombre']);
+        $respuestas = RespuestaInformacion::where('solicitud_id', $id)->where('usuario_id', Auth::id())
+            ->orderByDesc('id')->paginate(10, ['*'], 'page', max(1, (int) $peticion->query('page', 1)));
+        $historial = $respuestas->getCollection()->map(function ($respuesta) {
+            return [
+                'texto' => $respuesta->respuesta,
+                'fecha' => $respuesta->created_at ? $respuesta->created_at->format('d/m/Y H:i') : '',
+                'archivos' => ArchivoInformacion::where('respuesta_id', $respuesta->id)
+                    ->where('tipo', 'respuesta')->where('usuario_id', Auth::id())->get(['id', 'nombre']),
+            ];
+        });
         return $this->responder(true, __('Solicitud disponible.'), [
             'solicitud' => $solicitud->solicitud, 'vence_en' => $solicitud->vence_en->format('d/m/Y H:i'),
-            'archivos' => $archivos,
+            'archivos' => $archivos, 'respuestas' => $historial,
+            'pagina' => $respuestas->currentPage(), 'ultima_pagina' => $respuestas->lastPage(),
         ]);
     }
 
-    /** Recibe archivos privados bajo el plazo bloqueado y notifica al agente asignado. */
+    /** Devuelve diez solicitudes o respuestas por página, solo al personal autorizado de la mediación. */
+    public function historial(Request $peticion, int $id)
+    {
+        $disputa = Disputa::findOrFail($id);
+        $this->autorizarAdmin($disputa);
+        $solicitudes = DB::table('solicitudes_informacion_mediacion')
+            ->where('disputa_id', $id)->selectRaw("id, created_at as fecha, 'solicitud' as tipo");
+        $respuestas = DB::table('respuestas_informacion_mediacion as r')
+            ->join('solicitudes_informacion_mediacion as s', 's.id', '=', 'r.solicitud_id')
+            ->where('s.disputa_id', $id)->selectRaw("r.id, r.created_at as fecha, 'respuesta' as tipo");
+        $eventos = DB::query()->fromSub($solicitudes->unionAll($respuestas), 'historial')
+            ->orderByDesc('fecha')->orderBy('tipo')->orderByDesc('id')
+            ->paginate(10, ['*'], 'page', max(1, (int) $peticion->query('page', 1)));
+        $elementos = $eventos->getCollection()->map(function ($evento) {
+            if ($evento->tipo === 'solicitud') {
+                $registro = SolicitudInformacion::findOrFail($evento->id);
+                $texto = $registro->solicitud;
+                $nombre = '';
+                $archivos = ArchivoInformacion::where('solicitud_id', $registro->id)->where('tipo', 'solicitud');
+                $solicitudId = $registro->id;
+            } else {
+                $registro = RespuestaInformacion::findOrFail($evento->id);
+                $usuario = User::find($registro->usuario_id);
+                $texto = $registro->respuesta;
+                $nombre = $usuario ? trim($usuario->first_name . ' ' . $usuario->last_name) : __('Usuario no disponible');
+                $archivos = ArchivoInformacion::where('respuesta_id', $registro->id)->where('tipo', 'respuesta');
+                $solicitudId = $registro->solicitud_id;
+            }
+            return [
+                'tipo' => $evento->tipo, 'solicitud_id' => $solicitudId,
+                'fecha' => $registro->created_at ? $registro->created_at->format('d/m/Y H:i') : '',
+                'texto' => $texto, 'usuario' => $nombre,
+                'archivos' => $archivos->get(['id', 'nombre'])->map(fn ($archivo) => [
+                    'nombre' => $archivo->nombre,
+                    'url' => route('reda.admin.disputas.informacion.archivo', ['id' => $archivo->id]),
+                ])->all(),
+            ];
+        });
+        return $this->responder(true, __('Historial de información adicional.'), [
+            'elementos' => $elementos, 'pagina' => $eventos->currentPage(), 'ultima_pagina' => $eventos->lastPage(),
+        ]);
+    }
+
+    /** Guarda una respuesta con texto, archivos o ambos bajo el plazo bloqueado y notifica al agente. */
     public function cargar(Request $peticion, int $id)
     {
         $validador = Validator::make($peticion->all(), [
-            'archivos' => 'required|array|min:1|max:5',
+            'respuesta' => 'nullable|string|max:10000',
+            'archivos' => 'nullable|array|min:1|max:5',
             'archivos.*' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
         ]);
-        if ($validador->fails()) {
-            return $this->responder(false, __('Seleccione hasta 5 archivos JPG, PNG, WebP o PDF de máximo 10 MB cada uno.'), $validador->errors(), 422);
+        if ($validador->fails() || (trim((string) $peticion->input('respuesta', '')) === '' && !$peticion->hasFile('archivos'))) {
+            return $this->responder(false, __('Escriba una respuesta o adjunte hasta 5 archivos válidos de máximo 10 MB cada uno.'), $validador->errors(), 422);
         }
         $rutas = [];
         try {
@@ -255,14 +311,19 @@ class InformacionAdicionalController extends Controller
                 if (!$agente) {
                     throw new \RuntimeException('La mediación no tiene un agente asignado para recibir el aviso.');
                 }
-                foreach ($peticion->file('archivos') as $archivo) {
-                    $this->guardarArchivo($archivo, $solicitud, 'respuesta', (int) Auth::id(), $rutas);
+                $texto = trim((string) $peticion->input('respuesta', ''));
+                $respuesta = RespuestaInformacion::create([
+                    'solicitud_id' => $solicitud->id, 'usuario_id' => Auth::id(),
+                    'respuesta' => $texto === '' ? null : $texto,
+                ]);
+                foreach ($peticion->file('archivos', []) as $archivo) {
+                    $this->guardarArchivo($archivo, $solicitud, 'respuesta', (int) Auth::id(), $rutas, $respuesta->id);
                 }
                 $usuario = Auth::user();
                 $nombre = trim($usuario->first_name . ' ' . $usuario->last_name);
                 AlertaAdmin::create([
-                    'admin_id' => $agente->id, 'titulo' => __('Archivos recibidos en mediación'),
-                    'mensaje' => __('El usuario :nombre envió archivos solicitados.', ['nombre' => $nombre]),
+                    'admin_id' => $agente->id, 'titulo' => __('Respuesta recibida en mediación'),
+                    'mensaje' => __('El usuario :nombre respondió a una solicitud de información.', ['nombre' => $nombre]),
                     'tipo' => 'archivos_informacion', 'disputa_id' => $disputa->id, 'user_id' => $usuario->id, 'leido' => false,
                 ]);
                 CorreoInformacion::create(['solicitud_id' => $id, 'destinatario_id' => $agente->id,
@@ -279,7 +340,7 @@ class InformacionAdicionalController extends Controller
                 return $this->responder(false, $error->getStatusCode() === 410 ? __('El plazo para cargar los archivos ha vencido.') : __('No tiene acceso a esta solicitud.'), '', $error->getStatusCode());
             }
             Log::error('Error al cargar información adicional: ' . $error->getMessage());
-            return $this->responder(false, __('No se pudieron cargar los archivos. Contacte al equipo de soporte.'), '', 500);
+            return $this->responder(false, __('No se pudo enviar la respuesta. Contacte al equipo de soporte.'), '', 500);
         }
         try {
             $pendientes = $this->enviarCorreos($disputaId);
@@ -287,7 +348,7 @@ class InformacionAdicionalController extends Controller
             Log::error('Los archivos fueron guardados, pero falló el procesamiento de correos: ' . $error->getMessage());
             $pendientes = 1;
         }
-        return $this->responder(true, __('Los archivos fueron cargados.'), ['correos_pendientes' => $pendientes]);
+        return $this->responder(true, __('La respuesta fue enviada.'), ['correos_pendientes' => $pendientes]);
     }
 
     /** Entrega un archivo privado únicamente al propietario, destinatario del complemento o soporte autorizado. */

@@ -1,10 +1,11 @@
 <?php
 
-/** Prueba el almacenamiento y la validación de adjuntos de solicitudes de mediación en SQLite aislado. */
+/** Prueba solicitudes y respuestas privadas de mediación con SQLite aislado. */
 
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -30,10 +31,13 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         $tablas = [
             'role_admin' => ['admin_id', 'role_id'],
             'bookings' => ['property_id', 'deleted_at'],
-            'users' => ['email', 'deleted_at'],
+            'admin' => ['email', 'username'],
+            'users' => ['email', 'first_name', 'last_name', 'deleted_at'],
             'disputas' => ['booking_id', 'estado', 'paso_actual', 'id_usuario_agente_asignado', 'id_usuario_turista', 'id_usuario_anfitrion', 'id_usuario_inicial'],
             'solicitudes_informacion_mediacion' => ['disputa_id', 'agente_id', 'solicitud', 'vence_en'],
-            'archivos_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'tipo', 'ruta', 'nombre', 'mime'],
+            'archivos_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'respuesta_id', 'tipo', 'ruta', 'nombre', 'mime'],
+            'respuestas_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'respuesta'],
+            'alertas_admin' => ['admin_id', 'titulo', 'mensaje', 'tipo', 'disputa_id', 'user_id', 'leido'],
             'destinatarios_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'mensaje_id'],
             'correos_informacion_mediacion' => ['solicitud_id', 'destinatario_id', 'usuario_origen_id', 'tipo', 'estado', 'detalle'],
             'messages' => ['property_id', 'booking_id', 'sender_id', 'receiver_id', 'message', 'type_id', 'read', 'deleted_at'],
@@ -56,6 +60,7 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         $admin->id = 5;
         Auth::guard('admin')->setUser($admin);
         DB::table('role_admin')->insert(['admin_id' => 5, 'role_id' => 2]);
+        DB::table('admin')->insert(['id' => 5, 'email' => 'agente@example.test', 'username' => 'agente']);
         DB::table('bookings')->insert(['id' => 1, 'property_id' => 7]);
         DB::table('users')->insert([
             ['id' => 1, 'email' => 'turista@example.test'],
@@ -144,5 +149,106 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         $this->assertSame(0, DB::table('solicitudes_informacion_mediacion')->count());
         $this->assertSame(0, DB::table('archivos_informacion_mediacion')->count());
         $this->assertSame([], Storage::disk('local')->allFiles('reda/mediaciones/informacion'));
+    }
+
+    /** Mantiene respuestas separadas y relaciona únicamente sus propios adjuntos. */
+    public function test_guarda_respuestas_de_texto_archivos_y_ambos(): void
+    {
+        $this->assertSame(200, $this->crearSolicitud()->getStatusCode());
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $controlador = new InformacionAdicionalController();
+        $this->assertSame(200, $controlador->cargar(Request::create('/', 'POST', ['respuesta' => '0']), 1)->getStatusCode());
+        $this->assertSame(200, $controlador->cargar(Request::create('/', 'POST', [], [], ['archivos' => [
+            UploadedFile::fake()->create('uno.pdf', 1, 'application/pdf'),
+        ]]), 1)->getStatusCode());
+        $this->assertSame(200, $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Detalle'], [], ['archivos' => [
+            UploadedFile::fake()->create('dos.pdf', 1, 'application/pdf'),
+        ]]), 1)->getStatusCode());
+        $respuestas = DB::table('respuestas_informacion_mediacion')->orderBy('id')->get();
+        $this->assertCount(3, $respuestas);
+        $this->assertSame('0', $respuestas[0]->respuesta);
+        $this->assertNull($respuestas[1]->respuesta);
+        $this->assertSame('Detalle', $respuestas[2]->respuesta);
+        $this->assertEquals([$respuestas[1]->id, $respuestas[2]->id], DB::table('archivos_informacion_mediacion')->orderBy('id')->pluck('respuesta_id')->all());
+        $this->assertSame(3, DB::table('alertas_admin')->count());
+    }
+
+    /** Rechaza respuestas vacías, destinatarios ajenos y solicitudes vencidas sin guardar datos. */
+    public function test_rechaza_respuestas_vacias_no_autorizadas_o_vencidas(): void
+    {
+        $this->crearSolicitud();
+        $controlador = new InformacionAdicionalController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $this->assertSame(422, $controlador->cargar(Request::create('/', 'POST', ['respuesta' => '  ']), 1)->getStatusCode());
+        DB::table('destinatarios_informacion_mediacion')->where('usuario_id', 1)->delete();
+        $this->assertSame(403, $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Hola']), 1)->getStatusCode());
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        DB::table('solicitudes_informacion_mediacion')->where('id', 1)->update(['vence_en' => now()->subHour()]);
+        $this->assertSame(410, $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Hola']), 1)->getStatusCode());
+        $this->assertSame(0, DB::table('respuestas_informacion_mediacion')->count());
+    }
+
+    /** Revierte tanto la respuesta como el archivo físico si falla el registro de la alerta. */
+    public function test_revierte_respuesta_y_archivos_si_falla_el_aviso(): void
+    {
+        $this->crearSolicitud();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        Schema::drop('alertas_admin');
+        $respuesta = (new InformacionAdicionalController())->cargar(Request::create('/', 'POST', ['respuesta' => 'Detalle'], [], [
+            'archivos' => [UploadedFile::fake()->create('uno.pdf', 1, 'application/pdf')],
+        ]), 1);
+        $this->assertSame(500, $respuesta->getStatusCode());
+        $this->assertSame(0, DB::table('respuestas_informacion_mediacion')->count());
+        $this->assertSame(0, DB::table('archivos_informacion_mediacion')->count());
+        $this->assertSame([], Storage::disk('local')->allFiles('reda/mediaciones/informacion'));
+    }
+
+    /** El otro destinatario no puede descargar un archivo privado de respuesta. */
+    public function test_un_destinatario_no_puede_abrir_archivos_de_otro(): void
+    {
+        $this->crearSolicitud();
+        $controlador = new InformacionAdicionalController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $this->assertSame(200, $controlador->cargar(Request::create('/', 'POST', [], [], [
+            'archivos' => [UploadedFile::fake()->create('uno.pdf', 1, 'application/pdf')],
+        ]), 1)->getStatusCode());
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $controlador->archivo(1);
+    }
+
+    /** Cada participante consulta solo sus propias respuestas; el agente ve el historial paginado. */
+    public function test_historial_privado_y_paginado(): void
+    {
+        $this->crearSolicitud();
+        $controlador = new InformacionAdicionalController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Primera']), 1);
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Privada']), 1);
+        $datos = $controlador->consultar(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
+        $this->assertCount(1, $datos['respuestas']);
+        $this->assertSame('Privada', $datos['respuestas'][0]['texto']);
+        $historial = $controlador->historial(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
+        $this->assertCount(3, $historial['elementos']);
+        $this->assertSame(1, $historial['ultima_pagina']);
+        for ($indice = 0; $indice < 9; $indice++) {
+            $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Otra']), 1);
+        }
+        $historial = $controlador->historial(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
+        $this->assertCount(10, $historial['elementos']);
+        $this->assertSame(2, $historial['ultima_pagina']);
+    }
+
+    /** Un agente asignado a otra mediación no puede consultar su historial. */
+    public function test_historial_exige_personal_autorizado(): void
+    {
+        $this->crearSolicitud();
+        $otroAdmin = new Admin();
+        $otroAdmin->id = 6;
+        Auth::guard('admin')->setUser($otroAdmin);
+        DB::table('role_admin')->insert(['admin_id' => 6, 'role_id' => 2]);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new InformacionAdicionalController())->historial(Request::create('/', 'GET'), 1);
     }
 }

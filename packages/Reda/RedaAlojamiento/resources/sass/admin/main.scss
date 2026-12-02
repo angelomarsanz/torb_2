@@ -1,4 +1,9 @@
-/* Estilos para el admin con Bootstrap 5.2.3, incluidos plantillas, mediaciones y sus adjuntos. */
+/* Estilos para el admin con Bootstrap 5.2.3, incluidos plantillas, mediaciones, historial y adjuntos. */
+
+.reda-historial-texto {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
 .reda-adjuntos-informacion {
     display: grid;

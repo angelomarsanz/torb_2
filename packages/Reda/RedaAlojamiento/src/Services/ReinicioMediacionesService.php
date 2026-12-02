@@ -3,7 +3,7 @@
 /**
  * Reinicia datos inequívocos de mediación y conserva una cola durable de adjuntos pendientes.
  * Debe ejecutarse durante una ventana sin actividad de mediaciones ni de su chat.
- * Incluye solicitudes, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
+ * Incluye solicitudes, respuestas, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
  */
 
 namespace Reda\RedaAlojamiento\Services;
@@ -98,6 +98,7 @@ class ReinicioMediacionesService
                     ->unique()->values();
                 DB::table('correos_informacion_mediacion')->delete();
                 DB::table('archivos_informacion_mediacion')->delete();
+                DB::table('respuestas_informacion_mediacion')->delete();
                 DB::table('destinatarios_informacion_mediacion')->delete();
                 $solicitudes = DB::table('solicitudes_informacion_mediacion')->delete();
                 DB::table('reda_mensajes_metadata')->whereIn('message_id', $mensajes)->delete();

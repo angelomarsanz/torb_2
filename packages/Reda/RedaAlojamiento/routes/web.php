@@ -1,6 +1,6 @@
 <?php
 
-/** Registra las rutas del plugin, incluidas las plantillas y los comprobantes autorizados de pago. */
+/** Registra las rutas del plugin, incluidas las plantillas, comprobantes y el historial privado de mediación. */
 
 use Illuminate\Support\Facades\Route;
 use Reda\RedaAlojamiento\Http\Controllers\General\RedaInboxController;
@@ -105,6 +105,7 @@ Route::group(['prefix' => 'admin/reda', 'middleware' => ['web', 'guest:admin']],
     // Subgrupo para Disputas (Admin)
     Route::prefix('disputas')->as('reda.admin.disputas.')->group(function () {
         Route::post('informacion-adicional', [InformacionAdicionalController::class, 'crear'])->name('informacion.crear');
+        Route::get('informacion-adicional/{id}/historial', [InformacionAdicionalController::class, 'historial'])->whereNumber('id')->name('informacion.historial');
         Route::post('informacion-adicional/{id}/reintentar', [InformacionAdicionalController::class, 'reintentar'])->whereNumber('id')->name('informacion.reintentar');
         Route::get('informacion-adicional/archivo/{id}', [InformacionAdicionalController::class, 'archivoAdmin'])->whereNumber('id')->name('informacion.archivo');
         Route::controller(AdminDisputaController::class)->group(function () {

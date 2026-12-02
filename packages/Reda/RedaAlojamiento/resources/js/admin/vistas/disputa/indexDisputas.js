@@ -5,7 +5,7 @@
  * gestionar mensajes entre las partes y visualizar documentos adjuntos (fotos/PDFs).
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
  * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo
- * y hasta cinco archivos complementarios previsualizados.
+ * hasta cinco archivos complementarios previsualizados y el historial privado paginado.
  */
 import {
     todosSvg,
@@ -15,6 +15,7 @@ import {
     resueltosSvg,
     cerradosSvg
 } from '../../../general/iconos';
+import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjuntosInformacion';
 
 (function($) {
     "use strict";
@@ -1234,6 +1235,7 @@ import {
                                         ${item.correos_informacion_pendientes && Number(item.id_usuario_agente_asignado) === Number(adminIdActual) ? `
                                             <div><button type="button" class="btn btn-link btn-sm p-0 mt-1 reda-reintentar-correos" data-id="${item.id}">${trans["Reintentar correos pendientes"] || "Reintentar correos pendientes"} (${Number(item.correos_informacion_pendientes)})</button></div>
                                         ` : ''}
+                                        <div><button type="button" class="btn btn-link btn-sm p-0 mt-1 reda-ver-historial-informacion" data-id="${item.id}">${trans["Historial de información adicional"] || "Historial de información adicional"}</button></div>
                                     </div>
 
                                     <div class="mt-2 mb-3">
@@ -1487,7 +1489,7 @@ import {
                             <label class="form-label" for="reda-horas-informacion">${trans["Plazo en horas"] || "Plazo en horas"}</label>
                             <input class="form-control mb-3" type="number" id="reda-horas-informacion" name="horas" min="1" step="1" required>
                             <label class="form-label" for="reda-archivo-informacion">${trans["Archivos complementarios (opcional)"] || "Archivos complementarios (opcional)"}</label>
-                            <input class="visually-hidden" type="file" id="reda-archivo-informacion" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple>
+                            <input class="visually-hidden reda-entrada-adjuntos" type="file" id="reda-archivo-informacion" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple>
                             <div><button type="button" class="btn btn-outline-success reda-adjuntar-informacion">${trans["Adjuntar archivos"] || "Adjuntar archivos"}</button></div>
                             <small class="text-muted d-block mt-2">${trans["Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."] || "Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."}</small>
                             <div class="reda-error-adjuntos text-danger mt-2" role="alert"></div>
@@ -1499,64 +1501,16 @@ import {
                     </div>`);
                 const elemento = document.getElementById('reda-modal-solicitud-informacion');
                 const modal = bootstrap.Modal.getOrCreateInstance(elemento);
-                const archivos = [];
                 const $modal = $(elemento);
-                const $entrada = $modal.find('#reda-archivo-informacion');
-                const $lista = $modal.find('.reda-adjuntos-informacion');
-                const $error = $modal.find('.reda-error-adjuntos');
-
-                /** Actualiza las miniaturas y los controles de los archivos seleccionados. */
-                const renderizarAdjuntos = () => {
-                    $lista.empty();
-                    $modal.find('.reda-adjuntar-informacion').text(archivos.length
-                        ? (trans["Adjuntar más archivos"] || "Adjuntar más archivos")
-                        : (trans["Adjuntar archivos"] || "Adjuntar archivos"));
-                    archivos.forEach((adjunto, indice) => {
-                        const $tarjeta = $('<div class="reda-adjunto-informacion"></div>');
-                        if (adjunto.url) {
-                            $('<img class="reda-adjunto-miniatura" alt="">').attr('src', adjunto.url).appendTo($tarjeta);
-                        } else {
-                            $('<div class="reda-adjunto-miniatura reda-adjunto-pdf" aria-hidden="true"><i class="far fa-file-pdf"></i><span>PDF</span></div>').appendTo($tarjeta);
-                        }
-                        $('<span class="reda-adjunto-nombre"></span>').text(adjunto.archivo.name).appendTo($tarjeta);
-                        $('<button type="button" class="reda-adjunto-eliminar"><span aria-hidden="true">&times;</span></button>')
-                            .attr('aria-label', (trans["Eliminar archivo"] || "Eliminar archivo") + ': ' + adjunto.archivo.name)
-                            .on('click', () => {
-                                if (adjunto.url) URL.revokeObjectURL(adjunto.url);
-                                archivos.splice(indice, 1);
-                                $error.text('');
-                                renderizarAdjuntos();
-                            }).appendTo($tarjeta);
-                        $lista.append($tarjeta);
-                    });
-                };
-
-                $modal.find('.reda-adjuntar-informacion').on('click', () => $entrada.trigger('click'));
-                $entrada.on('change', function () {
-                    const seleccion = Array.from(this.files);
-                    this.value = '';
-                    if (!seleccion.length) return;
-                    if (archivos.length + seleccion.length > 5 || seleccion.some(archivo =>
-                        !/\.(jpe?g|png|webp|pdf)$/i.test(archivo.name) || archivo.size > 10 * 1024 * 1024)) {
-                        $error.text(trans["Seleccione hasta 5 archivos JPG, PNG, WebP o PDF de máximo 10 MB cada uno."] || "Seleccione hasta 5 archivos JPG, PNG, WebP o PDF de máximo 10 MB cada uno.");
-                        return;
-                    }
-                    $error.text('');
-                    seleccion.forEach(archivo => archivos.push({
-                        archivo,
-                        url: /\.(jpe?g|png|webp)$/i.test(archivo.name) ? URL.createObjectURL(archivo) : null
-                    }));
-                    renderizarAdjuntos();
-                });
+                const selectorAdjuntos = crearSelectorAdjuntosInformacion($modal);
                 $(elemento).on('hidden.bs.modal', () => {
-                    archivos.forEach(adjunto => { if (adjunto.url) URL.revokeObjectURL(adjunto.url); });
-                    archivos.length = 0;
+                    selectorAdjuntos.limpiar();
                     $(`#paso-mediacion-${item.id}`).html(generarOpcionesPasos(item.paso_actual));
                 });
                 $('#reda-form-solicitud').on('submit', async function (evento) {
                     evento.preventDefault();
                     const datos = new FormData(this);
-                    archivos.forEach(adjunto => datos.append('archivos[]', adjunto.archivo));
+                    selectorAdjuntos.agregarA(datos);
                     datos.append('disputa_id', item.id);
                     datos.append('_token', $('meta[name="csrf-token"]').attr('content'));
                     const boton = $(this).find('[type="submit"]').prop('disabled', true);
@@ -1583,6 +1537,59 @@ import {
                 });
                 modal.show();
             };
+
+            /** Consulta y presenta una página del historial privado de la mediación. */
+            const cargarHistorialInformacion = async (id, pagina, $modal) => {
+                const trans = window.RedaAlojamientoJson || {};
+                window.RedaNotificaciones.esperar();
+                try {
+                    const resultado = await $.ajax({
+                        url: APP_URL + '/admin/reda/disputas/informacion-adicional/' + id + '/historial',
+                        type: 'GET', data: { page: pagina }
+                    });
+                    const datos = resultado.respuesta;
+                    const $contenido = $modal.find('.reda-historial-contenido').empty();
+                    if (!datos.elementos.length) {
+                        $('<p class="text-muted"></p>').text(trans["No hay solicitudes de información."] || "No hay solicitudes de información.").appendTo($contenido);
+                    }
+                    datos.elementos.forEach(elemento => {
+                        const $tarjeta = $('<article class="border rounded p-3 mb-3"></article>').appendTo($contenido);
+                        const titulo = elemento.tipo === 'solicitud'
+                            ? (trans["Solicitud"] || "Solicitud")
+                            : (trans["Respuesta"] || "Respuesta");
+                        $('<h6></h6>').text(titulo + ' #' + elemento.solicitud_id + (elemento.usuario ? ' — ' + elemento.usuario : '')).appendTo($tarjeta);
+                        $('<small class="text-muted d-block mb-2"></small>').text(elemento.fecha).appendTo($tarjeta);
+                        $('<p class="mb-2 reda-historial-texto"></p>').text(elemento.texto || '').appendTo($tarjeta);
+                        elemento.archivos.forEach(archivo => {
+                            $('<a class="d-block" target="_blank" rel="noopener noreferrer"></a>')
+                                .attr('href', archivo.url).text(archivo.nombre).appendTo($tarjeta);
+                        });
+                    });
+                    $modal.find('.reda-historial-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
+                    $modal.find('.reda-historial-anterior').prop('disabled', datos.pagina <= 1).data('pagina', datos.pagina - 1);
+                    $modal.find('.reda-historial-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
+                    window.RedaNotificaciones.ocultar();
+                    bootstrap.Modal.getOrCreateInstance($modal[0]).show();
+                } catch (error) {
+                    const mensaje = error.responseJSON?.mensaje_usuario || (trans["No se pudo cargar el historial."] || "No se pudo cargar el historial.");
+                    window.RedaNotificaciones.notificar(trans["Error"] || "Error", $('<div>').text(mensaje).html(), 'error');
+                }
+            };
+
+            $(document).on('click', '.reda-ver-historial-informacion', function (evento) {
+                evento.stopPropagation();
+                const id = $(this).data('id');
+                const trans = window.RedaAlojamientoJson || {};
+                $('#reda-modal-historial-informacion').remove();
+                const $modal = $('<div class="modal fade" id="reda-modal-historial-informacion" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><div class="reda-historial-contenido"></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary reda-historial-anterior"></button><span class="reda-historial-pagina"></span><button type="button" class="btn btn-outline-secondary reda-historial-siguiente"></button></div></div></div></div>').appendTo('body');
+                $modal.find('.modal-title').text(trans["Historial de información adicional"] || "Historial de información adicional");
+                $modal.find('.reda-historial-anterior').text(trans["Anterior"] || "Anterior");
+                $modal.find('.reda-historial-siguiente').text(trans["Siguiente"] || "Siguiente");
+                $modal.find('.reda-historial-anterior, .reda-historial-siguiente').on('click', function () {
+                    cargarHistorialInformacion(id, $(this).data('pagina'), $modal);
+                });
+                cargarHistorialInformacion(id, 1, $modal);
+            });
 
             $(document).on('click', '.reda-solicitar-mas', function (evento) {
                 evento.stopPropagation();

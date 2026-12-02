@@ -1,15 +1,41 @@
 /**
- * Abre desde el inbox o correo las solicitudes autorizadas y carga documentos privados.
+ * Abre solicitudes autorizadas, muestra respuestas propias y permite enviar texto y archivos privados acumulativos.
  * El servidor comprueba de nuevo el destinatario y el plazo en cada operación.
  */
+import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntosInformacion';
+
 (function ($) {
     'use strict';
 
     /** Muestra un error del servidor sin interpretar HTML de terceros. */
     const mostrarError = (error) => {
         const trans = window.RedaAlojamientoJson || {};
-        const mensaje = error.responseJSON?.mensaje_usuario || trans["No se pudo procesar la solicitud."] || "No se pudo procesar la solicitud.";
+        const mensaje = error.status === 413
+            ? (trans["Los archivos superan el tamaño permitido por el servidor. Reduce su tamaño e inténtalo de nuevo."] || "Los archivos superan el tamaño permitido por el servidor. Reduce su tamaño e inténtalo de nuevo.")
+            : (error.responseJSON?.mensaje_usuario || trans["No se pudo procesar la solicitud."] || "No se pudo procesar la solicitud.");
         window.RedaNotificaciones.notificar(trans["Información"] || "Información", $('<div>').text(mensaje).html(), 'error');
+    };
+
+    /** Presenta una página de respuestas propias sin interpretar el texto como HTML. */
+    const renderizarRespuestas = (modal, datos) => {
+        const trans = window.RedaAlojamientoJson || {};
+        const lista = modal.find('.reda-respuestas-propias').empty();
+        if (!datos.respuestas.length) {
+            $('<p class="text-muted small"></p>').text(trans["Aún no ha enviado respuestas."] || "Aún no ha enviado respuestas.").appendTo(lista);
+        }
+        datos.respuestas.forEach(respuesta => {
+            const tarjeta = $('<div class="border rounded p-2 mb-2"></div>').appendTo(lista);
+            $('<small class="text-muted d-block"></small>').text(respuesta.fecha).appendTo(tarjeta);
+            $('<p class="reda-respuesta-privada mb-1"></p>').text(respuesta.texto || '').appendTo(tarjeta);
+            respuesta.archivos.forEach(archivo => {
+                $('<a target="_blank" rel="noopener noreferrer" class="d-block"></a>')
+                    .attr('href', APP_URL + '/reda/informacion-mediacion/archivo/' + encodeURIComponent(archivo.id))
+                    .text(archivo.nombre).appendTo(tarjeta);
+            });
+        });
+        modal.find('.reda-respuestas-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
+        modal.find('.reda-respuestas-anterior').prop('disabled', datos.pagina <= 1).data('pagina', datos.pagina - 1);
+        modal.find('.reda-respuestas-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
     };
 
     /** Consulta la vigencia y presenta el formulario únicamente al destinatario. */
@@ -26,20 +52,44 @@
                     <div class="modal fade" id="reda-modal-cargar-informacion" tabindex="-1" role="dialog" aria-labelledby="reda-titulo-cargar-informacion" aria-hidden="true">
                       <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
                         <form id="reda-form-cargar-informacion">
-                          <div class="modal-header"><h5 class="modal-title" id="reda-titulo-cargar-informacion">${trans["Cargar archivos solicitados"] || "Cargar archivos solicitados"}</h5><button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button></div>
+                          <div class="modal-header"><h5 class="modal-title" id="reda-titulo-cargar-informacion">${trans["Responder solicitud"] || "Responder solicitud"}</h5><button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button></div>
                           <div class="modal-body">
                             <p class="reda-texto-solicitud"></p>
                             <p class="small text-muted reda-plazo-solicitud"></p>
                             <div class="reda-complementos mb-3"></div>
-                            <label for="reda-archivos-solicitados">${trans["Archivos solicitados"] || "Archivos solicitados"}</label>
-                            <input type="file" id="reda-archivos-solicitados" class="form-control" name="archivos[]" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple required>
-                            <small class="text-muted">${trans["Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."] || "Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."}</small>
+                            <h6>${trans["Sus respuestas anteriores"] || "Sus respuestas anteriores"}</h6>
+                            <div class="reda-respuestas-propias"></div>
+                            <div class="d-flex align-items-center mb-3">
+                              <button type="button" class="btn btn-sm btn-outline-secondary reda-respuestas-anterior">${trans["Anterior"] || "Anterior"}</button>
+                              <span class="reda-respuestas-pagina mx-2"></span>
+                              <button type="button" class="btn btn-sm btn-outline-secondary reda-respuestas-siguiente">${trans["Siguiente"] || "Siguiente"}</button>
+                            </div>
+                            <label for="reda-respuesta-informacion">${trans["Información adicional"] || "Información adicional"}</label>
+                            <textarea id="reda-respuesta-informacion" name="respuesta" class="form-control mb-3" maxlength="10000" rows="4"></textarea>
+                            <input type="file" id="reda-archivos-solicitados" class="d-none reda-entrada-adjuntos" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple>
+                            <button type="button" class="btn btn-outline-success reda-adjuntar-informacion">${trans["Adjuntar archivos"] || "Adjuntar archivos"}</button>
+                            <small class="text-muted d-block mt-2">${trans["Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."] || "Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."}</small>
+                            <div class="reda-error-adjuntos text-danger mt-2" role="alert"></div>
+                            <div class="reda-adjuntos-informacion mt-2"></div>
                           </div>
-                          <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">${trans["Cancelar"] || "Cancelar"}</button><button type="submit" class="btn btn-success">${trans["Enviar archivos"] || "Enviar archivos"}</button></div>
+                          <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">${trans["Cancelar"] || "Cancelar"}</button><button type="submit" class="btn btn-success">${trans["Enviar respuesta"] || "Enviar respuesta"}</button></div>
                         </form>
                       </div></div>
                     </div>`);
                 const modal = $('#reda-modal-cargar-informacion');
+                const selectorAdjuntos = crearSelectorAdjuntosInformacion(modal);
+                modal.on('hidden.bs.modal', () => selectorAdjuntos.limpiar());
+                renderizarRespuestas(modal, resultado.respuesta);
+                modal.find('.reda-respuestas-anterior, .reda-respuestas-siguiente').on('click', async function () {
+                    window.RedaNotificaciones.esperar();
+                    try {
+                        const pagina = await $.ajax({ url: APP_URL + '/reda/informacion-mediacion/' + id, type: 'GET', data: { page: $(this).data('pagina') } });
+                        renderizarRespuestas(modal, pagina.respuesta);
+                        window.RedaNotificaciones.ocultar();
+                    } catch (error) {
+                        mostrarError(error);
+                    }
+                });
                 modal.find('.reda-texto-solicitud').text(resultado.respuesta.solicitud);
                 modal.find('.reda-plazo-solicitud').text((trans["Plazo hasta"] || "Plazo hasta") + ': ' + resultado.respuesta.vence_en);
                 resultado.respuesta.archivos.forEach(archivo => {
@@ -49,12 +99,12 @@
                 });
                 modal.find('form').on('submit', async function (evento) {
                     evento.preventDefault();
-                    const archivos = this.elements['archivos[]'].files;
-                    if (archivos.length > 5 || Array.from(archivos).some(archivo => archivo.size > 10 * 1024 * 1024)) {
-                        window.RedaNotificaciones.notificar(trans["Información"] || "Información", trans["Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno."] || "Hasta 5 archivos JPG, PNG, WebP o PDF de 10 MB cada uno.", 'error');
+                    if (!this.elements.respuesta.value.trim() && !selectorAdjuntos.cantidad()) {
+                        window.RedaNotificaciones.notificar(trans["Información"] || "Información", trans["Escriba una respuesta o adjunte un archivo."] || "Escriba una respuesta o adjunte un archivo.", 'error');
                         return;
                     }
                     const datos = new FormData(this);
+                    selectorAdjuntos.agregarA(datos);
                     datos.append('_token', $('meta[name="csrf-token"]').attr('content'));
                     const boton = $(this).find('[type="submit"]').prop('disabled', true);
                     window.RedaNotificaciones.esperar();
