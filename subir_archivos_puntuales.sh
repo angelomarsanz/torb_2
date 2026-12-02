@@ -5,10 +5,7 @@
 # Pueden ser del proyecto original o de los módulos REDA.
 # Para no subir archivos, escribir la palabra "Ninguno".
 ARCHIVOS_PHP_PUNTUALES=(
-    "resources/views/home/home.blade.php"
-    "public/css/style.css"
-    "public/css/style.min.css"
-    "lista_archivos_aplicacion.md"
+    "app/Http/Controllers/UserController.php"
     "LOG_DESARROLLO_REDA.md"
     "manual_tecnico_plugin_reda_alojamiento.md"
     "previo_cambios_realizados.md"

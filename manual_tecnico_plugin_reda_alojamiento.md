@@ -12,6 +12,10 @@ Archivos del proyecto original modificados (fuera del plugin) para que el mapa d
 
     `searchResult()` comprueba `!empty($json->results)` antes de leer las coordenadas: si la geocodificación del servidor devuelve algo que no es JSON, se usa la búsqueda por ciudad en lugar de lanzar un error.
 
+## Corrección del sistema principal: historial de transacciones
+### `app/Http/Controllers/UserController.php`
+    Se restaura `use App\DataTables\TransactionDataTable;`, que se perdió al reorganizar los `use` del archivo. Sin él, `users/transaction-history` devolvía un error 500 porque Laravel no podía resolver el parámetro `TransactionDataTable $dataTable` de `transactionHistory()`.
+
 ## Rediseño del home (estilo Airbnb)
 Archivos del proyecto original modificados (fuera del plugin), llevados desde el trabajo hecho en `dev-app`.
 

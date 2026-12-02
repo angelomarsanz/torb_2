@@ -2,6 +2,16 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [1 de Diciembre, 2026] - Error 500 en users/transaction-history
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Evidencia:** `Class "App\Http\Controllers\TransactionDataTable" does not exist` en `ResolvesRouteDependencies`.
+- **Causa:** el commit `272819d` (16 sep, "20260916-2211") reorganizó los `use` de `app/Http/Controllers/UserController.php` y quitó `use App\DataTables\TransactionDataTable;`, aunque `transactionHistory(TransactionDataTable $dataTable)` lo sigue usando. Es el único import perdido en ese commit; el resto de la reorganización (`Auth`, `Cache`, `DB`, etc.) es correcto. `dev-app` tiene el mismo defecto.
+- **Archivo modificado:** `app/Http/Controllers/UserController.php` (se restaura el `use`). Más el manual técnico, `subir_archivos_puntuales.sh` y este registro.
+- **Validación:** `php -l` y comprobación de que la clase `app/DataTables/TransactionDataTable.php` existe en el namespace `App\DataTables`. No se probó la pantalla.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh` y abrir `users/transaction-history`.
+
+---
+
 ## [1 de Diciembre, 2026] - Adaptación del rediseño del home desde dev-app
 - **Respaldo:** no aplica; no se consultan ni modifican datos.
 - **Hallazgos:** `torb_2` tenía `home.blade.php`, `style.css` y `style.min.css` originales (sin cambios del colega). El `style.css` de `dev-app` está reformateado y con marcas `REDESIGN`: líneas 1–1243 son el rediseño global/home y 1244–2088 el de la ficha de propiedad y la búsqueda (no solicitado). Comparado por reglas CSS: solo se pierden 3 reglas del original (dos de `navbar_fixed .nav-link` y `.card-1:hover`), eliminadas a propósito en `dev-app`.
