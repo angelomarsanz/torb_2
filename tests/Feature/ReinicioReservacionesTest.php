@@ -29,6 +29,7 @@ class ReinicioReservacionesTest extends TestCase
         $columnas = [
             'bookings' => ['attachment'],
             'mensajes_pagos' => ['comprobantes'],
+            'eventos_mediacion' => ['disputa_id', 'actor_tipo', 'actor_id', 'accion', 'datos'],
             'messages' => ['booking_id', 'property_id'],
             'reda_mensajes_metadata' => ['message_id'],
             'booking_details' => ['booking_id'],

@@ -59,7 +59,10 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Http/Middleware/InjectPluginAssets.php
     packages/Reda/RedaAlojamiento/src/Http/Middleware/RestringirAccionesPorMediaciones.php
     packages/Reda/RedaAlojamiento/src/Observers/ReservaObserver.php
+    packages/Reda/RedaAlojamiento/src/Observers/DisputaHistorialObserver.php
     packages/Reda/RedaAlojamiento/src/Services/MediacionAlertaService.php
+    packages/Reda/RedaAlojamiento/src/Services/EstadoSolicitudInformacionService.php
+    packages/Reda/RedaAlojamiento/src/Services/HistorialMediacionService.php
     packages/Reda/RedaAlojamiento/src/Services/ReinicioMediacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/ReinicioReservacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php
@@ -114,6 +117,7 @@ PLUGIN REDA ALOJAMIENTO: MODELOS
     packages/Reda/RedaAlojamiento/src/Models/Disputa/DestinatarioInformacion.php
     packages/Reda/RedaAlojamiento/src/Models/Disputa/SolicitudInformacion.php
     packages/Reda/RedaAlojamiento/src/Models/Disputa/RespuestaInformacion.php
+    packages/Reda/RedaAlojamiento/src/Models/Disputa/EventoMediacion.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/ActividadExperiencia.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/AnfitrionExperiencia.php
     packages/Reda/RedaAlojamiento/src/Models/Experiencia/CalificacionExperiencia.php
@@ -198,6 +202,7 @@ PLUGIN REDA ALOJAMIENTO: MIGRACIONES
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_07_000000_crear_tablas_reinicio_mediaciones.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_09_100000_crear_solicitudes_informacion_mediaciones.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_12_01_180000_crear_respuestas_informacion_mediacion.php
+    packages/Reda/RedaAlojamiento/database/migrations/2026_12_02_080000_crear_eventos_auditoria_mediacion.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_18_133000_crear_plantillas_y_mensajes_de_pago.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_19_100000_crear_tabla_solicitudes_kyc.php
     packages/Reda/RedaAlojamiento/database/migrations/2026_11_19_100100_crear_tabla_usuarios_kyc.php

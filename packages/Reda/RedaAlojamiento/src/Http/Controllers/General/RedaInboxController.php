@@ -6,7 +6,7 @@
  * Implementa una historia unificada filtrada por propiedad y contexto compartido,
  * limita los mensajes administrativos privados a su destinatario y maneja el estado
  * de lectura y la virtualización de datos para el frontend. Vincula las solicitudes
- * privadas con su mensaje para ofrecer el formulario al destinatario autorizado.
+ * privadas vigentes con su mensaje y distingue respuestas iniciales de ampliaciones.
  * Vincula comprobantes de pagos nuevos con su mensaje real, incluso al agrupar reservas.
  */
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
@@ -15,8 +15,8 @@ use App\Http\Controllers\Controller;
 use App\Models\{Currency, Messages, Bookings};
 use App\Models\Admin;
 use Reda\RedaAlojamiento\Models\Disputa\Disputa;
-use Reda\RedaAlojamiento\Models\Disputa\DestinatarioInformacion;
 use Reda\RedaAlojamiento\Models\MensajePago;
+use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
 use Illuminate\Support\Collection;
 use Auth;
 use Illuminate\Http\Request;
@@ -303,11 +303,7 @@ class RedaInboxController extends Controller
                 $msg->booking_id = (int) $targetBookingId;
             });
 
-            $solicitudesPorMensaje = DestinatarioInformacion::where('usuario_id', $userId)
-                ->whereIn('mensaje_id', $unifiedHistory->pluck('id'))->pluck('solicitud_id', 'mensaje_id');
-            $unifiedHistory->each(function ($mensaje) use ($solicitudesPorMensaje) {
-                $mensaje->solicitud_informacion_id = $solicitudesPorMensaje->get($mensaje->id);
-            });
+            app(EstadoSolicitudInformacionService::class)->adjuntar($unifiedHistory, (int) $userId);
             $this->adjuntarComprobantes($unifiedHistory);
             $data['messages'] = $unifiedHistory;
             $data['conversation'] = $unifiedHistory;
@@ -488,11 +484,7 @@ class RedaInboxController extends Controller
             $msg->booking_id = (int) $booking_id;
         });
 
-        $solicitudesPorMensaje = DestinatarioInformacion::where('usuario_id', $userId)
-            ->whereIn('mensaje_id', $unifiedHistory->pluck('id'))->pluck('solicitud_id', 'mensaje_id');
-        $unifiedHistory->each(function ($mensaje) use ($solicitudesPorMensaje) {
-            $mensaje->solicitud_informacion_id = $solicitudesPorMensaje->get($mensaje->id);
-        });
+        app(EstadoSolicitudInformacionService::class)->adjuntar($unifiedHistory, (int) $userId);
         $this->adjuntarComprobantes($unifiedHistory);
         $data['messages'] = $unifiedHistory;
         $data['conversation'] = $unifiedHistory;

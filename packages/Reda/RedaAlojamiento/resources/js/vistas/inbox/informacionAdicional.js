@@ -1,11 +1,29 @@
 /**
  * Abre solicitudes autorizadas, muestra respuestas propias y permite enviar texto y archivos privados acumulativos.
  * El servidor comprueba de nuevo el destinatario y el plazo en cada operación.
+ * Actualiza el botón al responder, controla su vigencia y devuelve al chat de mediación al cerrar.
  */
 import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntosInformacion';
 
 (function ($) {
     'use strict';
+
+    /** Programa la retirada del botón al vencer, en la carga inicial y conversaciones dinámicas. */
+    const prepararVigencias = () => {
+        $('.reda-abrir-informacion[data-vigencia-segundos]').each(function () {
+            const boton = this;
+            if (boton.dataset.vigenciaInicializada) return;
+            boton.dataset.vigenciaInicializada = '1';
+            const vencimiento = Date.now() + Number(boton.dataset.vigenciaSegundos) * 1000;
+            const verificar = () => {
+                if (!boton.isConnected) return;
+                const restante = vencimiento - Date.now();
+                if (restante <= 0) $(boton).remove();
+                else setTimeout(verificar, Math.min(restante, 2147483647));
+            };
+            verificar();
+        });
+    };
 
     /** Muestra un error del servidor sin interpretar HTML de terceros. */
     const mostrarError = (error) => {
@@ -38,8 +56,19 @@ import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntos
         modal.find('.reda-respuestas-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
     };
 
+    /** Recupera el chat después de cerrar el formulario o el aviso de error. */
+    const restaurarChat = (chat) => {
+        if (!chat?.length) return;
+        const notificacion = $('#modal-notificacion');
+        if (notificacion.hasClass('show') || notificacion.data('bs.modal')?._isShown) {
+            notificacion.one('hidden.bs.modal', () => chat.modal('show'));
+        } else {
+            chat.modal('show');
+        }
+    };
+
     /** Consulta la vigencia y presenta el formulario únicamente al destinatario. */
-    const abrirSolicitud = async (id) => {
+    const abrirSolicitud = async (id, chat = null) => {
         if (!/^[1-9]\d*$/.test(String(id))) return;
         const trans = window.RedaAlojamientoJson || {};
         window.RedaNotificaciones.esperar();
@@ -78,7 +107,10 @@ import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntos
                     </div>`);
                 const modal = $('#reda-modal-cargar-informacion');
                 const selectorAdjuntos = crearSelectorAdjuntosInformacion(modal);
-                modal.on('hidden.bs.modal', () => selectorAdjuntos.limpiar());
+                modal.on('hidden.bs.modal', () => {
+                    selectorAdjuntos.limpiar();
+                    restaurarChat(chat);
+                });
                 renderizarRespuestas(modal, resultado.respuesta);
                 modal.find('.reda-respuestas-anterior, .reda-respuestas-siguiente').on('click', async function () {
                     window.RedaNotificaciones.esperar();
@@ -111,6 +143,9 @@ import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntos
                     try {
                         const respuesta = await $.ajax({ url: APP_URL + '/reda/informacion-mediacion/' + id + '/archivos', type: 'POST', data: datos, processData: false, contentType: false });
                         modal.modal('hide');
+                        $('.reda-abrir-informacion').filter(function () {
+                            return String($(this).data('solicitud')) === String(id);
+                        }).text(trans["Agregar más información"] || "Agregar más información");
                         let mensaje = respuesta.mensaje_usuario;
                         if (respuesta.respuesta.correos_pendientes) mensaje += ' ' + (trans["El aviso por correo está pendiente; la alerta fue registrada."] || "El aviso por correo está pendiente; la alerta fue registrada.");
                         window.RedaNotificaciones.notificar(trans["Información"] || "Información", $('<div>').text(mensaje).html(), 'exito');
@@ -123,15 +158,26 @@ import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntos
             }, 500);
         } catch (error) {
             mostrarError(error);
+            restaurarChat(chat);
         }
     };
 
     $(document).on('click', '.reda-abrir-informacion', function (evento) {
         evento.preventDefault();
-        abrirSolicitud($(this).data('solicitud'));
+        const id = $(this).data('solicitud');
+        if (!/^[1-9]\d*$/.test(String(id))) return;
+        const chat = $(this).closest('#modal-mensajes-mediacion-reda');
+        if (chat.hasClass('show')) {
+            chat.one('hidden.bs.modal', () => abrirSolicitud(id, chat));
+            chat.modal('hide');
+        } else {
+            abrirSolicitud(id);
+        }
     });
 
+    $(document).on('reda:mensajes-actualizados', prepararVigencias);
     $(function () {
+        prepararVigencias();
         const parametros = new URLSearchParams(window.location.search);
         const id = parametros.get('solicitud_informacion');
         if (id) {

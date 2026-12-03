@@ -23,6 +23,7 @@ use Reda\RedaAlojamiento\Models\Disputa\MensajeDeMediacion;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
 use Reda\RedaAlojamiento\Models\Disputa\RespuestaInformacion;
 use Reda\RedaAlojamiento\Models\Disputa\SolicitudInformacion;
+use Reda\RedaAlojamiento\Services\HistorialMediacionService;
 use Throwable;
 
 class InformacionAdicionalController extends Controller
@@ -191,12 +192,21 @@ class InformacionAdicionalController extends Controller
         return $this->responder(true, __('La solicitud de información ha sido enviada.'), $resultado);
     }
 
-    /** Reintenta los correos pendientes de una mediación autorizada. */
+    /** Registra y reintenta los correos pendientes de una mediación autorizada. */
     public function reintentar(int $id)
     {
         $disputa = Disputa::findOrFail($id);
         $this->autorizarAdmin($disputa, true);
         try {
+            DB::table('eventos_mediacion')->insert([
+                'disputa_id' => $disputa->id,
+                'actor_tipo' => 'soporte',
+                'actor_id' => Auth::guard('admin')->id(),
+                'accion' => 'correos_reintentados',
+                'datos' => json_encode([], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             $pendientes = $this->enviarCorreos($id);
         } catch (Throwable $error) {
             Log::error('Error al reintentar correos de mediación: ' . $error->getMessage());
@@ -245,47 +255,15 @@ class InformacionAdicionalController extends Controller
         ]);
     }
 
-    /** Devuelve diez solicitudes o respuestas por página, solo al personal autorizado de la mediación. */
-    public function historial(Request $peticion, int $id)
+    /** Devuelve una página del historial cronológico privado al personal autorizado. */
+    public function historial(Request $peticion, int $id, HistorialMediacionService $historial)
     {
         $disputa = Disputa::findOrFail($id);
         $this->autorizarAdmin($disputa);
-        $solicitudes = DB::table('solicitudes_informacion_mediacion')
-            ->where('disputa_id', $id)->selectRaw("id, created_at as fecha, 'solicitud' as tipo");
-        $respuestas = DB::table('respuestas_informacion_mediacion as r')
-            ->join('solicitudes_informacion_mediacion as s', 's.id', '=', 'r.solicitud_id')
-            ->where('s.disputa_id', $id)->selectRaw("r.id, r.created_at as fecha, 'respuesta' as tipo");
-        $eventos = DB::query()->fromSub($solicitudes->unionAll($respuestas), 'historial')
-            ->orderByDesc('fecha')->orderBy('tipo')->orderByDesc('id')
-            ->paginate(10, ['*'], 'page', max(1, (int) $peticion->query('page', 1)));
-        $elementos = $eventos->getCollection()->map(function ($evento) {
-            if ($evento->tipo === 'solicitud') {
-                $registro = SolicitudInformacion::findOrFail($evento->id);
-                $texto = $registro->solicitud;
-                $nombre = '';
-                $archivos = ArchivoInformacion::where('solicitud_id', $registro->id)->where('tipo', 'solicitud');
-                $solicitudId = $registro->id;
-            } else {
-                $registro = RespuestaInformacion::findOrFail($evento->id);
-                $usuario = User::find($registro->usuario_id);
-                $texto = $registro->respuesta;
-                $nombre = $usuario ? trim($usuario->first_name . ' ' . $usuario->last_name) : __('Usuario no disponible');
-                $archivos = ArchivoInformacion::where('respuesta_id', $registro->id)->where('tipo', 'respuesta');
-                $solicitudId = $registro->solicitud_id;
-            }
-            return [
-                'tipo' => $evento->tipo, 'solicitud_id' => $solicitudId,
-                'fecha' => $registro->created_at ? $registro->created_at->format('d/m/Y H:i') : '',
-                'texto' => $texto, 'usuario' => $nombre,
-                'archivos' => $archivos->get(['id', 'nombre'])->map(fn ($archivo) => [
-                    'nombre' => $archivo->nombre,
-                    'url' => route('reda.admin.disputas.informacion.archivo', ['id' => $archivo->id]),
-                ])->all(),
-            ];
-        });
-        return $this->responder(true, __('Historial de información adicional.'), [
-            'elementos' => $elementos, 'pagina' => $eventos->currentPage(), 'ultima_pagina' => $eventos->lastPage(),
-        ]);
+        $actor = (string) $peticion->query('persona', 'soporte');
+        abort_unless(in_array($actor, ['anfitrion', 'huesped', 'soporte'], true), 422);
+        $resultado = $historial->obtener($disputa, $actor, max(1, (int) $peticion->query('page', 1)));
+        return $this->responder(true, __('Historial de mediación.'), $resultado);
     }
 
     /** Guarda una respuesta con texto, archivos o ambos bajo el plazo bloqueado y notifica al agente. */

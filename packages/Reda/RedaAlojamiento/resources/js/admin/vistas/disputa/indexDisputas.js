@@ -2,10 +2,11 @@
  * Resumen: Controlador de administración para el panel de mediaciones (Disputas).
  * Este archivo gestiona la lógica del dashboard de mediaciones para el administrador,
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
- * gestionar mensajes entre las partes y visualizar documentos adjuntos (fotos/PDFs).
+ * gestionar mensajes, solicitudes de información y auditoría cronológica de las mediaciones.
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
  * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo
- * hasta cinco archivos complementarios previsualizados y el historial privado paginado.
+ * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
+ * abreviados inicialmente y situados después de las personas y la conversación.
  */
 import {
     todosSvg,
@@ -1015,7 +1016,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
     };
 
     /**
-     * Renderiza la información complementaria del caso (Prioridad, Fechas, Descripción).
+     * Renderiza la información complementaria y el historial abreviado después de las personas.
      * @param {object} item - Datos de la mediación.
      * @param {string} containerSelector - Selector del contenedor.
      */
@@ -1061,21 +1062,87 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <h6 class="text-12 fw-700 mb-2 text-muted text-uppercase letter-spacing-1">${trans["Archivos adjuntos"] || "Archivos adjuntos"}</h6>
-                        <div class="adjuntos-container">
-                            ${generarListaAdjuntosHtml(item.adjuntos)}
-                        </div>
-                    </div>
-
                     <div class="mt-4 pt-3 border-top bg-light-soft p-3 rounded border">
                         <h6 class="text-12 fw-700 mb-3 text-muted text-uppercase letter-spacing-1">${trans["Personas relacionadas"] || "Personas relacionadas"}</h6>
                         ${generarBloquePersonasHtml(item)}
                     </div>
+
+                    <div class="mb-3 mt-4">
+                        <h6 class="text-12 fw-700 mb-2 text-muted text-uppercase letter-spacing-1">${trans["Historial"] || "Historial"}</h6>
+                        <div class="reda-historial-mediacion" data-disputa="${item.id}">
+                            <div class="d-flex flex-wrap gap-1 mb-3" role="tablist">
+                                <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-tab active" data-persona="soporte">${trans["Soporte técnico"] || "Soporte técnico"}</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-tab" data-persona="anfitrion">${trans["Anfitrión"] || "Anfitrión"}</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-tab" data-persona="huesped">${trans["Huésped"] || "Huésped"}</button>
+                            </div>
+                            <div class="reda-historial-elementos reda-historial-compacto" aria-live="polite">
+                                <p class="small text-muted">${trans["Cargando historial..."] || "Cargando historial..."}</p>
+                            </div>
+                            <button type="button" class="btn btn-link btn-sm px-0 reda-historial-expandir" aria-expanded="false">${trans["Ver más"] || "Ver más"}</button>
+                            <div class="align-items-center justify-content-between mt-2 reda-historial-controles d-none">
+                                <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-anterior" disabled>${trans["Anterior"] || "Anterior"}</button>
+                                <span class="small reda-historial-pagina"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-siguiente" disabled>${trans["Siguiente"] || "Siguiente"}</button>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         `;
         container.html(html);
+        cargarHistorialMediacion(item.id, 'soporte', 1, container.find('.reda-historial-mediacion'));
+    };
+
+    /** Carga una página del historial por persona y presenta los textos y enlaces de forma segura. */
+    const cargarHistorialMediacion = async (id, persona, pagina, $historial) => {
+        const trans = window.RedaAlojamientoJson || {};
+        const $contenido = $historial.find('.reda-historial-elementos');
+        $contenido.html(`<p class="small text-muted">${trans["Cargando historial..."] || "Cargando historial..."}</p>`);
+        window.RedaNotificaciones.esperar();
+        try {
+            const resultado = await $.ajax({
+                url: APP_URL + '/admin/reda/disputas/informacion-adicional/' + id + '/historial',
+                type: 'GET',
+                data: { persona, page: pagina }
+            });
+            if (!$historial.length || String($historial.data('disputa')) !== String(id)
+                || $historial.find('.reda-historial-tab.active').data('persona') !== persona) {
+                window.RedaNotificaciones.ocultar();
+                return;
+            }
+            const datos = resultado.respuesta;
+            $contenido.empty();
+            if (!datos.elementos.length) {
+                $('<p class="small text-muted"></p>').text(trans["No hay eventos para mostrar."] || "No hay eventos para mostrar.").appendTo($contenido);
+            }
+            datos.elementos.forEach(evento => {
+                const $tarjeta = $('<article class="reda-historial-evento border rounded p-2 mb-2"></article>').appendTo($contenido);
+                $('<strong class="d-block"></strong>').text(evento.titulo || '').appendTo($tarjeta);
+                const subtitulo = [evento.actor, evento.fecha].filter(Boolean).join(' · ');
+                $('<small class="d-block text-muted mb-2"></small>').text(subtitulo).appendTo($tarjeta);
+                if (evento.destinatarios?.length) {
+                    $('<small class="d-block mb-1"></small>').text((trans["Destinatarios"] || "Destinatarios") + ': ' + evento.destinatarios.join(', ')).appendTo($tarjeta);
+                }
+                if (evento.texto) {
+                    $('<p class="reda-historial-texto mb-2"></p>').text(evento.texto).appendTo($tarjeta);
+                }
+                (evento.archivos || []).forEach(archivo => {
+                    $('<a class="d-block text-truncate" target="_blank" rel="noopener noreferrer"></a>')
+                        .attr('href', archivo.url).text(archivo.nombre || (trans["Ver archivo"] || "Ver archivo")).appendTo($tarjeta);
+                });
+            });
+            $historial.find('.reda-historial-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
+            $historial.find('.reda-historial-anterior').prop('disabled', datos.pagina <= 1).data('pagina', datos.pagina - 1);
+            $historial.find('.reda-historial-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
+            window.RedaNotificaciones.ocultar();
+        } catch (error) {
+            $contenido.empty();
+            $('<p class="small text-danger"></p>')
+                .text(error.responseJSON?.mensaje_usuario || (trans["No se pudo cargar el historial."] || "No se pudo cargar el historial."))
+                .appendTo($contenido);
+            window.RedaNotificaciones.ocultar();
+        }
     };
 
     /**
@@ -1229,13 +1296,12 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                                         <select id="paso-mediacion-${item.id}" class="form-select form-select-sm reda-select-paso-mediacion" aria-label="${etiquetaSelector} #${item.id}" data-disputa-id="${item.id}">
                                             ${opcionesPasos}
                                         </select>
-                                        ${item.paso_actual === 'Solicitud de información adicional' && Number(item.id_usuario_agente_asignado) === Number(adminIdActual) ? `
+                                        ${Number(item.cantidad_solicitudes_informacion) > 0 && Number(item.id_usuario_agente_asignado) === Number(adminIdActual) ? `
                                             <button type="button" class="btn btn-link btn-sm p-0 mt-1 reda-solicitar-mas" data-id="${item.id}">${trans["Solicitar más información"] || "Solicitar más información"}</button>
                                         ` : ''}
                                         ${item.correos_informacion_pendientes && Number(item.id_usuario_agente_asignado) === Number(adminIdActual) ? `
                                             <div><button type="button" class="btn btn-link btn-sm p-0 mt-1 reda-reintentar-correos" data-id="${item.id}">${trans["Reintentar correos pendientes"] || "Reintentar correos pendientes"} (${Number(item.correos_informacion_pendientes)})</button></div>
                                         ` : ''}
-                                        <div><button type="button" class="btn btn-link btn-sm p-0 mt-1 reda-ver-historial-informacion" data-id="${item.id}">${trans["Historial de información adicional"] || "Historial de información adicional"}</button></div>
                                     </div>
 
                                     <div class="mt-2 mb-3">
@@ -1538,57 +1604,33 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 modal.show();
             };
 
-            /** Consulta y presenta una página del historial privado de la mediación. */
-            const cargarHistorialInformacion = async (id, pagina, $modal) => {
-                const trans = window.RedaAlojamientoJson || {};
-                window.RedaNotificaciones.esperar();
-                try {
-                    const resultado = await $.ajax({
-                        url: APP_URL + '/admin/reda/disputas/informacion-adicional/' + id + '/historial',
-                        type: 'GET', data: { page: pagina }
-                    });
-                    const datos = resultado.respuesta;
-                    const $contenido = $modal.find('.reda-historial-contenido').empty();
-                    if (!datos.elementos.length) {
-                        $('<p class="text-muted"></p>').text(trans["No hay solicitudes de información."] || "No hay solicitudes de información.").appendTo($contenido);
-                    }
-                    datos.elementos.forEach(elemento => {
-                        const $tarjeta = $('<article class="border rounded p-3 mb-3"></article>').appendTo($contenido);
-                        const titulo = elemento.tipo === 'solicitud'
-                            ? (trans["Solicitud"] || "Solicitud")
-                            : (trans["Respuesta"] || "Respuesta");
-                        $('<h6></h6>').text(titulo + ' #' + elemento.solicitud_id + (elemento.usuario ? ' — ' + elemento.usuario : '')).appendTo($tarjeta);
-                        $('<small class="text-muted d-block mb-2"></small>').text(elemento.fecha).appendTo($tarjeta);
-                        $('<p class="mb-2 reda-historial-texto"></p>').text(elemento.texto || '').appendTo($tarjeta);
-                        elemento.archivos.forEach(archivo => {
-                            $('<a class="d-block" target="_blank" rel="noopener noreferrer"></a>')
-                                .attr('href', archivo.url).text(archivo.nombre).appendTo($tarjeta);
-                        });
-                    });
-                    $modal.find('.reda-historial-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
-                    $modal.find('.reda-historial-anterior').prop('disabled', datos.pagina <= 1).data('pagina', datos.pagina - 1);
-                    $modal.find('.reda-historial-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
-                    window.RedaNotificaciones.ocultar();
-                    bootstrap.Modal.getOrCreateInstance($modal[0]).show();
-                } catch (error) {
-                    const mensaje = error.responseJSON?.mensaje_usuario || (trans["No se pudo cargar el historial."] || "No se pudo cargar el historial.");
-                    window.RedaNotificaciones.notificar(trans["Error"] || "Error", $('<div>').text(mensaje).html(), 'error');
-                }
-            };
-
-            $(document).on('click', '.reda-ver-historial-informacion', function (evento) {
+            $(document).on('click', '.reda-historial-tab', function (evento) {
                 evento.stopPropagation();
-                const id = $(this).data('id');
+                const boton = $(this);
+                const $historial = boton.closest('.reda-historial-mediacion');
+                const persona = boton.data('persona');
+                $historial.find('.reda-historial-tab').removeClass('active');
+                boton.addClass('active');
+                cargarHistorialMediacion($historial.data('disputa'), persona, 1, $historial);
+            });
+
+            $(document).on('click', '.reda-historial-expandir', function (evento) {
+                evento.stopPropagation();
+                const boton = $(this);
+                const historial = boton.closest('.reda-historial-mediacion');
+                const expandido = boton.attr('aria-expanded') !== 'true';
                 const trans = window.RedaAlojamientoJson || {};
-                $('#reda-modal-historial-informacion').remove();
-                const $modal = $('<div class="modal fade" id="reda-modal-historial-informacion" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><div class="reda-historial-contenido"></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary reda-historial-anterior"></button><span class="reda-historial-pagina"></span><button type="button" class="btn btn-outline-secondary reda-historial-siguiente"></button></div></div></div></div>').appendTo('body');
-                $modal.find('.modal-title').text(trans["Historial de información adicional"] || "Historial de información adicional");
-                $modal.find('.reda-historial-anterior').text(trans["Anterior"] || "Anterior");
-                $modal.find('.reda-historial-siguiente').text(trans["Siguiente"] || "Siguiente");
-                $modal.find('.reda-historial-anterior, .reda-historial-siguiente').on('click', function () {
-                    cargarHistorialInformacion(id, $(this).data('pagina'), $modal);
-                });
-                cargarHistorialInformacion(id, 1, $modal);
+                boton.attr('aria-expanded', String(expandido)).text(expandido ? (trans["Ver menos"] || "Ver menos") : (trans["Ver más"] || "Ver más"));
+                historial.find('.reda-historial-elementos').toggleClass('reda-historial-compacto', !expandido);
+                historial.find('.reda-historial-controles').toggleClass('d-none', !expandido).toggleClass('d-flex', expandido);
+            });
+
+            $(document).on('click', '.reda-historial-anterior, .reda-historial-siguiente', function (evento) {
+                evento.stopPropagation();
+                const boton = $(this);
+                const $historial = boton.closest('.reda-historial-mediacion');
+                const persona = $historial.find('.reda-historial-tab.active').data('persona');
+                cargarHistorialMediacion($historial.data('disputa'), persona, boton.data('pagina'), $historial);
             });
 
             $(document).on('click', '.reda-solicitar-mas', function (evento) {

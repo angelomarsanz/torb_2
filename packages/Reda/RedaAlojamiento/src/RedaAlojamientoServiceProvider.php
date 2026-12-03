@@ -2,7 +2,7 @@
 
 /**
  * Registra los servicios, rutas, vistas y middlewares del plugin Reda Alojamiento.
- * Integra la protección de mediaciones y la entrega del mensaje de pago por transferencia.
+ * Integra la bitácora de mediaciones, la protección de mediaciones y el mensaje de pago por transferencia.
  */
 
 // CAMBIO 1: Nuevo namespace del paquete
@@ -70,13 +70,14 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
     }
 
     /**
-     * Registra servicios, rutas y observadores; integra la pasarela sin modificar el núcleo.
+     * Registra servicios, rutas y observadores de mediaciones; integra la pasarela sin modificar el núcleo.
      */
     public function boot(): void
     {
         // Registrar observadores
         \App\Models\Messages::observe(\Reda\RedaAlojamiento\Observers\MensajeObserver::class);
         \App\Models\Bookings::observe(\Reda\RedaAlojamiento\Observers\ReservaObserver::class);
+        \Reda\RedaAlojamiento\Models\Disputa\Disputa::observe(\Reda\RedaAlojamiento\Observers\DisputaHistorialObserver::class);
 
         $router = $this->app['router'];
 

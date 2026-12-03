@@ -3,7 +3,8 @@
  * Gestiona la carga dinámica de conversaciones, el envío de mensajes mediante AJAX,
  * la navegación optimizada para dispositivos móviles (estilo WhatsApp) y la
  * neutralización de scripts originales para evitar conflictos de eventos. Integra
- * solicitudes de información adicional desde mensajes y enlaces de correo.
+ * solicitudes de información adicional desde mensajes y enlaces de correo, y avisa
+ * al módulo de solicitudes al sustituir dinámicamente los mensajes.
  */
 import './informacionAdicional';
 "use strict";
@@ -222,6 +223,7 @@ import './informacionAdicional';
             $('#msg-' + id).removeClass('text-success font-weight-bold');
             $('#unread-badge-' + id).remove(); // Eliminar el badge al abrir la conversación
             $('#messages').empty().html(data.respuesta.inbox);
+            $(document).trigger('reda:mensajes-actualizados');
             
             // Inyectamos el contenido de la reserva y marcamos si permite mediación
             const $bookingContainer = $('#booking');

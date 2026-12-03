@@ -3,7 +3,8 @@
  * Este archivo gestiona la lógica del dashboard de mediaciones, incluyendo la carga
  * paginada por estados, la renderización de la lista de casos, la línea de tiempo
  * de progreso, el visor de medios (imágenes/PDF) y el chat específico de la mediación.
- * Reconoce los pasos guardados en español y muestra los archivos privados propios.
+ * Reconoce los pasos guardados en español y muestra el historial privado del participante.
+ * El chat de mediación permite responder solicitudes privadas vigentes.
  */
 import {
     todosSvg,
@@ -13,6 +14,7 @@ import {
     resueltosSvg,
     cerradosSvg
 } from '../../../general/iconos';
+import '../../inbox/informacionAdicional';
 
 (function($) {
     "use strict";
@@ -345,7 +347,7 @@ import {
     };
 
     /**
-     * Renderiza la lista de mensajes en el modal.
+     * Renderiza los mensajes y las acciones autorizadas de información adicional en el modal.
      */
     const renderizarMensajes = (mensajes, booking, currentUserId) => {
         const container = $('#reda-mensajes-container');
@@ -365,6 +367,14 @@ import {
             const nombreSender = m.sender_name || (trans["Sistema"] || "Sistema");
             const fotoSender = getFullUrl(m.sender_foto);
             const roleSender = m.sender_role ? m.sender_role : '';
+            const solicitudId = Number(m.solicitud_informacion_id);
+            const vigencia = Number(m.solicitud_vigencia_segundos);
+            const textoAccion = m.solicitud_respondida
+                ? (trans["Agregar más información"] || "Agregar más información")
+                : (trans["Responder solicitud"] || "Responder solicitud");
+            const accion = Number.isSafeInteger(solicitudId) && solicitudId > 0 && Number.isSafeInteger(vigencia) && vigencia > 0
+                ? `<button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="${solicitudId}" data-vigencia-segundos="${vigencia}">${$('<div>').text(textoAccion).html()}</button>`
+                : '';
 
             html += `
                 <div class="message-list-reda ${claseMe} d-flex align-items-start mb-3">
@@ -376,6 +386,7 @@ import {
                         <div class="msg-reda shadow-sm p-2 px-3">
                             <span class="d-block text-10 font-weight-700 text-uppercase mb-1 opacity-75">${nombreSender} (${roleSender})</span>
                             <p class="m-0 text-13">${$('<div>').text(m.message || '').html()}</p>
+                            ${accion}
                         </div>
                         <div class="time-reda text-10 mt-1 opacity-50">
                             ${m.created_at_humans || m.created_time || ''}
@@ -386,6 +397,7 @@ import {
             `;
         });
         container.html(html);
+        $(document).trigger('reda:mensajes-actualizados');
         
         const scrollToBottom = () => {
             if (container.length) {
@@ -692,9 +704,7 @@ import {
         }
     };
 
-    /**
-     * Renderiza el cuerpo del detalle de la mediación (Sección colapsable).
-     */
+    /** Renderiza el detalle y carga al final las contribuciones privadas del participante. */
     const renderizarResumenMediacion = (item, containerSelector) => {
         const container = $(containerSelector);
         if (!container.length) return;
@@ -725,28 +735,64 @@ import {
                             <span class="text-muted small">${item.fecha_apertura}</span>
                         </div>
                     </div>
-                    <div class="mb-3 mt-3">
-                        <span class="text-muted small d-block mb-1">${trans["Descripción"] || "Descripción"}</span>
-                        <div class="bg-light rounded p-3">
-                            <div class="text-13 text-muted reda-mediation-desc-clamped cursor-pointer reda-expandible">
-                                ${item.descripcion || "<i>Sin descripción</i>"}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-3 mt-4">
-                        <h6 class="text-12 font-weight-700 mb-3 text-muted text-uppercase">${trans["Archivos adjuntos"] || "Archivos adjuntos"}</h6>
-                        ${generarListaAdjuntosHtml(item.adjuntos)}
-                    </div>
-
                     <div class="mt-4 pt-3 border-top bg-light-soft p-3 rounded border">
                         <h6 class="text-12 font-weight-700 mb-3 text-muted text-uppercase">${trans["Personas relacionadas"] || "Personas relacionadas"}</h6>
                         ${generarBloquePersonasHtml(item)}
+                    </div>
+                    <div class="mt-4 reda-historial-propio" data-disputa="${item.id}">
+                        <h6 class="text-12 font-weight-700 mb-3 text-muted text-uppercase">${trans["Mi historial"] || "Mi historial"}</h6>
+                        <div class="reda-historial-propio-elementos" aria-live="polite"></div>
+                        <div class="d-flex align-items-center justify-content-between mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-propio-anterior" disabled>${trans["Anterior"] || "Anterior"}</button>
+                            <span class="small reda-historial-propio-pagina"></span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary reda-historial-propio-siguiente" disabled>${trans["Siguiente"] || "Siguiente"}</button>
+                        </div>
                     </div>
                 </div>
             </div>
         `;
         container.html(html);
+        cargarHistorialPropio(item.id, 1, container.find('.reda-historial-propio'));
+    };
+
+    /** Consulta y muestra una página de contribuciones propias sin interpretar texto como HTML. */
+    const cargarHistorialPropio = async (id, pagina, historial) => {
+        const trans = window.RedaAlojamientoJson || {};
+        const contenido = historial.find('.reda-historial-propio-elementos');
+        contenido.text(trans["Cargando historial..."] || "Cargando historial...");
+        window.RedaNotificaciones.esperar();
+        try {
+            const resultado = await $.ajax({ url: APP_URL + '/reda/disputas/' + id + '/historial-propio', type: 'GET', data: { page: pagina } });
+            if (!historial[0].isConnected) return;
+            const datos = resultado.respuesta;
+            contenido.empty();
+            if (!datos.elementos.length) $('<p class="small text-muted"></p>').text(trans["No hay eventos para mostrar."] || "No hay eventos para mostrar.").appendTo(contenido);
+            datos.elementos.forEach(evento => {
+                const tarjeta = $('<article class="border rounded p-2 mb-2"></article>').appendTo(contenido);
+                $('<strong class="d-block"></strong>').text(evento.titulo || '').appendTo(tarjeta);
+                $('<small class="d-block text-muted mb-2"></small>').text(evento.fecha || '').appendTo(tarjeta);
+                if (evento.texto) $('<p class="reda-respuesta-privada mb-2"></p>').text(evento.texto).appendTo(tarjeta);
+                (evento.archivos || []).forEach(archivo => {
+                    const nombre = archivo.nombre || (trans["Ver archivo"] || "Ver archivo");
+                    if (archivo.es_imagen || esArchivoPDF(nombre)) {
+                        $('<button type="button" class="btn btn-link btn-sm d-block text-left px-0 reda-viewer-trigger"></button>')
+                            .attr({ 'data-url': getFullUrl(archivo.url), 'data-nombre': nombre, 'data-es-imagen': String(!!archivo.es_imagen) })
+                            .text(nombre).appendTo(tarjeta);
+                    } else {
+                        $('<a class="d-block text-truncate" target="_blank" rel="noopener noreferrer"></a>')
+                            .attr('href', archivo.url).text(nombre).appendTo(tarjeta);
+                    }
+                });
+            });
+            historial.find('.reda-historial-propio-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
+            historial.find('.reda-historial-propio-anterior').prop('disabled', datos.pagina <= 1).data('pagina', datos.pagina - 1);
+            historial.find('.reda-historial-propio-siguiente').prop('disabled', datos.pagina >= datos.ultima_pagina).data('pagina', datos.pagina + 1);
+        } catch (error) {
+            contenido.empty();
+            $('<p class="small text-danger"></p>').text(error.responseJSON?.mensaje_usuario || (trans["No se pudo cargar el historial."] || "No se pudo cargar el historial.")).appendTo(contenido);
+        } finally {
+            window.RedaNotificaciones.ocultar();
+        }
     };
 
     /**
@@ -923,9 +969,9 @@ import {
             if (data.success) {
                 mediacionesCargadas = data.respuesta.data;
                 renderizarLista(mediacionesCargadas);
-                if (mediacionesCargadas.length > 0) seleccionarMediacion(mediacionesCargadas[0].id, false);
             }
             if (window.RedaNotificaciones && typeof window.RedaNotificaciones.ocultar === 'function') window.RedaNotificaciones.ocultar();
+            if (data.success && mediacionesCargadas.length > 0) seleccionarMediacion(mediacionesCargadas[0].id, false);
         });
     };
 
@@ -953,6 +999,12 @@ import {
                 $('.disputa-tab-item').removeClass('active');
                 $(this).addClass('active');
                 cargarMediaciones($(this).attr('data-status'));
+            });
+
+            $(document).on('click', '.reda-historial-propio-anterior, .reda-historial-propio-siguiente', function (evento) {
+                evento.stopPropagation();
+                const historial = $(this).closest('.reda-historial-propio');
+                cargarHistorialPropio(historial.data('disputa'), $(this).data('pagina'), historial);
             });
 
             $(document).on('click', '.card-mediacion', function(e) {

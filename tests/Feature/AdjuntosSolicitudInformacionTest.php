@@ -33,10 +33,11 @@ class AdjuntosSolicitudInformacionTest extends TestCase
             'bookings' => ['property_id', 'deleted_at'],
             'admin' => ['email', 'username'],
             'users' => ['email', 'first_name', 'last_name', 'deleted_at'],
-            'disputas' => ['booking_id', 'estado', 'paso_actual', 'id_usuario_agente_asignado', 'id_usuario_turista', 'id_usuario_anfitrion', 'id_usuario_inicial'],
+            'disputas' => ['booking_id', 'estado', 'paso_actual', 'id_usuario_agente_asignado', 'id_usuario_turista', 'id_usuario_anfitrion', 'id_usuario_inicial', 'documentos_turista'],
             'solicitudes_informacion_mediacion' => ['disputa_id', 'agente_id', 'solicitud', 'vence_en'],
             'archivos_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'respuesta_id', 'tipo', 'ruta', 'nombre', 'mime'],
             'respuestas_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'respuesta'],
+            'eventos_mediacion' => ['disputa_id', 'actor_tipo', 'actor_id', 'accion', 'datos'],
             'alertas_admin' => ['admin_id', 'titulo', 'mensaje', 'tipo', 'disputa_id', 'user_id', 'leido'],
             'destinatarios_informacion_mediacion' => ['solicitud_id', 'usuario_id', 'mensaje_id'],
             'correos_informacion_mediacion' => ['solicitud_id', 'destinatario_id', 'usuario_origen_id', 'tipo', 'estado', 'detalle'],
@@ -69,7 +70,7 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         DB::table('disputas')->insert([
             'id' => 1, 'booking_id' => 1, 'estado' => 'En revisión', 'paso_actual' => 'En revisión',
             'id_usuario_agente_asignado' => 5, 'id_usuario_turista' => 1,
-            'id_usuario_anfitrion' => 2, 'id_usuario_inicial' => 1,
+            'id_usuario_anfitrion' => 2, 'id_usuario_inicial' => 1, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 
@@ -229,15 +230,14 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         $datos = $controlador->consultar(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
         $this->assertCount(1, $datos['respuestas']);
         $this->assertSame('Privada', $datos['respuestas'][0]['texto']);
-        $historial = $controlador->historial(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
-        $this->assertCount(3, $historial['elementos']);
-        $this->assertSame(1, $historial['ultima_pagina']);
+        $historial = $controlador->historial(Request::create('/', 'GET', ['persona' => 'soporte']), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService())->getData(true)['respuesta'];
+        $this->assertContains('Privada', array_column($historial['elementos'], 'texto'));
         for ($indice = 0; $indice < 9; $indice++) {
             $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Otra']), 1);
         }
-        $historial = $controlador->historial(Request::create('/', 'GET'), 1)->getData(true)['respuesta'];
+        $historial = $controlador->historial(Request::create('/', 'GET', ['persona' => 'soporte']), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService())->getData(true)['respuesta'];
         $this->assertCount(10, $historial['elementos']);
-        $this->assertSame(2, $historial['ultima_pagina']);
+        $this->assertGreaterThanOrEqual(2, $historial['ultima_pagina']);
     }
 
     /** Un agente asignado a otra mediación no puede consultar su historial. */
@@ -249,6 +249,197 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         Auth::guard('admin')->setUser($otroAdmin);
         DB::table('role_admin')->insert(['admin_id' => 6, 'role_id' => 2]);
         $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
-        (new InformacionAdicionalController())->historial(Request::create('/', 'GET'), 1);
+        (new InformacionAdicionalController())->historial(
+            Request::create('/', 'GET'),
+            1,
+            new \Reda\RedaAlojamiento\Services\HistorialMediacionService()
+        );
+    }
+
+    /** Separa el historial por participante y conserva solicitud, respuesta y cambios de estado para soporte. */
+    public function test_historial_separa_personas_y_audita_cambios_de_estado(): void
+    {
+        $this->crearSolicitud();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        (new InformacionAdicionalController())->cargar(Request::create('/', 'POST', ['respuesta' => 'Mi explicación']), 1);
+        DB::table('solicitudes_informacion_mediacion')->where('id', 1)->update(['vence_en' => now()->subMinute()]);
+
+        $disputa = \Reda\RedaAlojamiento\Models\Disputa\Disputa::findOrFail(1);
+        $disputa->estado = 'En revisión';
+        $disputa->paso_actual = 'En revisión';
+        $disputa->save();
+
+        $servicio = new \Reda\RedaAlojamiento\Services\HistorialMediacionService();
+        $historialHuesped = $servicio->obtener($disputa, 'huesped', 1);
+        $historialAnfitrion = $servicio->obtener($disputa, 'anfitrion', 1);
+        $historialSoporte = $servicio->obtener($disputa, 'soporte', 1);
+
+        $this->assertContains('Mi explicación', array_column($historialHuesped['elementos'], 'texto'));
+        $this->assertNotContains('Mi explicación', array_column($historialAnfitrion['elementos'], 'texto'));
+        $this->assertContains('No hubo respuesta', array_column($historialAnfitrion['elementos'], 'titulo'));
+        $this->assertContains('Cambio de estado o paso', array_column($historialSoporte['elementos'], 'titulo'));
+        $cambioEstado = array_values(array_filter(
+            $historialSoporte['elementos'],
+            static fn (array $evento) => $evento['titulo'] === 'Cambio de estado o paso'
+        ));
+        $this->assertNotEmpty($cambioEstado);
+        $this->assertStringContainsString('En revisión → Esperando respuesta', $cambioEstado[0]['texto']);
+        $this->assertTrue(DB::table('eventos_mediacion')->where('accion', 'estado_cambiado')->exists());
+    }
+
+    /** El historial frontend solo expone texto y archivos del participante autenticado. */
+    public function test_historial_propio_excluye_contribuciones_ajenas_y_archivos_de_solicitud(): void
+    {
+        $this->crearSolicitud(['archivos' => [UploadedFile::fake()->create('soporte.pdf', 1, 'application/pdf')]]);
+        $controlador = new InformacionAdicionalController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Respuesta huésped'], [], [
+            'archivos' => [UploadedFile::fake()->create('huesped.pdf', 1, 'application/pdf')],
+        ]), 1);
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Respuesta anfitrión'], [], [
+            'archivos' => [UploadedFile::fake()->create('anfitrion.pdf', 1, 'application/pdf')],
+        ]), 1);
+        $respuesta = (new \Reda\RedaAlojamiento\Http\Controllers\Disputa\DisputaController())->historialPropio(
+            Request::create('/', 'GET'), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService()
+        )->getData(true)['respuesta'];
+        $contenido = json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $this->assertStringContainsString('Respuesta anfitrión', $contenido);
+        $this->assertStringContainsString('anfitrion.pdf', $contenido);
+        $this->assertStringContainsString('/reda/informacion-mediacion/archivo/', $contenido);
+        $this->assertStringNotContainsString('Respuesta huésped', $contenido);
+        $this->assertStringNotContainsString('huesped.pdf', $contenido);
+        $this->assertStringNotContainsString('soporte.pdf', $contenido);
+        $this->assertStringNotContainsString('Envíe los documentos.', $contenido);
+    }
+
+    /** Una persona ajena no puede consultar el historial del caso. */
+    public function test_historial_propio_rechaza_usuario_ajeno(): void
+    {
+        DB::table('users')->insert(['id' => 3, 'email' => 'ajeno@example.test']);
+        Auth::guard('users')->setUser(User::findOrFail(3));
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new \Reda\RedaAlojamiento\Http\Controllers\Disputa\DisputaController())->historialPropio(
+            Request::create('/', 'GET'), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService()
+        );
+    }
+
+    /** Incluye los archivos guardados después de registrar la creación de la mediación. */
+    public function test_historial_propio_incluye_archivos_iniciales_guardados_tras_crear_caso(): void
+    {
+        DB::table('eventos_mediacion')->insert([
+            'disputa_id' => 1, 'accion' => 'mediacion_creada',
+            'datos' => json_encode(['documentos_turista' => null]), 'created_at' => now(),
+        ]);
+        DB::table('disputas')->where('id', 1)->update([
+            'documentos_turista' => json_encode(['public/images/disputas/1/documentos_turista/1/prueba.pdf']),
+        ]);
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $respuesta = (new \Reda\RedaAlojamiento\Http\Controllers\Disputa\DisputaController())->historialPropio(
+            Request::create('/', 'GET'), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService()
+        )->getData(true)['respuesta'];
+        $this->assertStringContainsString('prueba.pdf', json_encode($respuesta));
+    }
+
+    /** Los mensajes de participantes asociados a mediación no se clasifican como soporte. */
+    public function test_historial_propio_incluye_mensaje_de_participante_marcado_como_mediacion(): void
+    {
+        DB::table('messages')->insert([
+            'id' => 100, 'booking_id' => 1, 'sender_id' => 1, 'receiver_id' => 2,
+            'message' => 'Mi mensaje de mediación', 'created_at' => now(),
+        ]);
+        DB::table('reda_mensajes_metadata')->insert(['message_id' => 100, 'sender_type' => 'user']);
+        DB::table('mensajes_de_mediacion')->insert(['mensaje_id' => 100]);
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $respuesta = (new \Reda\RedaAlojamiento\Http\Controllers\Disputa\DisputaController())->historialPropio(
+            Request::create('/', 'GET'), 1, new \Reda\RedaAlojamiento\Services\HistorialMediacionService()
+        )->getData(true)['respuesta'];
+        $this->assertContains('Mi mensaje de mediación', array_column($respuesta['elementos'], 'texto'));
+    }
+
+    /** La bandeja identifica respuestas propias y elimina acciones para solicitudes vencidas. */
+    public function test_estado_de_solicitud_en_mensaje_depende_de_destinatario_respuesta_y_plazo(): void
+    {
+        $this->crearSolicitud();
+        $idMensaje = DB::table('destinatarios_informacion_mediacion')->where('usuario_id', 1)->value('mensaje_id');
+        $mensaje = new \App\Models\Messages();
+        $mensaje->id = $idMensaje;
+        $mensajes = collect([$mensaje]);
+        $servicio = new \Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService();
+        $servicio->adjuntar($mensajes, 1);
+        $this->assertEquals(1, $mensaje->solicitud_informacion_id);
+        $this->assertFalse($mensaje->solicitud_respondida);
+        $this->assertGreaterThan(0, $mensaje->solicitud_vigencia_segundos);
+        $ajeno = new \App\Models\Messages();
+        $ajeno->id = $idMensaje;
+        $servicio->adjuntar(collect([$ajeno]), 2);
+        $this->assertNull($ajeno->solicitud_informacion_id);
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        (new InformacionAdicionalController())->cargar(Request::create('/', 'POST', ['respuesta' => 'Detalle']), 1);
+        $servicio->adjuntar($mensajes, 1);
+        $this->assertTrue($mensaje->solicitud_respondida);
+        DB::table('solicitudes_informacion_mediacion')->where('id', 1)->update(['vence_en' => now()->subMinute()]);
+        $nuevoMensaje = new \App\Models\Messages();
+        $nuevoMensaje->id = $idMensaje;
+        $servicio->adjuntar(collect([$nuevoMensaje]), 1);
+        $this->assertNull($nuevoMensaje->solicitud_informacion_id);
+    }
+
+    /** El chat de mediación entrega la acción solo al destinatario, con respuesta y plazo propios. */
+    public function test_chat_de_mediacion_entrega_estado_de_solicitud_privada(): void
+    {
+        Schema::table('bookings', function (Blueprint $tabla) {
+            foreach (['user_id', 'host_id', 'status', 'start_date', 'end_date'] as $columna) {
+                $tabla->text($columna)->nullable();
+            }
+        });
+        Schema::table('users', function (Blueprint $tabla) {
+            $tabla->text('profile_image')->nullable();
+        });
+        Schema::create('payouts', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->integer('user_id');
+            $tabla->integer('booking_id');
+            $tabla->integer('amount');
+        });
+        DB::table('bookings')->where('id', 1)->update([
+            'user_id' => 1, 'host_id' => 2, 'status' => 'Accepted',
+            'start_date' => '2026-12-01', 'end_date' => '2026-12-02', 'created_at' => now(),
+        ]);
+        DB::table('payouts')->insert(['user_id' => 2, 'booking_id' => 1, 'amount' => 0]);
+        DB::table('solicitudes_informacion_mediacion')->insert([
+            'id' => 1, 'disputa_id' => 1, 'solicitud' => 'Solicitud privada', 'vence_en' => now()->addHour(),
+        ]);
+        foreach ([1 => 100, 2 => 101] as $usuarioId => $mensajeId) {
+            DB::table('messages')->insert([
+                'id' => $mensajeId, 'property_id' => 7, 'booking_id' => 1, 'sender_id' => 5,
+                'receiver_id' => $usuarioId, 'message' => 'Solicitud privada', 'read' => 0, 'created_at' => now(),
+            ]);
+            DB::table('reda_mensajes_metadata')->insert(['message_id' => $mensajeId, 'sender_type' => 'admin']);
+            DB::table('destinatarios_informacion_mediacion')->insert([
+                'solicitud_id' => 1, 'usuario_id' => $usuarioId, 'mensaje_id' => $mensajeId,
+            ]);
+        }
+
+        $controlador = new \Reda\RedaAlojamiento\Http\Controllers\Disputa\MensajeController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $mensajes = collect($controlador->getMessages(1)->getData(true)['respuesta']['messages'])->keyBy('id');
+        $this->assertTrue($mensajes->has(100));
+        $this->assertFalse($mensajes->has(101));
+        $this->assertEquals(1, $mensajes[100]['solicitud_informacion_id']);
+        $this->assertFalse($mensajes[100]['solicitud_respondida']);
+        $this->assertGreaterThan(0, $mensajes[100]['solicitud_vigencia_segundos']);
+
+        DB::table('respuestas_informacion_mediacion')->insert(['solicitud_id' => 1, 'usuario_id' => 1, 'respuesta' => 'Respuesta']);
+        $mensajes = collect($controlador->getMessages(1)->getData(true)['respuesta']['messages'])->keyBy('id');
+        $this->assertTrue($mensajes[100]['solicitud_respondida']);
+
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        $mensajes = collect($controlador->getMessages(1)->getData(true)['respuesta']['messages'])->keyBy('id');
+        $this->assertFalse($mensajes->has(100));
+        $this->assertFalse($mensajes[101]['solicitud_respondida']);
+        DB::table('solicitudes_informacion_mediacion')->where('id', 1)->update(['vence_en' => now()->subMinute()]);
+        $mensajes = collect($controlador->getMessages(1)->getData(true)['respuesta']['messages'])->keyBy('id');
+        $this->assertArrayNotHasKey('solicitud_informacion_id', $mensajes[101]);
     }
 }

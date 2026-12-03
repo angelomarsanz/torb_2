@@ -1,4 +1,4 @@
-{{-- Presenta mensajes, comprobantes nuevos de pago y acceso privado a solicitudes de información. --}}
+{{-- Presenta mensajes, comprobantes y acceso a solicitudes privadas vigentes y sus ampliaciones. --}}
 	<header class="d-flex align-items-center p-2 border-bottom">
 		@php 
 			$users = ($booking->host_id == Auth::id()) ? 'users' : 'host';
@@ -53,7 +53,7 @@
                             </a>
                         @endfor
                         @if ($message->solicitud_informacion_id ?? null)
-                            <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}">{{ __('Responder solicitud') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}" data-vigencia-segundos="{{ $message->solicitud_vigencia_segundos }}">{{ $message->solicitud_respondida ? __('Agregar más información') : __('Responder solicitud') }}</button>
                         @endif
                     </div>			
                     <div class="time-reda text-10 mt-1 opacity-50">

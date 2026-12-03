@@ -5,6 +5,7 @@
  * Recupera el historial compartido de una disputa y aplica la privacidad por destinatario
  * a los avisos administrativos, sin ocultar los mensajes de grupo; también guarda mensajes
  * enviados por los participantes desde el chat de mediación y registra su origen transaccionalmente.
+ * Vincula las solicitudes vigentes con el mensaje privado de su destinatario.
  */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\Disputa;
@@ -18,6 +19,7 @@ use App\Models\Admin;
 use Reda\RedaAlojamiento\Models\Disputa\Disputa;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeDeMediacion;
+use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
 use Auth;
 use Validator;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +30,8 @@ class MensajeController extends Controller
     /**
      * Obtiene el historial de una mediación, mostrando los avisos administrativos
      * privados únicamente a su destinatario y conservando los mensajes grupales.
-     * Solo los participantes de la reserva pueden consultar el historial.
+     * Solo los participantes de la reserva pueden consultar el historial; cada destinatario
+     * recibe el estado de sus solicitudes vigentes y respuestas propias.
      *
      * @param int|string $booking_id Identificador de la reserva vinculada a la mediación.
      * @return \Illuminate\Http\JsonResponse
@@ -158,6 +161,7 @@ class MensajeController extends Controller
             $message->booking_id = (int) $booking_id;
         }
 
+        app(EstadoSolicitudInformacionService::class)->adjuntar($messages, (int) $userId);
         $disputa = $disputas->get($booking_id);
 
         return response()->json([

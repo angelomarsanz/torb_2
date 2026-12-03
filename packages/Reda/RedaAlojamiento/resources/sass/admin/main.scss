@@ -5,6 +5,27 @@
     overflow-wrap: anywhere;
 }
 
+.reda-historial-elementos {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.reda-historial-elementos.reda-historial-compacto {
+    max-height: 180px;
+    overflow: hidden;
+}
+
+.reda-historial-evento {
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.reda-historial-tab.active {
+    color: #fff;
+    background-color: #198754;
+    border-color: #198754;
+}
+
 .reda-adjuntos-informacion {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));

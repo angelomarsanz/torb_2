@@ -3,7 +3,7 @@
 /**
  * Reinicia datos inequívocos de mediación y conserva una cola durable de adjuntos pendientes.
  * Debe ejecutarse durante una ventana sin actividad de mediaciones ni de su chat.
- * Incluye solicitudes, respuestas, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
+ * Incluye solicitudes, respuestas, bitácora, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
  */
 
 namespace Reda\RedaAlojamiento\Services;
@@ -35,7 +35,7 @@ class ReinicioMediacionesService
     /**
      * Elimina datos en una transacción y procesa después la cola persistente de archivos.
      * El bloqueo de MySQL impide reinicios simultáneos. Una operación adicional opcional participa
-     * en la misma transacción; los archivos pendientes sobreviven al commit.
+     * en la misma transacción; elimina también los eventos de auditoría y conserva la cola de archivos.
      */
     public function reiniciar(array $usuarios, ?callable $operacionAdicional = null): array
     {
@@ -99,6 +99,7 @@ class ReinicioMediacionesService
                 DB::table('correos_informacion_mediacion')->delete();
                 DB::table('archivos_informacion_mediacion')->delete();
                 DB::table('respuestas_informacion_mediacion')->delete();
+                $eventosMediacion = DB::table('eventos_mediacion')->delete();
                 DB::table('destinatarios_informacion_mediacion')->delete();
                 $solicitudes = DB::table('solicitudes_informacion_mediacion')->delete();
                 DB::table('reda_mensajes_metadata')->whereIn('message_id', $mensajes)->delete();
@@ -113,7 +114,7 @@ class ReinicioMediacionesService
                 $avisos = DB::table('usuarios_avisos_mediaciones')->delete();
                 $cantidadDisputas = DB::table('disputas')->delete();
 
-                $resultado = compact('cantidadDisputas', 'cantidadMensajes', 'alertas', 'avisos', 'reactivados', 'adjuntosConservados', 'solicitudes');
+                $resultado = compact('cantidadDisputas', 'cantidadMensajes', 'alertas', 'avisos', 'reactivados', 'adjuntosConservados', 'solicitudes', 'eventosMediacion');
                 if ($operacionAdicional !== null) {
                     $resultado['reservaciones'] = $operacionAdicional();
                 }

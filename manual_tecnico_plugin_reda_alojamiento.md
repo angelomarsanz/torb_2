@@ -100,7 +100,7 @@ El procesador original coloca las imágenes en `public/uploads/booking`: el nuev
   Registra las rutas administrativas, de opciones para el pago y de comprobantes autenticados.
 
 ### `packages/Reda/RedaAlojamiento/src/RedaAlojamientoServiceProvider.php`
-  En `boot()` sustituye únicamente las acciones de finalización y callback de pasarela por el controlador extendido del plugin.
+  En `boot()` registra `DisputaHistorialObserver` sobre el modelo `Disputa`, además de los observadores y servicios existentes.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` y `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
   Definen respectivamente la distribución adaptable del editor, la máscara del ícono de plantillas, el campo multilínea y los saltos del chat administrativo; y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
@@ -117,12 +117,31 @@ Solo el agente actualmente asignado puede crear solicitudes y reintentar los cor
 
 Las rutas de los documentos se registran en tablas auxiliares; los archivos se almacenan en el disco `local`, bajo `storage/app/reda/mediaciones/informacion`, fuera de `storage/app/public`. Los complementos del agente son accesibles a los destinatarios de la solicitud; los documentos de respuesta solo a quien los cargó y al personal de soporte autorizado. La autorización se comprueba al descargar, y el plazo se verifica al abrir el formulario y nuevamente en la transacción de carga. El enlace por correo conduce al inbox después de autenticar al usuario. Se registra una alerta individual y un correo para el agente asignado en el momento de la carga.
 
-El historial administrativo muestra solicitudes y respuestas con fecha, texto y enlaces privados, diez eventos por página. El destinatario puede consultar sus propias respuestas mientras el plazo está vigente; no se muestran las respuestas del otro participante. Los archivos de respuesta anteriores a esta migración no tienen una respuesta individual asociada y siguen disponibles en el listado de adjuntos existente, sin inventar su vinculación.
+El panel administrativo reemplaza la sección de archivos sueltos por tres vistas cronológicas: anfitrión, huésped y soporte técnico. Las dos primeras reúnen el relato inicial, los mensajes del participante en la misma reserva desde la apertura de la mediación y sus solicitudes/respuestas de información adicional con adjuntos; si el plazo vence sin respuesta se indica «No hubo respuesta». Por decisión del usuario, el chat de esa reserva se incluye desde la apertura aunque pueda contener conversación no relacionada. La vista de soporte reúne ambos historiales, solicitudes y respuestas, adjuntos, acciones registradas y transiciones de estado/paso, en páginas de diez eventos; cada archivo privado se entrega por una ruta autorizada.
+
+La tabla auxiliar `eventos_mediacion` registra desde su instalación la creación y los cambios de estado, paso, asignación, prioridad, relato y documentos. También se registra el reintento de correos. La información histórica anterior no se puede reconstruir a partir del estado actual; el historial advierte ese límite en lugar de inventar fechas o pasos. Los mensajes del chat y las solicitudes/respuestas anteriores conservan sus marcas de tiempo originales.
+
+El respaldo `appvac_torbDev2-20261202-0711.sql`, generado el 2 de diciembre de 2026, contiene una solicitud vencida con cuatro adjuntos y sin filas de respuesta; no contiene aún la bitácora de auditoría. La implementación no modificó el respaldo ni la base de datos. La migración de auditoría debe aplicarse antes de desplegar el observador.
 
 Los correos pendientes se guardan en la base de datos y el agente asignado puede reintentarlos desde la tarjeta. El envío es síncrono; no hay reintento automático. Si el servidor falla después de enviar un correo pero antes de registrar su éxito, un reintento podría duplicarlo. El reinicio autorizado incluye solicitudes y respuestas en la transacción y encola los archivos privados para su eliminación segura.
 
 ### `packages/Reda/RedaAlojamiento/database/migrations/2026_12_01_180000_crear_respuestas_informacion_mediacion.php`
   `up()` crea la tabla auxiliar de respuestas con solicitud, usuario, texto y fechas y agrega `respuesta_id` nullable a la tabla auxiliar de archivos. `down()` impide la reversión si existen respuestas o archivos vinculados. Se requiere aplicar la migración antes de usar el código nuevo.
+
+### `packages/Reda/RedaAlojamiento/database/migrations/2026_12_02_080000_crear_eventos_auditoria_mediacion.php`
+  `up()` crea `eventos_mediacion`, tabla auxiliar con actor, acción, datos y fechas, sin alterar las tablas originales. `down()` conserva la tabla y aborta si ya hay eventos, para evitar perder auditoría.
+
+### `packages/Reda/RedaAlojamiento/src/Models/Disputa/EventoMediacion.php`
+  Modelo de los eventos de auditoría. Rechaza actualizaciones y eliminaciones Eloquent; el reinicio autorizado elimina los registros mediante la operación transaccional existente.
+
+### `packages/Reda/RedaAlojamiento/src/Observers/DisputaHistorialObserver.php`
+  Registra creación y cambios persistidos de estado, paso, asignación, prioridad, relatos y documentos de una disputa. Identifica soporte, participante o sistema y escribe en la misma transacción; si no puede guardar el evento, hace fallar también el cambio auditado.
+
+### `packages/Reda/RedaAlojamiento/src/Services/HistorialMediacionService.php`
+  `obtener()` compone las vistas administrativas; `obtenerPropio()` selecciona solo relato, mensajes y respuestas del participante identificado por el servidor, con enlaces de descarga del usuario, sin incluir solicitudes ni archivos de soporte o de la contraparte. `paginar()` ordena y entrega diez eventos. Los adjuntos iniciales combinan los registrados en la creación y los guardados posteriormente en la columna del participante, validando su ruta y sin duplicados. El historial administrativo no reconstruye transiciones anteriores a la bitácora.
+
+### `packages/Reda/RedaAlojamiento/src/Services/EstadoSolicitudInformacionService.php`
+  `adjuntar()` vincula en bloque los mensajes con las solicitudes vigentes del destinatario, detecta respuestas o archivos propios y calcula los segundos restantes. Se comparte entre la bandeja y el chat de mediación; no concede acceso a solicitudes ajenas ni sustituye la autorización del formulario.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/Disputa/RespuestaInformacion.php`
   Modelo de cada respuesta privada y su vínculo a solicitud y usuario.
@@ -146,49 +165,52 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   Modelo de correos pendientes y enviados, incluyendo el usuario que originó una carga.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php`
-  `crear()` valida roles, participantes y hasta cinco archivos de 10 MB cada uno, bloquea la disputa, renueva plazos vigentes y crea solicitud, mensajes y correos en una transacción. Acepta el campo anterior `archivo` o la colección `archivos`, pero no ambos. `acceso()` conserva el destino tras el login. `consultar()` y `cargar()` autorizan al destinatario y comprueban el plazo; la consulta pagina respuestas propias y la carga registra la respuesta, archivos, alerta y correo en una transacción. `historial()` autoriza al personal y pagina solicitudes y respuestas con sus archivos. `archivo()` y `archivoAdmin()` entregan únicamente documentos autorizados con cabeceras privadas. `reintentar()` reprocesa correos pendientes; `enviarCorreos()` registra errores. `guardarArchivo()` vincula opcionalmente el envío y registra rutas para su limpieza ante una reversión.
+  `crear()` valida roles, participantes y archivos, bloquea la disputa, renueva plazos vigentes y crea solicitud, mensajes y correos en una transacción; mantiene el estado «Esperando respuesta» y el paso de solicitud de información. `consultar()` y `cargar()` autorizan al destinatario y comprueban el plazo; se registran respuestas, archivos, alertas y correos. `historial()` autoriza al personal y delega la composición cronológica a `HistorialMediacionService`; `reintentar()` registra la acción y reprocesa los correos pendientes. `archivo()` y `archivoAdmin()` entregan documentos con autorización y cabeceras privadas.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/emails/informacion_mediacion.blade.php`
   Correo para destinatarios de solicitudes o para el agente cuando recibe respuestas; usa el enlace autenticado o la vista de alertas y no incluye el texto privado de respuesta.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/informacionAdicional.js`
-  `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y envía ambos; conserva la selección ante errores. `renderizarRespuestas()` muestra solo respuestas propias escapadas y paginadas; `mostrarError()` presenta errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
+  `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y actualiza a «Agregar más información» el botón del mensaje después de responder. `prepararVigencias()` retira el botón al vencer el plazo informado por el servidor en cargas iniciales o dinámicas; el servidor vuelve a validar cada envío. `restaurarChat()` recupera el modal de mediación al cerrar el formulario o el aviso de error, sin superponer ambos formularios. `renderizarRespuestas()` presenta respuestas propias y `mostrarError()` informa errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js`
-  Importa el módulo de información adicional y evita abrir simultáneamente el aviso de privacidad cuando se entra desde un correo.
+  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/messages.blade.php`
-  Presenta el botón «Responder solicitud» solo cuando el controlador vincula el mensaje al destinatario autenticado.
+  Presenta «Responder solicitud» o «Agregar más información» según la respuesta propia, únicamente cuando el controlador vincula una solicitud vigente al destinatario autenticado.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php`
-  `index()` y `message()` validan la reserva seleccionada, preservan la privacidad de mensajes y vinculan las solicitudes por destinatario con los mensajes correspondientes.
+  `index()` y `message()` validan la reserva y utilizan `EstadoSolicitudInformacionService::adjuntar()` para asociar solicitudes vigentes y respuestas del destinatario a sus mensajes.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/MensajeController.php`
-  `getMessages()` exige que el usuario participe en la reserva antes de entregar el historial.
+  `getMessages()` exige que el usuario participe en la reserva antes de entregar el historial y añade mediante el servicio compartido el estado de las solicitudes privadas vigentes de ese usuario.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php`
   `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Entrega al chat autorizado las respuestas rápidas del grupo de mediación, sin modificar los mensajes guardados.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/DisputaController.php`
-  `obtenerDisputasPaginadas()` incorpora archivos privados autorizados, cantidad de correos pendientes y localización de la mediación en el filtro de espera.
+  `obtenerDisputasPaginadas()` entrega la cantidad de correos pendientes y de solicitudes previas para habilitar «Solicitar más información», además de localizar mediaciones en el filtro de espera. Retira del listado los adjuntos que ahora se cargan en el historial autorizado.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/DisputaController.php`
-  `obtenerDisputasPaginadas()` muestra los archivos privados propios, filtra avisos ajenos del contador y reconoce el estado persistido en español.
+  `obtenerDisputasPaginadas()` filtra avisos ajenos del contador y reconoce el estado persistido en español. `historialPropio()` verifica que el usuario autenticado participe en la disputa y consulta exclusivamente sus contribuciones.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js`
-  `abrirSolicitudInformacion()` construye el formulario y usa el selector compartido de adjuntos; el envío conserva el tratamiento del error 413. `cargarHistorialInformacion()` presenta diez eventos por página con texto escapado y enlaces privados. Los manejadores permiten solicitar más información y reintentar correos. `generarListaAdjuntosHtml()` y `abrirMediaViewer()` reconocen archivos privados. `abrirMensajesMediacion()` carga respuestas rápidas; `renderizarMensajes()` escapa el texto y conserva los saltos.
+  `abrirSolicitudInformacion()` construye el formulario y usa el selector compartido de adjuntos; el envío conserva el tratamiento del error 413. La acción «Solicitar más información» aparece al agente asignado cuando ya hubo una solicitud. `renderizarResumenMediacion()` coloca personas y conversación antes del historial, inicialmente abreviado con «Ver más/Ver menos». `cargarHistorialMediacion()` alterna las vistas de anfitrión, huésped y soporte, pagina diez eventos, escapa el contenido y muestra enlaces privados con espera. `abrirMensajesMediacion()` carga respuestas rápidas; `renderizarMensajes()` escapa el texto y conserva los saltos.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss`
-  Las clases `reda-adjunto-*` organizan las miniaturas administrativas; `reda-historial-texto` conserva saltos y limita palabras largas.
+  Las clases `reda-adjunto-*` organizan las miniaturas administrativas; `reda-historial-texto` conserva saltos y `reda-historial-compacto` limita la altura del historial hasta expandirlo.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
   Las clases de adjuntos organizan las miniaturas del inbox en cuadrícula adaptable y `reda-respuesta-privada` conserva los saltos del texto.
 
 ### `tests/Feature/AdjuntosSolicitudInformacionTest.php`
-  Verifica solicitudes, respuestas de texto o archivos, privacidad, plazo, paginación, compatibilidad y limpieza al revertir. Debe ejecutarse en Vesta en una base aislada.
+  Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora casos de autorización y aislamiento del historial propio, adjuntos iniciales y estado del botón en la bandeja y en el controlador del chat. Debe ejecutarse en Vesta en SQLite en memoria.
+
+### `tests/Feature/ReinicioReservacionesTest.php`
+  Incluye el esquema mínimo de la tabla de eventos de mediación para comprobar el reinicio conjunto en SQLite en memoria.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js`
-  `generarListaAdjuntosHtml()` y `abrirMediaViewer()` muestran archivos propios, incluso PDF con rutas autenticadas; `renderizarMensajes()` escapa el contenido.
+  `renderizarResumenMediacion()` sitúa «Mi historial» después de las personas y la conversación en escritorio y móvil. `cargarHistorialPropio()` consulta páginas autorizadas, escapa texto y permite abrir imágenes y PDF en `abrirMediaViewer()`; no incluye contribuciones de la contraparte. `renderizarMensajes()` escapa el contenido e inserta la acción de solicitud vigente, reutilizando el formulario y el control de plazo del inbox.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/alerta/indexAlertas.js`
   `renderizarAlertas()` escapa textos y datos de usuario antes de insertarlos en el HTML. Reconoce las alertas de verificación de identidad (tipo `kyc`): muestran el ícono de tarjeta de identidad, la etiqueta "Verificación de identidad" y el enlace "Revisar solicitud" a `/admin/reda/kyc?grupo=pendientes&buscar=<correo del usuario>`. Ese enlace reutiliza la clase `btn-ir-mediaciones`, por lo que, igual que "Ver mediación", marca la alerta como leída y muestra la animación de espera.
@@ -200,7 +222,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `reiniciar()` comunica el resultado exitoso con una advertencia si quedaron adjuntos pendientes de eliminar.
 
 ### `packages/Reda/RedaAlojamiento/routes/web.php`
-  Declara rutas de consulta, carga y lectura autenticadas, acceso desde correo, historial administrativo, creación y reintento de correo.
+  Declara rutas de consulta, carga y lectura autenticadas, acceso desde correo, historial administrativo, historial propio de cada participante, creación y reintento de correo.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
   Agrega textos del flujo, validaciones, vencimiento, reintento y advertencia de conservación.

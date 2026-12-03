@@ -5,6 +5,7 @@
  * la carga de modales de solicitud y detalle, la verificación de mediaciones activas
  * y el filtrado de estados persistidos independientemente del idioma de la interfaz,
  * para reservaciones y el almacenamiento de nuevas solicitudes con archivos adjuntos.
+ * Autoriza y entrega el historial de contribuciones propias de cada participante.
  */
 namespace Reda\RedaAlojamiento\Http\Controllers\Disputa;
 
@@ -19,9 +20,27 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Exception;
 use Reda\RedaAlojamiento\Services\MediacionAlertaService;
+use Reda\RedaAlojamiento\Services\HistorialMediacionService;
 
 class DisputaController extends Controller
 {
+    /** Entrega únicamente el historial del participante autenticado de esta mediación. */
+    public function historialPropio(Request $request, int $id, HistorialMediacionService $historial)
+    {
+        $disputa = Disputa::findOrFail($id);
+        $usuarioId = (int) Auth::id();
+        abort_unless($usuarioId && in_array($usuarioId, [(int) $disputa->id_usuario_turista, (int) $disputa->id_usuario_anfitrion], true), 403);
+        $pagina = max(1, (int) $request->input('page', 1));
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Historial propio recuperado'),
+            'mensaje_usuario' => '',
+            'respuesta' => $historial->obtenerPropio($disputa, $usuarioId, $pagina),
+            'code' => 200,
+        ]);
+    }
+
     /**
      * Muestra la vista principal del listado de mediaciones.
      * @return \Illuminate\View\View

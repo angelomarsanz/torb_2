@@ -7,8 +7,8 @@
  * turistas y anfitriones en el backend de Torbian. Permite acceso y gestión tanto
  * a administradores con Rol 1 (Admin) como con Rol 2 (Atención al usuario),
  * actualiza el paso de asignación al asignar o tomar una mediación,
- * permite pasar mediaciones visibles al estado y paso «En revisión», muestra documentos
- * privados autorizados y correos pendientes de solicitudes de información,
+ * permite pasar mediaciones visibles al estado y paso «En revisión» y expone el total de
+ * solicitudes de información para restaurar la acción de pedir más,
  * y proporciona la gestión de la configuración de límites de mediaciones
  * (primer aviso y segundo aviso con restricciones) exclusivamente para Rol 1.
  * 
@@ -118,7 +118,7 @@ class DisputaController extends Controller
     /**
      * Obtiene el listado de mediaciones paginado para el administrador.
      * Permite visualización completa a rol 1 y filtrada para rol 2.
-     * Puede localizar una mediación visible en la página de revisión o espera correspondiente.
+     * Incluye el total de solicitudes previas y localiza mediaciones visibles en revisión o espera.
      */
     public function obtenerDisputasPaginadas(Request $request)
     {
@@ -227,53 +227,11 @@ class DisputaController extends Controller
                     ->count();
             }
 
-            // Adjuntos del Turista
-            $adjuntosTurista = [];
-            if ($d->documentos_turista) {
-                $rutas = json_decode($d->documentos_turista, true);
-                if (is_array($rutas)) {
-                    foreach ($rutas as $ruta) {
-                        $webPath = (strpos($ruta, 'public/') === 0) ? '/' . $ruta : '/public/' . $ruta;
-                        $adjuntosTurista[] = [
-                            'nombre' => basename($ruta),
-                            'url' => $webPath,
-                            'es_imagen' => in_array(strtolower(pathinfo($ruta, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])
-                        ];
-                    }
-                }
-            }
-
-            // Adjuntos del Anfitrión
-            $adjuntosAnfitrion = [];
-            if ($d->documentos_anfitrion) {
-                $rutas = json_decode($d->documentos_anfitrion, true);
-                if (is_array($rutas)) {
-                    foreach ($rutas as $ruta) {
-                        $webPath = (strpos($ruta, 'public/') === 0) ? '/' . $ruta : '/public/' . $ruta;
-                        $adjuntosAnfitrion[] = [
-                            'nombre' => basename($ruta),
-                            'url' => $webPath,
-                            'es_imagen' => in_array(strtolower(pathinfo($ruta, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])
-                        ];
-                    }
-                }
-            }
-
-            // Combinar adjuntos para el resumen general del admin (o mostrar por separado)
-            $archivosPrivados = \Reda\RedaAlojamiento\Models\Disputa\ArchivoInformacion::join(
-                'solicitudes_informacion_mediacion as s', 's.id', '=', 'archivos_informacion_mediacion.solicitud_id'
-            )->where('s.disputa_id', $d->id)->where('archivos_informacion_mediacion.tipo', 'respuesta')
-                ->select('archivos_informacion_mediacion.*')->get()->map(function ($archivo) {
-                    return [
-                        'nombre' => $archivo->nombre,
-                        'url' => route('reda.admin.disputas.informacion.archivo', ['id' => $archivo->id]),
-                        'es_imagen' => str_starts_with($archivo->mime ?? '', 'image/'),
-                    ];
-                })->all();
-            $adjuntos = array_merge($adjuntosTurista, $adjuntosAnfitrion, $archivosPrivados);
             $correosPendientes = \Reda\RedaAlojamiento\Models\Disputa\CorreoInformacion::join(
                 'solicitudes_informacion_mediacion as s', 's.id', '=', 'correos_informacion_mediacion.solicitud_id'
             )->where('s.disputa_id', $d->id)->where('correos_informacion_mediacion.estado', 'pendiente')->count();
+            $cantidadSolicitudesInformacion = \DB::table('solicitudes_informacion_mediacion')
+                ->where('disputa_id', $d->id)->count();
 
             // Asegurar prefijo /public/ para la foto de la propiedad si es ruta relativa
             $propiedadFoto = $d->booking && $d->booking->properties ? $d->booking->properties->cover_photo : '/public/img/unnamed.png';
@@ -293,6 +251,7 @@ class DisputaController extends Controller
                 'estado' => $d->estado,
                 'paso_actual' => $d->paso_actual,
                 'correos_informacion_pendientes' => $correosPendientes,
+                'cantidad_solicitudes_informacion' => $cantidadSolicitudesInformacion,
                 'motivo' => $d->motivo,
                 'prioridad' => $d->prioridad,
                 'descripcion' => $d->descripcion,
@@ -302,9 +261,7 @@ class DisputaController extends Controller
                 'booking_guest' => $d->booking ? $d->booking->guest : 0,
                 'propiedad_nombre' => $d->booking && $d->booking->properties ? $d->booking->properties->name : '',
                 'propiedad_ubicacion' => $ubicacion,
-                'adjuntos' => $adjuntos,
-                'adjuntos_turista' => $adjuntosTurista,
-                'adjuntos_anfitrion' => $adjuntosAnfitrion,
+
                 'fecha_apertura' => $d->fecha_apertura ? $d->fecha_apertura->format('d/m/Y H:i') : '',
                 'actualizado_hace' => $d->updated_at->diffForHumans(),
                 'id_usuario_agente_asignado' => $d->id_usuario_agente_asignado ? (int) $d->id_usuario_agente_asignado : null,
