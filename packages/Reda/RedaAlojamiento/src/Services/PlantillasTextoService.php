@@ -16,7 +16,7 @@ class PlantillasTextoService
 {
     /**
      * Resuelve la reserva, formatea sus fechas para el mensaje inicial y selecciona sus plantillas.
-     * También entrega el texto con variables de pago para actualizarlo en la pantalla inicial.
+     * También entrega variables de pago actualizables y distingue los métodos de demostración.
      */
     public function opcionesPago(bool $usarDatosPago = false): array
     {
@@ -51,6 +51,14 @@ class PlantillasTextoService
         }
         if ($usarDatosPago && session('payment_method')) {
             $metodoPago = __(Gateway::where('alias', session('payment_method'))->firstOrFail()->name);
+            if (\Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController::pagosDemostracionHabilitados()
+                && session('payment_method') === 'directbanktransfer') {
+                if (session('reda_metodo_pago_demo') === 'pago_movil') {
+                    $metodoPago = __('Pago móvil Venezuela');
+                } elseif (session('reda_metodo_pago_demo') === 'transferencia') {
+                    $metodoPago = __('Transferencia bancaria nacional');
+                }
+            }
         }
         $variablesPago = ['{pais}' => $pais, '{metodo_pago}' => $metodoPago];
 

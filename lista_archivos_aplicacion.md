@@ -29,6 +29,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php
+    tests/Feature/PagosDemostracionTest.php
     tests/Feature/ReinicioReservacionesTest.php
     tests/Feature/RespuestasMediacionTest.php
 
@@ -297,6 +298,7 @@ ARCHIVOS JAVASCRIPT ADMIN
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/configuracionDisputas.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/reinicioMediaciones.js
+    packages/Reda/RedaAlojamiento/resources/js/admin/vistas/reservaciones/detalleReserva.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/experiencia/configuracionPlanes.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/experiencia/opcionesTipoDeNegocios.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/alerta/indexAlertas.js

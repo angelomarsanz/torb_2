@@ -16,6 +16,9 @@ return [
     // Herramienta destructiva: también exige APP_ENV de desarrollo y rol administrativo 1.
     'reinicio_mediaciones_habilitado' => env('REDA_REINICIO_MEDIACIONES', false),
 
+    // Los datos ficticios requieren además un entorno local, development o dev.
+    'pagos_demostracion_habilitados' => env('REDA_PAGOS_DEMOSTRACION', false),
+
     // Puedes añadir aquí tus primeras configuraciones futuras, como:
     // 'api_prefix' => 'api/experiencias',
     // 'table_name' => 'reda_experiencias',

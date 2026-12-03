@@ -2,7 +2,7 @@
 
 /**
  * Registra los servicios, rutas, vistas y middlewares del plugin Reda Alojamiento.
- * Integra la bitácora de mediaciones, la protección de mediaciones y el mensaje de pago por transferencia.
+ * Integra mediaciones, protección de reservas y el flujo de pagos de demostración en desarrollo.
  */
 
 // CAMBIO 1: Nuevo namespace del paquete
@@ -174,6 +174,9 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
                 }
                 if ($route->uri() === 'gateway/pay/{gateway}/callback') {
                     $route->uses([PasarelaPagoController::class, 'paymentCallback']);
+                }
+                if ($route->uri() === 'payments/create_booking' && in_array('POST', $route->methods(), true)) {
+                    $route->uses([RedaPaymentController::class, 'createBooking']);
                 }
                 // Sobrescribir por URI específica
                 if ($route->uri() === 'inbox') {

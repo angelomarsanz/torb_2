@@ -1,9 +1,10 @@
 <?php
 
-/** Conserva el flujo original de pasarelas y vincula los mensajes de transferencia sin perder el contexto de pago. */
+/** Conserva el flujo de pasarelas, comprobantes y método bancario de demostración en desarrollo. */
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
 
 use App\Models\Bookings;
+use App\Models\BookingDetails;
 use App\Models\Messages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,21 +18,29 @@ use Throwable;
 
 class PasarelaPagoController extends GatewayController
 {
-    /** Valida la nota antes de que el procesador original mueva los archivos. */
+    /** Valida nota, comprobante y aceptación de datos ficticios antes de mover archivos. */
     public function makePayment(Request $solicitud)
     {
+        if (session()->has('reda_metodo_pago_demo')) {
+            abort_unless(RedaPaymentController::pagosDemostracionHabilitados(), 403);
+        }
         if (session('payment_method') === 'directbanktransfer') {
-            $solicitud->validate([
+            $reglas = [
                 'note' => ['required', 'string', 'max:10000'],
                 'attachment' => ['required', 'array', 'min:1'],
                 'attachment.*' => ['required', 'image'],
-            ]);
+            ];
+            if (session()->has('reda_metodo_pago_demo')) {
+                $reglas['reda_acepto_demostracion'] = ['required', 'accepted'];
+            }
+            $solicitud->validate($reglas);
         }
         return parent::makePayment($solicitud);
     }
 
     /**
      * Conserva el contexto que el núcleo elimina, registra el mensaje y restaura la sesión si falla la transacción.
+     * Registra el método de demostración en el detalle de la reserva dentro de la misma transacción.
      * En el éxito mantiene la limpieza de sesión del núcleo y no altera otras pasarelas.
      */
     public function getAllData($respuesta)
@@ -57,9 +66,14 @@ class PasarelaPagoController extends GatewayController
         ]);
         $idPropiedad = $datosPago['payment_property_id'] ?? null;
         $idReserva = $datosPago['payment_booking_id'] ?? null;
+        $metodoDemo = session('reda_metodo_pago_demo');
+        if ($metodoDemo !== null && (!RedaPaymentController::pagosDemostracionHabilitados()
+            || !in_array($metodoDemo, ['transferencia', 'pago_movil'], true))) {
+            throw new RuntimeException(__('El método de pago de demostración no está disponible.'));
+        }
 
         try {
-            return DB::transaction(function () use ($respuesta, $texto, $comprobantes, $idPropiedad, $idReserva) {
+            $codigo = DB::transaction(function () use ($respuesta, $texto, $comprobantes, $idPropiedad, $idReserva, $metodoDemo) {
                 // La columna original solo admite 191 caracteres; el mensaje completo vive en el plugin.
                 $respuesta->note = mb_substr($texto, 0, 191);
                 $codigo = parent::getAllData($respuesta);
@@ -70,6 +84,15 @@ class PasarelaPagoController extends GatewayController
                     $consulta->whereKey($idReserva);
                 }
                 $reserva = $consulta->sole();
+
+                if ($metodoDemo !== null) {
+                    $detalle = BookingDetails::where('booking_id', $reserva->id)
+                        ->where('field', 'reda_metodo_pago_demo')->first() ?? new BookingDetails();
+                    $detalle->booking_id = $reserva->id;
+                    $detalle->field = 'reda_metodo_pago_demo';
+                    $detalle->value = $metodoDemo;
+                    $detalle->save();
+                }
 
                 $mensaje = new Messages();
                 $mensaje->property_id = $reserva->property_id;
@@ -90,6 +113,8 @@ class PasarelaPagoController extends GatewayController
                 ]);
                 return $codigo;
             });
+            session()->forget('reda_metodo_pago_demo');
+            return $codigo;
         } catch (Throwable $error) {
             session()->put($datosPago);
             Log::error('Error al registrar el mensaje de pago: ' . $error->getMessage());

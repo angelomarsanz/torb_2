@@ -11,6 +11,7 @@
  * Muestra mensajes de error en español bajo cada campo y gestiona la animación de espera al procesar.
  * Carga las opciones en ambos mensajes y actualiza país y método de pago sin alterar textos personalizados.
  * Ajusta al contenido los mensajes de reserva y comprobante en móviles y escritorio.
+ * Presenta métodos y datos ficticios únicamente cuando el servidor habilita la demostración.
  * 
  * Funciones contenidas:
  * - cargarPlantillas($campo, $boton): Carga opciones para el campo indicado y conserva texto personalizado.
@@ -22,6 +23,84 @@
 
 (function( $ ) {
     "use strict";
+
+    /** Presenta los métodos de prueba y una vista de Binance sin envío de pagos. */
+    const configurarMetodosDemostracion = ($formulario) => {
+        const $selector = $formulario.find('#payment-method-select');
+        if (!window.RedaPagosDemostracion?.habilitado || !$selector.length) return;
+
+        const traducciones = window.RedaAlojamientoJson || {};
+        const texto = (clave) => traducciones[clave] || clave;
+        const $banco = $selector.find('option[value="directbanktransfer"]').first().clone();
+        $selector.empty();
+        if ($banco.length) {
+            $banco.text(texto('Transferencia bancaria nacional'));
+            $selector.append($banco, $('<option value="reda_pago_movil"></option>').text(texto('Pago móvil Venezuela')));
+        }
+        $selector.append($('<option value="reda_binance"></option>').text('Binance'));
+        const $aviso = $('<div class="alert alert-warning mt-2" role="status"></div>')
+            .text(texto('Demostración: los datos bancarios son ficticios. No realice transferencias ni pagos reales.'));
+        const $panel = $('<div class="card border p-3 mt-2" aria-live="polite"></div>').hide();
+        $panel.append(
+            $('<strong class="text-18"></strong>').text('Binance Pay'),
+            $('<p class="mb-2"></p>').text(texto('Vista de demostración: Binance no está integrado y no procesa pagos.')),
+            $('<button type="button" class="btn btn-outline-secondary" disabled></button>').text(texto('Pagar con Binance'))
+        );
+        if (!$banco.length) {
+            $aviso.append($('<div></div>').text(texto('La transferencia bancaria no está disponible.')));
+        }
+        $selector.after($aviso, $panel);
+        const $boton = $formulario.find('#payment-form-submit');
+        const actualizar = () => {
+            const esBinance = $selector.val() === 'reda_binance';
+            $panel.toggle(esBinance);
+            $boton.data('demo-binance', esBinance)
+                .prop('disabled', esBinance || Boolean($boton.data('plantillas-cargando')));
+        };
+        $selector.on('change', actualizar);
+        $formulario.on('submit', (evento) => {
+            if ($selector.val() === 'reda_binance') evento.preventDefault();
+        });
+        actualizar();
+    };
+
+    /** Muestra datos ficticios de Mercantil sin presentar los datos reales configurados. */
+    const mostrarDatosDemostracion = ($formulario) => {
+        const demo = window.RedaPagosDemostracion;
+        if (!demo?.habilitado || !['transferencia', 'pago_movil'].includes(demo.metodo)) return;
+        const $banco = $formulario.find('.banks').first();
+        if (!$banco.length) {
+            console.error('No se encontró el contenedor bancario de demostración.');
+            return;
+        }
+        const traducciones = window.RedaAlojamientoJson || {};
+        const texto = (clave) => traducciones[clave] || clave;
+        const movil = demo.metodo === 'pago_movil';
+        const $panel = $('<section class="border rounded p-3 mb-3"></section>');
+        const $lista = $('<dl class="row mb-0"></dl>');
+        const agregarDato = (etiqueta, valor) => {
+            $lista.append($('<dt class="col-sm-4"></dt>').text(texto(etiqueta)));
+            $lista.append($('<dd class="col-sm-8"></dd>').text(valor));
+        };
+        agregarDato('Banco', 'Banco Mercantil');
+        agregarDato(movil ? 'Teléfono' : 'Número de cuenta', movil ? '1111-222-333' : '1111-222-333-4444-5555');
+        agregarDato('RIF', 'J-111222333-4');
+        const total = $banco.find('#total').text().trim();
+        if (total) agregarDato('Total', total);
+        $panel.append(
+            $('<h2 class="h5"></h2>').text(texto(movil ? 'Pago móvil Venezuela' : 'Transferencia bancaria nacional')),
+            $('<div class="alert alert-warning" role="alert"></div>')
+                .text(texto('Demostración: los datos bancarios son ficticios. No realice transferencias ni pagos reales.')),
+            $lista
+        );
+        const $confirmacion = $('<div class="form-check mt-3"></div>');
+        const $casilla = $('<input class="form-check-input" type="checkbox" name="reda_acepto_demostracion" id="reda-acepto-demostracion" value="1" required>');
+        $confirmacion.append($casilla, $('<label class="form-check-label" for="reda-acepto-demostracion"></label>')
+            .text(texto('Entiendo que estos datos son ficticios y no realizaré un pago real.')));
+        $confirmacion.append($('<span class="text-danger d-block reda-error-demostracion" role="alert"></span>'));
+        $panel.append($confirmacion);
+        $banco.before($panel);
+    };
 
     /**
      * Carga opciones, actualiza sus variables de pago y ajusta la altura del mensaje.
@@ -52,6 +131,7 @@
         $campo.after($aviso);
         $selector.prop('disabled', true);
         const botonEstabaDeshabilitado = $boton.prop('disabled');
+        $boton.data('plantillas-cargando', true);
         $boton.prop('disabled', true);
         let textoPersonalizado = $campo.val() || '';
         if (window.RedaNotificaciones) window.RedaNotificaciones.esperar();
@@ -97,7 +177,8 @@
             },
             complete: function () {
                 $selector.prop('disabled', false);
-                $boton.prop('disabled', botonEstabaDeshabilitado);
+                $boton.data('plantillas-cargando', false);
+                $boton.prop('disabled', botonEstabaDeshabilitado || Boolean($boton.data('demo-binance')));
                 if (window.RedaNotificaciones) window.RedaNotificaciones.ocultar();
                 if ($campo.is('textarea')) ajustarAlturaMensaje($campo);
             }
@@ -153,6 +234,7 @@
     $(function () {
         const $reserva = $('#checkout-form');
         if ($reserva.length) {
+            configurarMetodosDemostracion($reserva);
             cargarPlantillas($reserva.find('textarea[name="message_to_host"]'), $reserva.find('#payment-form-submit'));
         }
     });
@@ -165,6 +247,7 @@
             const formEl = $form[0];
             const $btnSubmit = $('#payment-form-submit');
             const btnSubmitEl = $btnSubmit.length ? $btnSubmit[0] : null;
+            mostrarDatosDemostracion($form);
 
             // Desactivar la validación HTML5 nativa del navegador para utilizar validación estilizada con mensajes en español
             $form.attr('novalidate', 'novalidate');
@@ -172,6 +255,7 @@
             // Selectores para comprobante (adjunto) y mensaje al anfitrión (nota)
             const $inputAttachment = $form.find('input[name="attachment[]"], input[type="file"][name*="attachment"]');
             const $textareaNote = $form.find('textarea[name="note"], [name="note"]');
+            const $confirmacionDemo = $form.find('#reda-acepto-demostracion');
 
             if ($inputAttachment.length) {
                 cargarPlantillas($textareaNote, $btnSubmit);
@@ -238,6 +322,14 @@
 
                 let esValido = true;
                 let $primerInvalido = null;
+                if ($confirmacionDemo.length && !$confirmacionDemo.prop('checked')) {
+                    esValido = false;
+                    $primerInvalido = $confirmacionDemo;
+                    const traducciones = window.RedaAlojamientoJson || {};
+                    $form.find('.reda-error-demostracion').text(traducciones['Confirme que entiende que los datos son ficticios.'] || 'Confirme que entiende que los datos son ficticios.');
+                } else {
+                    $form.find('.reda-error-demostracion').text('');
+                }
 
                 // 1. Validación de Comprobante / Adjunto de pago
                 if (aplicaComprobante) {

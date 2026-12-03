@@ -5,7 +5,7 @@
  * 
  * Controlador extendido del sistema de pagos original para añadir funcionalidades
  * específicas del plugin REDA Alojamiento, como la persistencia de datos post-login
- * y verificaciones de seguridad de reservas.
+ * verificaciones de seguridad de reservas y selección de métodos ficticios solo en desarrollo.
  */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
@@ -16,6 +16,39 @@ use Auth, Session, Log;
 
 class RedaPaymentController extends PaymentController
 {
+    /** La demostración solo se activa por configuración explícita en entornos de desarrollo. */
+    public static function pagosDemostracionHabilitados(): bool
+    {
+        return app()->environment(['local', 'development', 'dev'])
+            && config('reda-alojamiento.pagos_demostracion_habilitados') === true;
+    }
+
+    /**
+     * Conserva el procesador bancario original y registra el método de demostración en sesión.
+     * Binance se rechaza en el servidor y nunca se envía al procesador de pagos.
+     */
+    public function createBooking(Request $request)
+    {
+        $metodo = $request->input('payment_method');
+        if (in_array($metodo, ['reda_pago_movil', 'reda_binance'], true)) {
+            abort_unless(self::pagosDemostracionHabilitados(), 404);
+        }
+        if (self::pagosDemostracionHabilitados() && $metodo !== null && $metodo !== '') {
+            if ($metodo === 'reda_binance') {
+                return back()->withInput()->withErrors(['payment_method' => __('Binance es una demostración y no procesa pagos.')]);
+            }
+            if (!in_array($metodo, ['directbanktransfer', 'reda_pago_movil'], true)) {
+                return back()->withInput()->withErrors(['payment_method' => __('Seleccione un método de pago disponible.')]);
+            }
+            Session::put('reda_metodo_pago_demo', $metodo === 'reda_pago_movil' ? 'pago_movil' : 'transferencia');
+            $request->merge(['payment_method' => 'directbanktransfer']);
+        } else {
+            Session::forget('reda_metodo_pago_demo');
+        }
+
+        return parent::createBooking($request);
+    }
+
     /**
      * Sobrescribe el index original para capturar datos de reserva antes de la autenticación.
      * Esto soluciona el problema de pérdida de datos POST cuando un invitado intenta reservar.

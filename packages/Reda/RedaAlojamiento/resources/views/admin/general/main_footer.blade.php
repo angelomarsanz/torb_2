@@ -10,8 +10,15 @@
     $tieneAccesoMediaciones = false;
     $tieneAccesoKyc = false;
     $kycPendientes = 0;
+    $metodoPagoDemostracion = null;
 
     if ($adminActual) {
+        if (app()->environment(['local', 'development', 'dev'])
+            && request()->is('admin/bookings/detail/*')
+            && ctype_digit((string) request()->route('id'))) {
+            $metodoPagoDemostracion = \App\Models\BookingDetails::where('booking_id', request()->route('id'))
+                ->where('field', 'reda_metodo_pago_demo')->value('value');
+        }
         $rolData = \DB::table('role_admin')
             ->leftJoin('roles', 'role_admin.role_id', '=', 'roles.id')
             ->where('role_admin.admin_id', $adminActual->id)
@@ -60,6 +67,7 @@
         rutaReinicioMediaciones: @json(route('reda.admin.pruebas.mediaciones')),
         rutaReinicioReservaciones: @json(route('reda.admin.pruebas.reservaciones'))
     };
+    window.RedaMetodoPagoDemostracion = @json($metodoPagoDemostracion);
 </script>
 
 {{-- 2. Modales de uso general --}}

@@ -1,8 +1,12 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 2 de diciembre de 2026.
-- **Tarea:** Añadir al chat del modal de mediaciones la respuesta y ampliación de solicitudes de información.
-- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261202-0902.sql`, vigente el 2 de diciembre. La solicitud 5 está vinculada al mensaje 330 y a su destinatario; no hay respuestas registradas.
-- **Avance:** Se extrajo el estado compartido a `src/Services/EstadoSolicitudInformacionService.php`; lo utilizan `src/Http/Controllers/General/RedaInboxController.php` y `src/Http/Controllers/Disputa/MensajeController.php`. Se actualizan `tests/Feature/AdjuntosSolicitudInformacionTest.php` y `lista_archivos_aplicacion.md`. No se modifican datos.
-- **Interfaz:** `resources/js/vistas/disputa/disputas/indexDisputas.js` incorpora el botón al chat; `resources/js/vistas/inbox/informacionAdicional.js` reutiliza el formulario y restaura el chat al cerrarlo.
-- **Documentación:** `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh` actualizados. La prueba focalizada quedó añadida; las pruebas funcionales y compilación quedan pendientes en Vesta.
+- **Fecha:** 3 de diciembre de 2026.
+- **Tarea:** Añadir transferencia bancaria nacional, pago móvil Venezuela y vista demostrativa de Binance al proceso de reservación.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261203-1204.sql`, generación interna 11:03:24. Se inició revisión de las tablas de pagos y pasarelas; no existe método separado para pago móvil en `payment_methods`.
+- **Alcance confirmado:** Los datos ficticios se mostrarán únicamente en desarrollo; producción debe permanecer sin cambios. Binance será una demostración que no procesa pagos.
+- **Análisis:** `payment_methods` solo tiene el método bancario existente. `PaymentController::createBooking()` guarda el alias en sesión y el procesador de transferencia usa esa sesión para crear la reserva; el plugin intercepta la confirmación y conserva comprobantes y mensajes. KYC y las restricciones por mediación también dependen de la acción y de esa sesión.
+- **Estado:** Código implementado para reutilizar el procesador bancario en los dos métodos de prueba, manteniendo su identificación separada en `booking_details` y protegiendo la interfaz y el servidor con entorno de desarrollo y bandera explícita. Binance no envía pagos.
+- **Servidor:** Cambiados `config/reda-alojamiento.php`, `config/kyc.php`, `src/RedaAlojamientoServiceProvider.php`, `src/Http/Controllers/General/RedaPaymentController.php`, `src/Http/Controllers/General/PasarelaPagoController.php` y `src/Services/PlantillasTextoService.php`. No se ha ejecutado ningún pago ni consulta a la base.
+- **Interfaz:** `resources/views/general/main_head.blade.php`, `resources/views/general/main_footer.blade.php`, `resources/js/vistas/pago/frontend/pagos.js` y `resources/lang/es.json` presentan los tres métodos y datos ficticios en desarrollo. `resources/views/admin/general/main_footer.blade.php`, `resources/js/admin/general/main.js` y el nuevo `resources/js/admin/vistas/reservaciones/detalleReserva.js` muestran el subtipo de prueba en el detalle administrativo.
+- **Pruebas/documentación:** Nuevo `tests/Feature/PagosDemostracionTest.php`; actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP, JavaScript, JSON, shell y formato del diff comprobados. Pendientes subida, compilación y pruebas funcionales en Vesta.
+- **Tarea previa:** Las pruebas funcionales y compilación del chat de mediaciones del 2 de diciembre siguen pendientes en Vesta.

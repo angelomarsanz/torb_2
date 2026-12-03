@@ -277,6 +277,7 @@ return [
         // Reservas nuevas (el override del plugin sustituye PaymentController@index por RedaPaymentController@index)
         'App\Http\Controllers\PaymentController@index'         => 'reserva_nueva',
         'App\Http\Controllers\PaymentController@createBooking' => 'reserva_nueva',
+        'Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController@createBooking' => 'reserva_nueva',
         'Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController@index' => 'reserva_nueva',
         'Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController@redirectReservar'     => null,
         'Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController@checkBookingRedirect' => null,
