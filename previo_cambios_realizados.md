@@ -1,12 +1,9 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 3 de diciembre de 2026.
-- **Tarea:** Añadir transferencia bancaria nacional, pago móvil Venezuela y vista demostrativa de Binance al proceso de reservación.
-- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261203-1204.sql`, generación interna 11:03:24. Se inició revisión de las tablas de pagos y pasarelas; no existe método separado para pago móvil en `payment_methods`.
-- **Alcance confirmado:** Los datos ficticios se mostrarán únicamente en desarrollo; producción debe permanecer sin cambios. Binance será una demostración que no procesa pagos.
-- **Análisis:** `payment_methods` solo tiene el método bancario existente. `PaymentController::createBooking()` guarda el alias en sesión y el procesador de transferencia usa esa sesión para crear la reserva; el plugin intercepta la confirmación y conserva comprobantes y mensajes. KYC y las restricciones por mediación también dependen de la acción y de esa sesión.
-- **Estado:** Código implementado para reutilizar el procesador bancario en los dos métodos de prueba, manteniendo su identificación separada en `booking_details` y protegiendo la interfaz y el servidor con entorno de desarrollo y bandera explícita. Binance no envía pagos.
-- **Servidor:** Cambiados `config/reda-alojamiento.php`, `config/kyc.php`, `src/RedaAlojamientoServiceProvider.php`, `src/Http/Controllers/General/RedaPaymentController.php`, `src/Http/Controllers/General/PasarelaPagoController.php` y `src/Services/PlantillasTextoService.php`. No se ha ejecutado ningún pago ni consulta a la base.
-- **Interfaz:** `resources/views/general/main_head.blade.php`, `resources/views/general/main_footer.blade.php`, `resources/js/vistas/pago/frontend/pagos.js` y `resources/lang/es.json` presentan los tres métodos y datos ficticios en desarrollo. `resources/views/admin/general/main_footer.blade.php`, `resources/js/admin/general/main.js` y el nuevo `resources/js/admin/vistas/reservaciones/detalleReserva.js` muestran el subtipo de prueba en el detalle administrativo.
-- **Pruebas/documentación:** Nuevo `tests/Feature/PagosDemostracionTest.php`; actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP, JavaScript, JSON, shell y formato del diff comprobados. Pendientes subida, compilación y pruebas funcionales en Vesta.
-- **Tarea previa:** Las pruebas funcionales y compilación del chat de mediaciones del 2 de diciembre siguen pendientes en Vesta.
+- **Fecha:** 4 de diciembre de 2026.
+- **Tarea:** Separar el texto de confirmación de datos ficticios de la casilla de transferencia y pago móvil.
+- **Alcance:** Ajuste de presentación; no se consultan ni modifican datos.
+- **Contexto anterior:** La subida, compilación y prueba del aviso de Binance siguen pendientes de confirmación.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagos.js` organiza la casilla y su etiqueta en una fila flexible; conserva la asociación y validación existentes.
+- **Documentación:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`.
+- **Validación:** Sintaxis JavaScript, script de subida, clases Bootstrap y formato del diff comprobados. Pendientes subida, compilación y comprobación visual en Vesta.

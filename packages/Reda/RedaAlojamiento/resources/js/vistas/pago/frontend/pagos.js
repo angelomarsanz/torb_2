@@ -11,7 +11,7 @@
  * Muestra mensajes de error en español bajo cada campo y gestiona la animación de espera al procesar.
  * Carga las opciones en ambos mensajes y actualiza país y método de pago sin alterar textos personalizados.
  * Ajusta al contenido los mensajes de reserva y comprobante en móviles y escritorio.
- * Presenta métodos y datos ficticios únicamente cuando el servidor habilita la demostración.
+ * Presenta métodos y datos ficticios en demostración y bloquea la selección de Binance.
  * 
  * Funciones contenidas:
  * - cargarPlantillas($campo, $boton): Carga opciones para el campo indicado y conserva texto personalizado.
@@ -24,7 +24,7 @@
 (function( $ ) {
     "use strict";
 
-    /** Presenta los métodos de prueba y una vista de Binance sin envío de pagos. */
+    /** Presenta los métodos de prueba y bloquea el avance con Binance, mostrando una alerta. */
     const configurarMetodosDemostracion = ($formulario) => {
         const $selector = $formulario.find('#payment-method-select');
         if (!window.RedaPagosDemostracion?.habilitado || !$selector.length) return;
@@ -40,20 +40,16 @@
         $selector.append($('<option value="reda_binance"></option>').text('Binance'));
         const $aviso = $('<div class="alert alert-warning mt-2" role="status"></div>')
             .text(texto('Demostración: los datos bancarios son ficticios. No realice transferencias ni pagos reales.'));
-        const $panel = $('<div class="card border p-3 mt-2" aria-live="polite"></div>').hide();
-        $panel.append(
-            $('<strong class="text-18"></strong>').text('Binance Pay'),
-            $('<p class="mb-2"></p>').text(texto('Vista de demostración: Binance no está integrado y no procesa pagos.')),
-            $('<button type="button" class="btn btn-outline-secondary" disabled></button>').text(texto('Pagar con Binance'))
-        );
+        const $alertaBinance = $('<div class="alert alert-warning mt-2" role="alert"></div>')
+            .text(texto('Este método de pago aún no está disponible.')).hide();
         if (!$banco.length) {
             $aviso.append($('<div></div>').text(texto('La transferencia bancaria no está disponible.')));
         }
-        $selector.after($aviso, $panel);
+        $selector.after($aviso, $alertaBinance);
         const $boton = $formulario.find('#payment-form-submit');
         const actualizar = () => {
             const esBinance = $selector.val() === 'reda_binance';
-            $panel.toggle(esBinance);
+            $alertaBinance.toggle(esBinance);
             $boton.data('demo-binance', esBinance)
                 .prop('disabled', esBinance || Boolean($boton.data('plantillas-cargando')));
         };
@@ -64,7 +60,7 @@
         actualizar();
     };
 
-    /** Muestra datos ficticios de Mercantil sin presentar los datos reales configurados. */
+    /** Muestra datos ficticios y una confirmación con casilla y texto separados. */
     const mostrarDatosDemostracion = ($formulario) => {
         const demo = window.RedaPagosDemostracion;
         if (!demo?.habilitado || !['transferencia', 'pago_movil'].includes(demo.metodo)) return;
@@ -93,10 +89,12 @@
                 .text(texto('Demostración: los datos bancarios son ficticios. No realice transferencias ni pagos reales.')),
             $lista
         );
-        const $confirmacion = $('<div class="form-check mt-3"></div>');
-        const $casilla = $('<input class="form-check-input" type="checkbox" name="reda_acepto_demostracion" id="reda-acepto-demostracion" value="1" required>');
-        $confirmacion.append($casilla, $('<label class="form-check-label" for="reda-acepto-demostracion"></label>')
+        const $confirmacion = $('<div class="mt-3"></div>');
+        const $filaConfirmacion = $('<div class="d-flex align-items-start"></div>');
+        const $casilla = $('<input class="flex-shrink-0 mr-2 mt-1" type="checkbox" name="reda_acepto_demostracion" id="reda-acepto-demostracion" value="1" required>');
+        $filaConfirmacion.append($casilla, $('<label class="mb-0" for="reda-acepto-demostracion"></label>')
             .text(texto('Entiendo que estos datos son ficticios y no realizaré un pago real.')));
+        $confirmacion.append($filaConfirmacion);
         $confirmacion.append($('<span class="text-danger d-block reda-error-demostracion" role="alert"></span>'));
         $panel.append($confirmacion);
         $banco.before($panel);

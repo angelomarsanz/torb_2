@@ -2,6 +2,15 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [4 de Diciembre, 2026] - Casilla de confirmación de pagos ficticios
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagos.js` coloca la casilla de aceptación y su etiqueta en una fila flexible con separación, conservando el vínculo de la etiqueta, la validación y el mensaje de error. Afecta tanto transferencia como pago móvil de demostración.
+- **Documentación y despliegue:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis JavaScript, clases Bootstrap y diff comprobados. No se consultaron ni modificaron datos; compilación y prueba visual pendientes en Vesta.
+
+## [4 de Diciembre, 2026] - Aviso provisional de Binance
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagos.js` reemplaza la presentación y el botón de Binance por una alerta de método no disponible. El botón de avance permanece deshabilitado y se impide el envío mientras Binance está seleccionado; al elegir transferencia o pago móvil se restablece, salvo mientras se cargan las plantillas. La protección previa del servidor permanece intacta.
+- **Traducción y documentación:** `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade el mensaje; actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`.
+- **Alcance y validación:** cambio de interfaz, sin consultas ni modificaciones de datos. Sintaxis JavaScript, JSON, script de subida y formato del diff comprobados; compilación y pruebas funcionales pendientes en Vesta.
+
 ## [3 de Diciembre, 2026] - Análisis de métodos de pago para reservaciones
 - **Solicitud:** Presentar transferencia bancaria nacional, pago móvil Venezuela y una vista demostrativa de Binance; incluir datos ficticios de Mercantil.
 - **Decisión:** El usuario confirmó que los datos ficticios se usarán solo en desarrollo y que producción debe permanecer sin cambios. Binance no procesará pagos.
