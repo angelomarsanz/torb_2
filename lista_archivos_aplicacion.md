@@ -20,6 +20,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     resources/views/admin/roles/add.blade.php
     resources/views/admin/roles/edit.blade.php
     app/Http/Controllers/SearchController.php
+    app/Models/Bookings.php
     public/js/map-search.js
     public/js/map-search.min.js
     resources/views/admin/api_credentials.blade.php
@@ -29,6 +30,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php
+    tests/Feature/ComprobantesPrivadosTest.php
     tests/Feature/PagosDemostracionTest.php
     tests/Feature/ReinicioReservacionesTest.php
     tests/Feature/RespuestasMediacionTest.php
@@ -67,6 +69,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Services/ReinicioMediacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/ReinicioReservacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php
+    packages/Reda/RedaAlojamiento/src/Services/ProcesadorTransferenciaPrivada.php
 
     packages/Reda/RedaAlojamiento/resources/sass/main.scss
     packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss

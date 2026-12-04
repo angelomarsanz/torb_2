@@ -1,4 +1,4 @@
-{{-- Archivo maestro para inyectar recursos al final del <body> del Usuario --}}
+{{-- Inyecta recursos y presenta errores seguros del formulario de comprobantes al final del <body>. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -20,9 +20,27 @@
     };
     window.RedaPagosDemostracion = {
         habilitado: @json(\Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController::pagosDemostracionHabilitados()),
-        metodo: @json(session('payment_method') === 'directbanktransfer' ? session('reda_metodo_pago_demo') : null)
+        metodo: @json(session('payment_method') === 'directbanktransfer' ? session('reda_metodo_pago_demo') : null),
+        aceptacion: @json((string) old('reda_acepto_demostracion') === '1')
     };
 </script>
+
+@if (request()->routeIs('gateway.pay') && session('payment_method') === 'directbanktransfer'
+    && (session('alert-class') === 'alert-danger' || $errors->any()))
+    <script>
+        (() => {
+            const formulario = document.querySelector('#payment-form');
+            if (!formulario) return;
+            const aviso = document.createElement('div');
+            aviso.className = 'alert alert-danger';
+            aviso.setAttribute('role', 'alert');
+            aviso.textContent = @json(session('alert-class') === 'alert-danger'
+                ? __('No se pudo procesar el comprobante. Seleccione el archivo nuevamente o contacte a soporte.')
+                : $errors->first());
+            formulario.prepend(aviso);
+        })();
+    </script>
+@endif
 
 {{-- 2. Modales de uso general --}}
 @include('reda-alojamiento::general.modal_notificaciones')

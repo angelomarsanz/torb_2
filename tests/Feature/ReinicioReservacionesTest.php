@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Reda\RedaAlojamiento\Services\ReinicioMediacionesService;
 use Reda\RedaAlojamiento\Services\ReinicioReservacionesService;
 use RuntimeException;
@@ -25,6 +26,7 @@ class ReinicioReservacionesTest extends TestCase
         }
         $this->rutaPublicaOriginal = public_path();
         $this->app->usePublicPath(sys_get_temp_dir() . '/reda-reinicio-' . bin2hex(random_bytes(12)));
+        Storage::fake('comprobantes_privados');
 
         $columnas = [
             'bookings' => ['attachment'],
@@ -140,6 +142,55 @@ class ReinicioReservacionesTest extends TestCase
         $this->assertTrue($servicio->comprobanteEnUso('123_actual.jpg'));
         $this->assertTrue($servicio->comprobanteEnUso('456_otro.jpg'));
         $this->assertFalse($servicio->comprobanteEnUso('789_anterior.jpg'));
+    }
+
+    /** No elimina archivos aleatorios sin referencia de la carpeta compartida. */
+    public function test_no_encola_archivos_sin_referencia_de_la_carpeta_compartida(): void
+    {
+        $nombre = str_repeat('a', 40) . '.png';
+        Storage::disk('comprobantes_privados')->put($nombre, 'archivo de prueba');
+        $mediaciones = new MediacionesDePrueba();
+        DB::transaction(fn () => (new ReinicioReservacionesService())->reiniciar($mediaciones));
+        $this->assertSame([], $mediaciones->comprobantes);
+        Storage::disk('comprobantes_privados')->assertExists($nombre);
+    }
+
+    /** Conserva el soporte de discos personalizados sin confundirlos con las rutas antiguas. */
+    public function test_encola_el_disco_personalizado_con_una_ruta_diferente(): void
+    {
+        Schema::create('adjuntos_mediacion_pendientes', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('ruta');
+            $tabla->string('hash')->nullable();
+            $tabla->timestamps();
+        });
+        $nombre = str_repeat('b', 40) . '.png';
+        Storage::disk('comprobantes_privados')->put($nombre, 'archivo de prueba');
+        (new ReinicioMediacionesService())->encolarComprobante($nombre);
+        $this->assertSame(
+            ['reserva:' . $nombre, 'reserva-disco:' . $nombre],
+            DB::table('adjuntos_mediacion_pendientes')->orderBy('id')->pluck('ruta')->all()
+        );
+    }
+
+    /** Una entrada antigua no elimina un archivo homónimo del disco actual. */
+    public function test_conserva_las_entradas_privadas_anteriores_para_revision(): void
+    {
+        Schema::create('adjuntos_mediacion_pendientes', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('ruta');
+            $tabla->string('hash')->nullable();
+            $tabla->timestamps();
+        });
+        $nombre = str_repeat('c', 40) . '.png';
+        Storage::disk('comprobantes_privados')->put($nombre, 'archivo de prueba');
+        DB::table('adjuntos_mediacion_pendientes')->insert([
+            'ruta' => 'reserva-privada:' . $nombre,
+            'hash' => hash('sha256', 'archivo de prueba'),
+        ]);
+        $metodo = new \ReflectionMethod(ReinicioMediacionesService::class, 'procesarAdjuntos');
+        $this->assertSame(1, $metodo->invoke(new ReinicioMediacionesService()));
+        Storage::disk('comprobantes_privados')->assertExists($nombre);
     }
 }
 

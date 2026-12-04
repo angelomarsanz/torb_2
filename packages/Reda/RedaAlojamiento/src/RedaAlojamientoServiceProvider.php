@@ -2,7 +2,7 @@
 
 /**
  * Registra los servicios, rutas, vistas y middlewares del plugin Reda Alojamiento.
- * Integra mediaciones, protección de reservas y el flujo de pagos de demostración en desarrollo.
+ * Integra mediaciones, protección de reservas y almacenamiento de comprobantes.
  */
 
 // CAMBIO 1: Nuevo namespace del paquete
@@ -64,6 +64,24 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
                 'permissions' => [
                     'file' => ['public' => 0600, 'private' => 0600],
                     'dir'  => ['public' => 0700, 'private' => 0700],
+                ],
+            ]);
+        }
+
+        // Se conserva el identificador existente; la carpeta habitual puede ser accesible por URL.
+        $rutaAnterior = dirname(base_path()) . '/reda-comprobantes-privados';
+        $configuracionComprobantes = $this->app['config']->get('filesystems.disks.comprobantes_privados');
+        if ($configuracionComprobantes === null
+            || (($configuracionComprobantes['driver'] ?? null) === 'local'
+            && ($configuracionComprobantes['root'] ?? null) === $rutaAnterior)) {
+            $this->app['config']->set('filesystems.disks.comprobantes_privados', [
+                'driver' => 'local',
+                'root' => public_path('uploads/booking'),
+                'visibility' => 'public',
+                'throw' => true,
+                'permissions' => [
+                    'file' => ['public' => 0644, 'private' => 0600],
+                    'dir' => ['public' => 0755, 'private' => 0700],
                 ],
             ]);
         }

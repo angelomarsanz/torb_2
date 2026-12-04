@@ -561,6 +561,9 @@ class Bookings extends Model
     }
 
     public function getAttachmentAttribute() {
+        // INICIO PLUGIN REDA: evita exponer las rutas públicas de comprobantes.
+        if (function_exists('reda_rutas_comprobantes_privados')) return reda_rutas_comprobantes_privados($this);
+        // FIN PLUGIN REDA
         if (! $this->attributes['attachment']) {
             return null;
         }

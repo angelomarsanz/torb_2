@@ -1,5 +1,28 @@
 <?php
 
+/** Proporciona funciones compartidas del plugin, incluidas las rutas privadas de comprobantes. */
+
+if (!function_exists('reda_rutas_comprobantes_privados')) {
+    /** Devuelve enlaces administrativos sin exponer nombres de archivos a los participantes. */
+    function reda_rutas_comprobantes_privados(\App\Models\Bookings $reserva): ?array
+    {
+        $valor = $reserva->getRawOriginal('attachment');
+        if (!$valor || !\Illuminate\Support\Facades\Auth::guard('admin')->check()) {
+            return null;
+        }
+        $nombres = str_starts_with(ltrim($valor), '[')
+            ? json_decode($valor, true, 512, JSON_THROW_ON_ERROR)
+            : [$valor];
+        if (!is_array($nombres) || !array_is_list($nombres)) {
+            throw new \RuntimeException('La lista de comprobantes no es válida.');
+        }
+        return array_map(
+            fn ($indice) => route('reda.admin.comprobante', ['reserva' => $reserva->id, 'indice' => $indice]),
+            array_keys($nombres)
+        );
+    }
+}
+
 if (!function_exists('reda_money_format')) {
     /**
      * Formatea un valor monetario con separador de miles (.) y decimales (,)

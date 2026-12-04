@@ -11,7 +11,7 @@
  * Muestra mensajes de error en español bajo cada campo y gestiona la animación de espera al procesar.
  * Carga las opciones en ambos mensajes y actualiza país y método de pago sin alterar textos personalizados.
  * Ajusta al contenido los mensajes de reserva y comprobante en móviles y escritorio.
- * Presenta métodos y datos ficticios en demostración y bloquea la selección de Binance.
+ * Presenta métodos y datos ficticios en demostración, recupera la aceptación y bloquea Binance.
  * 
  * Funciones contenidas:
  * - cargarPlantillas($campo, $boton): Carga opciones para el campo indicado y conserva texto personalizado.
@@ -60,7 +60,7 @@
         actualizar();
     };
 
-    /** Muestra datos ficticios y una confirmación con casilla y texto separados. */
+    /** Muestra datos ficticios y recupera la aceptación si el servidor devuelve el formulario. */
     const mostrarDatosDemostracion = ($formulario) => {
         const demo = window.RedaPagosDemostracion;
         if (!demo?.habilitado || !['transferencia', 'pago_movil'].includes(demo.metodo)) return;
@@ -92,6 +92,7 @@
         const $confirmacion = $('<div class="mt-3"></div>');
         const $filaConfirmacion = $('<div class="d-flex align-items-start"></div>');
         const $casilla = $('<input class="flex-shrink-0 mr-2 mt-1" type="checkbox" name="reda_acepto_demostracion" id="reda-acepto-demostracion" value="1" required>');
+        $casilla.prop('checked', demo.aceptacion === true);
         $filaConfirmacion.append($casilla, $('<label class="mb-0" for="reda-acepto-demostracion"></label>')
             .text(texto('Entiendo que estos datos son ficticios y no realizaré un pago real.')));
         $confirmacion.append($filaConfirmacion);

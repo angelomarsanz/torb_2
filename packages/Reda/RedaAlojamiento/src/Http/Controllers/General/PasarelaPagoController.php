@@ -1,6 +1,6 @@
 <?php
 
-/** Conserva el flujo de pasarelas, comprobantes y método bancario de demostración en desarrollo. */
+/** Conserva el flujo de pasarelas y registra comprobantes bancarios sin adjuntarlos al chat. */
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
 
 use App\Models\Bookings;
@@ -11,14 +11,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Gateway\Http\Controllers\GatewayController;
+use Modules\Gateway\Facades\GatewayHandler;
 use Reda\RedaAlojamiento\Models\MensajePago;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
+use Reda\RedaAlojamiento\Services\ProcesadorTransferenciaPrivada;
 use RuntimeException;
 use Throwable;
 
 class PasarelaPagoController extends GatewayController
 {
-    /** Valida nota, comprobante y aceptación de datos ficticios antes de mover archivos. */
+    /** Valida la transferencia, registra el comprobante y conserva la nota al fallar el procesador. */
     public function makePayment(Request $solicitud)
     {
         if (session()->has('reda_metodo_pago_demo')) {
@@ -34,8 +36,16 @@ class PasarelaPagoController extends GatewayController
                 $reglas['reda_acepto_demostracion'] = ['required', 'accepted'];
             }
             $solicitud->validate($reglas);
+            GatewayHandler::registerMethodProcessor('directbanktransfer', ProcesadorTransferenciaPrivada::class);
         }
-        return parent::makePayment($solicitud);
+        $respuesta = parent::makePayment($solicitud);
+        if (session('payment_method') === 'directbanktransfer'
+            && session('alert-class') === 'alert-danger'
+            && $respuesta instanceof \Illuminate\Http\RedirectResponse) {
+            Log::error('La pasarela bancaria devolvió un error al procesar el comprobante.');
+            $respuesta->withInput($solicitud->only(['note', 'reda_acepto_demostracion']));
+        }
+        return $respuesta;
     }
 
     /**

@@ -61,8 +61,6 @@ Route::middleware(['web', 'locale'])->get('reda/informacion-mediacion/acceso/{id
 // Sobrescribir Inbox original con la lógica de agrupación por participantes
 Route::group(['middleware' => ['web', 'locale', 'auth']], function () {
     Route::get('reda/pago/plantillas', [PlantillaPagoController::class, 'opciones'])->name('reda.pago.plantillas');
-    Route::get('reda/pago/comprobante/{idMensaje}/{indice}', [ComprobantePagoController::class, 'mostrar'])
-        ->whereNumber('idMensaje')->whereNumber('indice')->name('reda.pago.comprobante');
     Route::get('reda/informacion-mediacion/{id}', [InformacionAdicionalController::class, 'consultar'])->whereNumber('id');
     Route::post('reda/informacion-mediacion/{id}/archivos', [InformacionAdicionalController::class, 'cargar'])->whereNumber('id');
     Route::get('reda/informacion-mediacion/archivo/{id}', [InformacionAdicionalController::class, 'archivo'])->whereNumber('id');
@@ -94,6 +92,9 @@ Route::group(['middleware' => ['web', 'locale', 'auth']], function () {
 // y protege el acceso mediante el middleware 'admin' del proyecto original.
 Route::group(['prefix' => 'admin/reda', 'middleware' => ['web', 'guest:admin']], function () {
 
+    Route::get('reservas/{reserva}/comprobante/{indice}', [ComprobantePagoController::class, 'mostrar'])
+        ->whereNumber('reserva')->whereNumber('indice')
+        ->middleware('permission:manage_bookings')->name('reda.admin.comprobante');
     Route::get('plantillas/textos', [PlantillaTextoController::class, 'index'])->name('reda.admin.plantillas.textos');
     Route::post('plantillas/textos', [PlantillaTextoController::class, 'guardar'])->name('reda.admin.plantillas.guardar');
     Route::delete('plantillas/textos/{id}', [PlantillaTextoController::class, 'eliminar'])->whereNumber('id')->name('reda.admin.plantillas.eliminar');

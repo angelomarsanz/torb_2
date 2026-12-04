@@ -1,4 +1,4 @@
-{{-- Presenta mensajes, comprobantes y acceso a solicitudes privadas vigentes y sus ampliaciones. --}}
+{{-- Presenta mensajes y acceso a solicitudes privadas vigentes y sus ampliaciones. --}}
 	<header class="d-flex align-items-center p-2 border-bottom">
 		@php 
 			$users = ($booking->host_id == Auth::id()) ? 'users' : 'host';
@@ -47,11 +47,6 @@
                             {{ $nombreParaMostrar }} @if($rolParaMostrar) ({{ $rolParaMostrar }}) @endif
                         </span>
                         <p class="m-0 text-13 reda-mensaje-texto">{{ $message->message }}</p>
-                        @for ($indice = 0; $indice < ($message->cantidad_comprobantes_pago ?? 0); $indice++)
-                            <a class="d-block mt-2" href="{{ route('reda.pago.comprobante', ['idMensaje' => $message->id, 'indice' => $indice]) }}" target="_blank" rel="noopener noreferrer">
-                                <i class="fa fa-paperclip" aria-hidden="true"></i> {{ __('Comprobante de pago') }} {{ $indice + 1 }}
-                            </a>
-                        @endfor
                         @if ($message->solicitud_informacion_id ?? null)
                             <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}" data-vigencia-segundos="{{ $message->solicitud_vigencia_segundos }}">{{ $message->solicitud_respondida ? __('Agregar más información') : __('Responder solicitud') }}</button>
                         @endif

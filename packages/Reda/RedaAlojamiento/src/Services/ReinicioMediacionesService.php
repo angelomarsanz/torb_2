@@ -3,7 +3,7 @@
 /**
  * Reinicia datos inequívocos de mediación y conserva una cola durable de adjuntos pendientes.
  * Debe ejecutarse durante una ventana sin actividad de mediaciones ni de su chat.
- * Incluye solicitudes, respuestas, bitácora, archivos privados y comprobantes del reinicio conjunto; conserva los fallos en la cola.
+ * Incluye solicitudes, respuestas, bitácora y comprobantes públicos históricos o privados; conserva los fallos en la cola.
  */
 
 namespace Reda\RedaAlojamiento\Services;
@@ -128,11 +128,16 @@ class ReinicioMediacionesService
         }
     }
 
-    /** Encola un comprobante identificado por nombre, sin aceptar rutas ni caracteres de control. */
+    /** Encola un comprobante de la carpeta habitual y del disco si usa otra ubicación. */
     public function encolarComprobante(string $nombre): void
     {
         $this->validarNombreComprobante($nombre);
         $this->encolarAdjunto('reserva:' . $nombre);
+        $raizDisco = config('filesystems.disks.comprobantes_privados.root');
+        if (is_string($raizDisco)
+            && rtrim($raizDisco, DIRECTORY_SEPARATOR) !== rtrim(public_path('uploads/booking'), DIRECTORY_SEPARATOR)) {
+            $this->encolarAdjunto('reserva-disco:' . $nombre);
+        }
     }
 
     /** Comprueba que el nombre sea un único componente de archivo. */
@@ -177,7 +182,14 @@ class ReinicioMediacionesService
     /** Rechaza rutas fuera de las áreas previstas y enlaces simbólicos en sus componentes. */
     private function archivoSeguro(string $ruta): ?string
     {
-        if (str_starts_with($ruta, 'reserva:')) {
+        if (str_starts_with($ruta, 'reserva-privada:')) {
+            throw new RuntimeException('La ruta privada anterior requiere revisión manual antes de eliminar el comprobante.');
+        } elseif (str_starts_with($ruta, 'reserva-disco:')) {
+            $nombre = substr($ruta, strlen('reserva-disco:'));
+            $this->validarNombreComprobante($nombre);
+            $ruta = $nombre;
+            $actual = rtrim(Storage::disk('comprobantes_privados')->path(''), DIRECTORY_SEPARATOR);
+        } elseif (str_starts_with($ruta, 'reserva:')) {
             $nombre = substr($ruta, strlen('reserva:'));
             $this->validarNombreComprobante($nombre);
             $ruta = 'uploads/booking/' . $nombre;
@@ -220,11 +232,21 @@ class ReinicioMediacionesService
             try {
                 if (!str_starts_with($pendiente->ruta, 'privado:')
                     && !str_starts_with($pendiente->ruta, 'reserva:')
+                    && !str_starts_with($pendiente->ruta, 'reserva-privada:')
+                    && !str_starts_with($pendiente->ruta, 'reserva-disco:')
                     && Schema::hasTable('disputas_respaldo')) {
                     throw new RuntimeException('Existe disputas_respaldo; se conservan los adjuntos por precaución.');
                 }
                 if (str_starts_with($pendiente->ruta, 'reserva:')
                     && (new ReinicioReservacionesService())->comprobanteEnUso(substr($pendiente->ruta, strlen('reserva:')))) {
+                    throw new RuntimeException('El comprobante está referenciado por una reserva o mensaje de pago.');
+                }
+                if (str_starts_with($pendiente->ruta, 'reserva-privada:')
+                    && (new ReinicioReservacionesService())->comprobanteEnUso(substr($pendiente->ruta, strlen('reserva-privada:')))) {
+                    throw new RuntimeException('El comprobante privado está referenciado por una reserva o mensaje de pago.');
+                }
+                if (str_starts_with($pendiente->ruta, 'reserva-disco:')
+                    && (new ReinicioReservacionesService())->comprobanteEnUso(substr($pendiente->ruta, strlen('reserva-disco:')))) {
                     throw new RuntimeException('El comprobante está referenciado por una reserva o mensaje de pago.');
                 }
                 $archivo = $this->archivoSeguro($pendiente->ruta);

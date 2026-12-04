@@ -7,7 +7,7 @@
  * limita los mensajes administrativos privados a su destinatario y maneja el estado
  * de lectura y la virtualización de datos para el frontend. Vincula las solicitudes
  * privadas vigentes con su mensaje y distingue respuestas iniciales de ampliaciones.
- * Vincula comprobantes de pagos nuevos con su mensaje real, incluso al agrupar reservas.
+ * Los comprobantes de pago no se entregan a los participantes del chat.
  */
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
 
@@ -15,9 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Models\{Currency, Messages, Bookings};
 use App\Models\Admin;
 use Reda\RedaAlojamiento\Models\Disputa\Disputa;
-use Reda\RedaAlojamiento\Models\MensajePago;
 use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
-use Illuminate\Support\Collection;
 use Auth;
 use Illuminate\Http\Request;
 use Validator;
@@ -26,16 +24,6 @@ use Illuminate\Support\Facades\DB;
 
 class RedaInboxController extends Controller
 {
-    /** Agrega a cada mensaje la cantidad de comprobantes asociados antes de renderizarlo. */
-    private function adjuntarComprobantes(Collection $mensajes): void
-    {
-        $pagos = MensajePago::whereIn('mensaje_id', $mensajes->pluck('id'))->get()->keyBy('mensaje_id');
-        $mensajes->each(function ($mensaje) use ($pagos) {
-            $pago = $pagos->get($mensaje->id);
-            $mensaje->cantidad_comprobantes_pago = $pago ? count($pago->comprobantes ?? []) : 0;
-        });
-    }
-
     /**
      * Obtiene el conteo de mensajes no leídos para el usuario autenticado.
      * Retorna un JSON con el total, siguiendo la estructura de respuesta de REDA.
@@ -83,7 +71,7 @@ class RedaInboxController extends Controller
      * incorpora el identificador de solicitud en los mensajes correspondientes.
      * los grupales permanecen visibles para ambas partes.
      * Implementa un ordenamiento por prioridad: las conversaciones con mensajes 
-     * no leídos aparecen al inicio de la lista y muestra los comprobantes de pagos nuevos.
+     * no leídos aparecen al inicio de la lista.
      * 
      * @param Request $request
      * @return \Illuminate\View\View
@@ -304,7 +292,6 @@ class RedaInboxController extends Controller
             });
 
             app(EstadoSolicitudInformacionService::class)->adjuntar($unifiedHistory, (int) $userId);
-            $this->adjuntarComprobantes($unifiedHistory);
             $data['messages'] = $unifiedHistory;
             $data['conversation'] = $unifiedHistory;
             
@@ -335,7 +322,7 @@ class RedaInboxController extends Controller
      * renderizado para el Inbox y el panel lateral de reserva. Excluye mensajes privados
      * dirigidos a la contraparte, incluso de las actualizaciones automáticas de lectura.
      * Solo los participantes pueden abrir el contexto y sus solicitudes privadas;
-     * incorpora los comprobantes vinculados a los mensajes originales.
+     * conserva los mensajes sin exponer comprobantes de pago.
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -485,7 +472,6 @@ class RedaInboxController extends Controller
         });
 
         app(EstadoSolicitudInformacionService::class)->adjuntar($unifiedHistory, (int) $userId);
-        $this->adjuntarComprobantes($unifiedHistory);
         $data['messages'] = $unifiedHistory;
         $data['conversation'] = $unifiedHistory;
         $data['booking'] = $targetBooking->load('host', 'users', 'properties');
