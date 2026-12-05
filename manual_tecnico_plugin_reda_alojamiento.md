@@ -4,6 +4,23 @@
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
 
+## Presentación de pagos del usuario
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js`
+    `organizarPagosUsuario()` separa los enlaces originales del recuadro de billetera y aplica las mismas clases `btn vbtn-outline-success` del botón de retiro, identificando la página activa. En el listado traslada el botón original de solicitud al recuadro y lo rotula «Retirar fondos» con separación del icono; conserva sus atributos, el modal y el aviso cuando no hay métodos de pago. En configuración no agrega un botón de retiro inexistente.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
+    Las clases `reda-navegacion-pagos*` y `reda-billetera-pagos` adaptan la navegación y la billetera a escritorio y móvil; la página activa se distingue con un subrayado y los botones comparten color y bordes con los demás. Este es el archivo frontend realmente compilado por el proyecto.
+
+### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
+    Carga el script de pagos únicamente en las páginas originales `users/payout-list` y `users/payout`.
+
+### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
+    Proporciona la etiqueta «Retirar fondos» para la interfaz del plugin.
+
+### `webpack.mix.js`
+    Incluye el script de pagos del dashboard en la compilación del plugin.
+
 ## Corrección del sistema principal: mapa de la búsqueda del home
 Archivos del proyecto original modificados (fuera del plugin) para que el mapa de `search` se posicione en la ubicación buscada.
 

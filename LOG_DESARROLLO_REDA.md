@@ -2,6 +2,17 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [5 de Diciembre, 2026] - Uniformidad de botones de pagos
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js` usa las mismas clases `btn vbtn-outline-success` y tipografía que «Retirar fondos». `packages/Reda/RedaAlojamiento/resources/sass/main.scss` elimina el estilo negro y la curvatura propia; la página activa se identifica por subrayado.
+- **Control:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sin cambios de datos. Compilación y pruebas visuales pendientes en Vesta.
+- **Validación:** sintaxis JavaScript, formato del diff y manifiesto comprobados.
+
+## [5 de Diciembre, 2026] - Presentación de pagos y billetera
+- **Interfaz:** nuevo `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js` convierte los enlaces originales en botones fuera de la billetera, conserva la página activa y traslada el botón existente de solicitud al recuadro con el texto «Retirar fondos» y separación del icono. Se conservan el modal y el aviso por falta de métodos.
+- **Integración:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` adapta la disposición a escritorio y móvil; `packages/Reda/RedaAlojamiento/resources/lang/es.json` agrega el texto; `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php` carga el script solo en las dos páginas de pagos y `webpack.mix.js` lo incluye en la compilación del plugin.
+- **Control:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. No se modificaron consultas ni datos. Compilación y pruebas funcionales y visuales pendientes en Vesta.
+- **Validación:** sintaxis JavaScript, JSON, script de subida y formato del diff comprobados.
+
 ## [5 de Diciembre, 2026] - Presentación uniforme de detalles de reserva
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261205-1828.sql`, vigente; relaciones y registros relevantes revisados en la solicitud anterior. No se modificaron datos.
 - **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` entrega el nombre del huésped tanto al huésped autorizado como al anfitrión autorizado, manteniendo los filtros de acceso existentes.

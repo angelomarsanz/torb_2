@@ -1,4 +1,38 @@
-/* Estilos frontend del plugin, incluidos los adjuntos privados de mediación y mensajes del usuario. */
+/* Estilos frontend del plugin, incluidos pagos del usuario y adjuntos privados de mediación. */
+.reda-navegacion-pagos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.reda-navegacion-pagos__boton[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.reda-billetera-pagos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+
+    > li {
+        list-style: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .reda-navegacion-pagos__boton {
+        flex: 1 1 100%;
+    }
+
+    .reda-billetera-pagos > button {
+        width: 100%;
+    }
+}
+
 .reda-respuesta-privada {
     white-space: pre-wrap;
     overflow-wrap: anywhere;

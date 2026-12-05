@@ -69,6 +69,9 @@ if (buildAlojamiento) {
     mix.js('packages/Reda/RedaAlojamiento/resources/js/admin/general/soporte_tecnico/showSoporteTecnico.js', 'public/js/reda/admin/general/soporte_tecnico/showSoporteTecnico.min.js');
 
     // Js dashboard usuario
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js',
+        'public/js/reda/vistas/dashboard/pagosUsuario.min.js');
+
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/createExperiencias.js',
         'public/js/reda/vistas/experiencia/createExperiencias.min.js');
 

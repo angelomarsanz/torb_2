@@ -368,6 +368,7 @@ ARCHIVOS JAVASCRIPT FUERA DE LA CARPETA FRONTEND
     packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/listadoCalificaciones.js
     packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/detalleCalificaciones.js
     packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagos.js
+    packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js
     packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js
     packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/informacionAdicional.js
     packages/Reda/RedaAlojamiento/resources/js/chat-injection.js

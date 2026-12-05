@@ -1,4 +1,4 @@
-{{-- Inyecta recursos, contexto de propiedad y errores seguros del formulario de comprobantes. --}}
+{{-- Inyecta recursos, pagos del usuario, contexto de propiedad y errores seguros de comprobantes. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -59,6 +59,10 @@
 <script src="{{ asset('public/js/reda/vistas/frontend/busquedaPropiedades.min.js') }}?v={{ time() }}"></script>
 <script src="{{ asset('public/js/reda/vistas/frontend/desgloseHuespedes.min.js') }}?v={{ time() }}"></script>
 <script src="{{ asset('public/js/reda/vistas/frontend/verificacionCorreo.min.js') }}?v={{ time() }}"></script>
+
+@if(request()->is('users/payout-list', 'users/payout'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/pagosUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
 
 {{-- Verificación de identidad (KYC): solo en la pantalla "Verificaciones" del usuario --}}
 @if(request()->is('users/edit-verification'))
