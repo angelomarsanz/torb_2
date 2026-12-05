@@ -2,6 +2,14 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [5 de Diciembre, 2026] - Acciones de reserva para anfitriones
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261205-1828.sql`, generación interna 17:28:03; dos reservas pendientes, sin relaciones huérfanas de propiedad, huésped o anfitrión y sin reservas propias o eliminadas. No se modificaron datos.
+- **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` incorpora propiedades propias a la consulta existente y autoriza los detalles del anfitrión por reserva, propiedad y `host_id`, entregando el nombre del huésped.
+- **Vista original:** `resources/views/booking/my_bookings.blade.php` agrega solo los identificadores de reserva y propiedad a cada fila para seleccionar la reserva exacta incluso sin recibo. Se añadió al inventario `lista_archivos_aplicacion.md`.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/reserve-injection.js` oculta «Reservar» en Mis listados y propiedades propias, y agrega «Ver reserva» a cada reservación del anfitrión; `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/propiedad_detalle.js` evita el botón y la apertura por hash en propiedades propias y corrige la lectura del mapa de reservas; `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/verDetalleReservaModal.js` presenta el nombre del huésped para la reserva seleccionada. `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php` expone el contexto de propietario y `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade un aviso de error.
+- **Pruebas y documentación:** nuevo `tests/Feature/DetalleReservaAnfitrionTest.php`; actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, `lista_archivos_aplicacion.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Pruebas funcionales y compilación pendientes en Vesta.
+- **Validación:** sintaxis PHP y JavaScript, traducciones JSON, rutas del manifiesto y formato del diff comprobados; la vista original conserva sus finales de línea CRLF.
+
 ## [4 de Diciembre, 2026] - Comprobantes en la carpeta habitual
 - **Decisión:** tras informar que una URL conocida podría permitir acceso directo, el usuario pidió guardar los comprobantes donde se guardan las demás cargas y mantenerlos fuera del chat. No se afirma confidencialidad de los archivos públicos.
 - **Respaldo y causa:** `documentacion-torbian-2/BD/appvac_torbDev2-20261204-1602.sql` sigue vigente; el fallo posterior informado ocurrió antes de guardar el comprobante por la restricción `open_basedir`. No se modificaron datos ni se trasladaron archivos.

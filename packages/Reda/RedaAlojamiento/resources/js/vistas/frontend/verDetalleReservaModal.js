@@ -7,6 +7,7 @@
  * Funcionalidades:
  * - Escucha clics en elementos con la clase .btn-reda-ver-reserva-modal.
  * - Obtiene datos del servidor mediante AJAX.
+ * - Identifica la reserva exacta y muestra el nombre del huésped al anfitrión.
  * - Renderiza un modal con Bootstrap 4.5.
  */
 
@@ -17,14 +18,16 @@
 
     /**
      * Obtiene los detalles de la reserva desde el servidor.
-     * @param {number} propertyId 
+     * @param {number} propertyId
+     * @param {number|null} reservaId Identificador de la reserva del anfitrión.
      * @returns {Promise}
      */
-    const obtenerDetallesReserva = (propertyId) => {
+    const obtenerDetallesReserva = (propertyId, reservaId) => {
         return new Promise((resolve) => {
             $.ajax({
                 url: `${window.APP_URL}/reda/bookings/details/${propertyId}`,
                 type: 'GET',
+                data: reservaId ? { reserva_id: reservaId } : {},
                 dataType: 'json',
                 success: (data) => resolve(data),
                 error: (x) => {
@@ -116,6 +119,12 @@
         `;
 
         $('body').append(html);
+        if (data.nombre_huesped) {
+            const $fila = $('<div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2"></div>');
+            $fila.append($('<span class="text-muted"></span>').text(json["Huésped"] || "Huésped"));
+            $fila.append($('<span class="font-weight-bold"></span>').text(data.nombre_huesped));
+            $(`#${modalId} .list-group`).prepend($fila);
+        }
         $(`#${modalId}`).modal('show');
     };
 
@@ -126,6 +135,7 @@
         $(document).on('click', '.btn-reda-ver-reserva-modal', async function(e) {
             e.preventDefault();
             const propertyId = $(this).data('property-id');
+            const reservaId = $(this).data('reserva-id') || null;
             const json = window.RedaAlojamientoJson || {};
 
             if (!propertyId) return;
@@ -135,7 +145,7 @@
                 window.RedaNotificaciones.esperar();
             }
 
-            const respuesta = await obtenerDetallesReserva(propertyId);
+            const respuesta = await obtenerDetallesReserva(propertyId, reservaId);
 
             if (window.RedaNotificaciones && typeof window.RedaNotificaciones.ocultar === 'function') {
                 window.RedaNotificaciones.ocultar();

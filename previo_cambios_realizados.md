@@ -1,20 +1,13 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 4 de diciembre de 2026.
-- **Tarea:** Investigar la redirección silenciosa al confirmar transferencia y pago móvil tras privatizar los comprobantes.
-- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261204-1602.sql`, generación interna 15:02:13. No contiene inserciones de reservas, detalles de reservas, mensajes de pago ni mensajes tras las pruebas informadas.
-- **Diagnóstico:** El usuario confirmó en el log de Vesta que `open_basedir` impide acceder a la carpeta privada configurada fuera de `public_html`; el error ocurre antes de guardar el comprobante. No se procesan transferencias bancarias: se registra la solicitud y el comprobante para revisión manual.
-- **Contexto anterior:** Los cambios de privacidad ya fueron subidos; la verificación de permisos y ubicación del disco privado sigue pendiente.
-- **Avance:** `src/Services/ProcesadorTransferenciaPrivada.php` registra excepciones antes de que el core las capture; `src/Http/Controllers/General/PasarelaPagoController.php` conserva nota y aceptación al devolver el formulario. `resources/views/general/main_footer.blade.php`, `resources/js/vistas/pago/frontend/pagos.js` y `resources/lang/es.json` muestran el error y restauran la aceptación. El archivo debe volver a seleccionarse por restricciones del navegador.
-- **Prueba:** `tests/Feature/ComprobantesPrivadosTest.php` comprueba que el rechazo de una ruta pública también se registre; pendiente de ejecución en Vesta.
-- **Documentación:** `manual_tecnico_plugin_reda_alojamiento.md` y `LOG_DESARROLLO_REDA.md` describen la instrumentación y la incertidumbre; `subir_archivos_puntuales.sh` contiene solo las rutas de esta tarea.
-- **Verificación estática:** sintaxis PHP, JavaScript y JSON, manifiesto y formato del diff comprobados. No se ejecutaron pruebas funcionales ni compilación.
-- **Pendiente:** confirmar si el usuario puede permitir específicamente el directorio privado en la configuración efectiva de PHP, crearlo con permisos apropiados y mantenerlo fuera de la web. No desactivar `open_basedir` ni guardar comprobantes en carpetas temporales o públicas sin verificar.
-- **Nueva decisión del usuario:** usar la carpeta habitual `public/uploads/booking` y no mostrar comprobantes en el chat, aun después de advertirle de que una URL conocida puede permitir acceso. Se ajustarán el disco, procesador, pruebas y documentación; no se alterarán datos ni se trasladarán archivos existentes.
-- **Avance:** `src/RedaAlojamientoServiceProvider.php` apunta el disco a la carpeta habitual; `src/Services/ProcesadorTransferenciaPrivada.php` permite esa ubicación y conserva el registro de fallos. Las cabeceras de `PasarelaPagoController.php` y `ComprobantePagoController.php` aclaran el comportamiento actual.
-- **Protección del reinicio:** `src/Services/ReinicioReservacionesService.php` deja de buscar huérfanos por nombre aleatorio en la carpeta compartida; `src/Services/ReinicioMediacionesService.php` conserva para revisión manual las rutas privadas anteriores pendientes y evita atribuirlas a otra ubicación.
-- **Pruebas:** `tests/Feature/ComprobantesPrivadosTest.php` cubre carga bajo la raíz web, errores de escritura y autorización de la ruta administrativa; `tests/Feature/ReinicioReservacionesTest.php` comprueba que no se encolen archivos aleatorios sin referencia.
-- **Configuración:** el proveedor sustituye también la ruta externa predeterminada si quedó en caché, sin sobrescribir una configuración personalizada.
-- **Compatibilidad:** `ReinicioMediacionesService.php` encola separadamente el disco si se personalizó, y las pruebas comprueban que una entrada privada histórica no borre un archivo homónimo del disco actual.
-- **Documentación:** `manual_tecnico_plugin_reda_alojamiento.md` y `LOG_DESARROLLO_REDA.md` explican el riesgo de URL pública y la revisión manual de archivos históricos. Falta desplegar y probar la carga y el chat en Vesta.
-- **Validación:** sintaxis PHP, manifiesto y formato del diff comprobados; pruebas funcionales no ejecutadas localmente.
+- **Fecha:** 5 de diciembre de 2026.
+- **Tarea:** Ocultar «Reservar» en propiedades propias y mostrar el huésped en «Ver reserva» para el anfitrión.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261205-1828.sql`; vigente, pendiente de inspección de tablas y relaciones.
+- **Estado:** Análisis inicial; no se han modificado archivos de aplicación.
+- **Datos revisados:** respaldo del 5 de diciembre, generación interna 17:28:03; dos reservas pendientes sin propietarios ni huéspedes huérfanos, sin reservas propias ni eliminadas. Se conserva la selección individual por ID aunque pueda haber varias reservas por propiedad.
+- **Avance:** `RedaBookingController.php` entrega propiedades propias y restringe los detalles del anfitrión a su reserva exacta. La vista original `resources/views/booking/my_bookings.blade.php` agrega únicamente los identificadores de la fila; se registró en `lista_archivos_aplicacion.md`. `resources/views/general/main_footer.blade.php` expone si la propiedad individual pertenece al usuario.
+- **Interfaz:** `resources/js/reserve-injection.js` evita reservar propiedades propias y muestra la reserva de cada fila al anfitrión. `resources/js/vistas/frontend/propiedad_detalle.js` oculta el botón flotante en propiedades propias; `verDetalleReservaModal.js` solicita la reserva exacta e incorpora el nombre del huésped.
+- **Pruebas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre reserva exacta, autorización, consulta del huésped y propiedades propias; añadido al inventario. Pendiente ejecución en Vesta.
+- **Error:** `resources/lang/es.json` añade el aviso cuando no se pueden verificar propiedades; no se muestran botones de reserva sin esa verificación.
+- **Documentación y despliegue:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md`, `lista_archivos_aplicacion.md` y la lista de `subir_archivos_puntuales.sh`.
+- **Validación:** sintaxis PHP y JavaScript, JSON, rutas del manifiesto y formato del diff comprobados; pruebas funcionales y compilación pendientes en Vesta.

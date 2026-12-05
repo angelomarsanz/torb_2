@@ -337,6 +337,20 @@ Es destructivo y utiliza la misma bandera, entorno y rol 1 del reinicio de media
 
 ## Alojamientos (Hospedajes)
 
+### Acciones del anfitrión y detalles de reserva
+
+En Mis listados se omiten los botones de reserva. En el inicio se identifican las propiedades propias por ID o slug mediante `getActiveBookingPropertyIds()`; en el detalle individual el pie del plugin comunica la pertenencia a partir de la propiedad ya cargada. El botón flotante y el acceso por `#reservar` no se habilitan para el dueño. Si falla la consulta de propiedades en tarjetas, se informa el error y no se inyectan botones para el usuario autenticado. La verificación en el detalle se corrige para leer `respuesta.properties` sin alterar la lista blanca del huésped.
+
+En Alojamientos → Reservaciones, cada fila ofrece «Ver reserva» para esa reserva concreta, incluso si hay varias para la misma propiedad. El único cambio de la vista original `resources/views/booking/my_bookings.blade.php` agrega los atributos `data-reda-reserva-id` y `data-reda-propiedad-id`: son necesarios porque las filas sin enlace de recibo no identifican la reserva de forma fiable. El servidor exige que el `host_id` coincida con el usuario y que el identificador de propiedad coincida con la reserva; mantiene el filtro de eliminadas de Eloquent. El modal añade el nombre del huésped como texto y conserva los demás detalles. Sin `reserva_id`, el flujo del huésped conserva su consulta anterior.
+
+- **packages/Reda/RedaAlojamiento/resources/js/reserve-injection.js:** `fetchActiveBookings()` consulta la lista de propiedades propias y reservas vigentes; `addReserveButton()` omite propiedades propias y usa el identificador de la fila en Reservaciones; `notificarErrorConsulta()` informa fallos. La consulta del huésped conserva la prioridad de vigencia.
+- **packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/propiedad_detalle.js:** `setupUI()` conserva el resumen sin crear el botón flotante del dueño; `init()` no registra el acceso de reserva para ese caso. `checkActiveBookingStatus()` y `ejecutarAperturaSegura()` leen el mapa correcto de reservas.
+- **packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/verDetalleReservaModal.js:** `obtenerDetallesReserva()` envía opcionalmente el ID de la reserva; `mostrarModalDetalle()` incorpora el nombre del huésped mediante texto escapado.
+- **packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php:** `getActiveBookingPropertyIds()` agrega el mapa de propiedades propias; `getBookingDetails()` distingue la consulta del huésped de la reserva seleccionada por el anfitrión y autoriza esta última por reserva, propiedad y anfitrión.
+- **packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php:** expone `RedaPropiedadEsPropia` únicamente en el detalle de propiedad usando el objeto ya cargado y el usuario autenticado.
+- **packages/Reda/RedaAlojamiento/resources/lang/es.json:** agrega el aviso de fallo al consultar propiedades y reservas.
+- **tests/Feature/DetalleReservaAnfitrionTest.php:** verifica selección exacta, restricciones de acceso, consulta del huésped y propiedades propias. Pendiente de ejecución en Vesta.
+
 ### JavaScript (Vistas)
 - **packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/propiedad_detalle.js**
   `mostrarResumenReserva()` utiliza el precio formateado ya presente en `#booking-banner` y el último valor del selector original de huéspedes para insertar en la tarjeta lateral un resumen de tarifa base por noche y capacidad máxima. No duplica controles ni añade consultas; si falta el precio o la tarjeta registra el error y no genera el resumen, y si la capacidad no es válida registra el error y omite ese dato. Advierte que fechas y cargos pueden cambiar el precio; no presenta un total ni datos de una reserva existente. El botón flotante y el traslado del formulario al modal conservan su comportamiento.

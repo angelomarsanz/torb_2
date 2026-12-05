@@ -1,4 +1,4 @@
-{{-- Inyecta recursos y presenta errores seguros del formulario de comprobantes al final del <body>. --}}
+{{-- Inyecta recursos, contexto de propiedad y errores seguros del formulario de comprobantes. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -6,6 +6,9 @@
     window.dateRangeBtn = window.dateRangeBtn || null;
 
     window.AuthCheck = {{ Auth::check() ? 'true' : 'false' }};
+    @if (request()->routeIs('property.single') && isset($result))
+    window.RedaPropiedadEsPropia = @json(Auth::check() && (string) $result->host_id === (string) Auth::id());
+    @endif
     window.RedaAlojamiento = @json(__('reda-alojamiento::messages'));
     window.RedaAlojamientoJson = @json(__('reda-alojamiento::es'));
     // Refuerzo para asegurar que sea un objeto

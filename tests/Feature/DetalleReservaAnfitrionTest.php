@@ -1,0 +1,136 @@
+<?php
+
+/** Verifica propiedades propias y el acceso del anfitrión a la reserva seleccionada. */
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Reda\RedaAlojamiento\Http\Controllers\General\RedaBookingController;
+use RuntimeException;
+use Tests\TestCase;
+
+class DetalleReservaAnfitrionTest extends TestCase
+{
+    /** Crea datos mínimos en una base aislada para dos reservas de la misma propiedad. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (DB::connection()->getDriverName() !== 'sqlite' || DB::connection()->getDatabaseName() !== ':memory:') {
+            throw new RuntimeException('Estas pruebas requieren SQLite en memoria.');
+        }
+
+        Schema::create('users', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('first_name');
+            $tabla->string('last_name');
+            $tabla->softDeletes();
+        });
+        Schema::create('properties', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('name');
+            $tabla->string('slug');
+            $tabla->unsignedInteger('host_id');
+            $tabla->softDeletes();
+        });
+        Schema::create('bookings', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('property_id');
+            $tabla->unsignedInteger('host_id');
+            $tabla->unsignedInteger('user_id');
+            $tabla->string('code');
+            $tabla->string('status');
+            $tabla->date('start_date');
+            $tabla->date('end_date');
+            $tabla->integer('guest');
+            $tabla->integer('total_night');
+            $tabla->decimal('total');
+            $tabla->string('currency_code')->nullable();
+            $tabla->string('transaction_id')->nullable();
+            $tabla->integer('payment_method_id')->nullable();
+            $tabla->softDeletes();
+        });
+        Schema::create('booking_details', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('booking_id');
+            $tabla->string('field');
+            $tabla->string('value')->nullable();
+        });
+        Schema::create('property_photos', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('property_id');
+            $tabla->boolean('cover_photo');
+            $tabla->string('photo')->nullable();
+        });
+        Schema::create('property_address', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('property_id');
+        });
+        Schema::create('currency', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->string('code');
+            $tabla->string('symbol');
+        });
+        DB::table('users')->insert([
+            ['id' => 1, 'first_name' => 'Anfitrión', 'last_name' => 'Uno'],
+            ['id' => 2, 'first_name' => 'Ana', 'last_name' => 'Prueba'],
+            ['id' => 3, 'first_name' => 'Luis', 'last_name' => 'Prueba'],
+            ['id' => 4, 'first_name' => 'Otra', 'last_name' => 'Persona'],
+        ]);
+        DB::table('properties')->insert([
+            ['id' => 10, 'name' => 'Propiedad de prueba', 'slug' => 'propiedad-prueba', 'host_id' => 1],
+            ['id' => 11, 'name' => 'Otra propiedad', 'slug' => 'otra-propiedad', 'host_id' => 4],
+        ]);
+        DB::table('bookings')->insert([
+            ['id' => 21, 'property_id' => 10, 'host_id' => 1, 'user_id' => 2, 'code' => 'AAA',
+                'status' => 'Pending', 'start_date' => '2030-01-01', 'end_date' => '2030-01-03',
+                'guest' => 2, 'total_night' => 2, 'total' => 50, 'payment_method_id' => 4],
+            ['id' => 22, 'property_id' => 10, 'host_id' => 1, 'user_id' => 3, 'code' => 'BBB',
+                'status' => 'Pending', 'start_date' => '2030-02-01', 'end_date' => '2030-02-03',
+                'guest' => 1, 'total_night' => 2, 'total' => 60, 'payment_method_id' => 4],
+        ]);
+    }
+
+    /** El anfitrión recibe exactamente la reserva elegida y el nombre de su huésped. */
+    public function test_el_anfitrion_consulta_la_reserva_seleccionada(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+        $solicitud = Request::create('/', 'GET', ['reserva_id' => 21]);
+        $respuesta = (new RedaBookingController())->getBookingDetails($solicitud, 10)->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertSame('AAA', $respuesta['respuesta']['codigo']);
+        $this->assertSame('Ana Prueba', $respuesta['respuesta']['nombre_huesped']);
+    }
+
+    /** No se revela la reserva a otro usuario ni asociándola con otra propiedad. */
+    public function test_rechaza_reservas_ajenas_o_con_propiedad_distinta(): void
+    {
+        $solicitud = Request::create('/', 'GET', ['reserva_id' => 21]);
+        $this->actingAs(User::findOrFail(4));
+        $this->assertSame(404, (new RedaBookingController())->getBookingDetails($solicitud, 10)->getStatusCode());
+        $this->actingAs(User::findOrFail(1));
+        $this->assertSame(404, (new RedaBookingController())->getBookingDetails($solicitud, 11)->getStatusCode());
+    }
+
+    /** La consulta del huésped mantiene su comportamiento y no incluye el nombre adicional. */
+    public function test_el_huesped_consulta_su_propia_reserva(): void
+    {
+        $this->actingAs(User::findOrFail(2));
+        $respuesta = (new RedaBookingController())->getBookingDetails(Request::create('/'), 10)->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertSame('AAA', $respuesta['respuesta']['codigo']);
+        $this->assertNull($respuesta['respuesta']['nombre_huesped']);
+    }
+
+    /** La lista de propiedades propias no incluye las de otro usuario. */
+    public function test_identifica_las_propiedades_del_usuario(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+        $respuesta = (new RedaBookingController())->getActiveBookingPropertyIds()->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertSame([10 => 'propiedad-prueba'], $respuesta['respuesta']['propiedades_propias']);
+    }
+}

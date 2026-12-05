@@ -2,7 +2,7 @@
  * Script reserve-injection.js
  * 
  * Este script se encarga de inyectar dinámicamente el botón de "Reservar" o "Ver reserva"
- * en las tarjetas de inmuebles (cards) detectadas en la página.
+ * en las tarjetas de inmuebles, respetando propiedades propias y reservas del anfitrión.
  */
 
 (function( $ ) {
@@ -13,15 +13,31 @@
     let activeBookingProperties = {
         properties: {},
         bookings: [],
-        codes: []
+        codes: [],
+        propiedades_propias: {}
     }; 
     let isFetchingBookings = false;
     let bookingsFetched = false;
+    let datosValidos = false;
     let isScanning = false;
     let scanTimeout = null;
 
+    /** Informa que no se pueden mostrar acciones de reserva sin verificar la propiedad. */
+    function notificarErrorConsulta() {
+        console.error('REDA Reserve Injection: No se pudieron verificar las propiedades y reservas.');
+        if (!document.querySelector('a[href*="properties/"]')) return;
+        const traducciones = window.RedaAlojamientoJson || {};
+        const mensaje = traducciones['No se pudieron verificar las reservas y propiedades. Recargue la página.']
+            || 'No se pudieron verificar las reservas y propiedades. Recargue la página.';
+        if (window.RedaNotificaciones?.notificar) {
+            window.RedaNotificaciones.notificar(traducciones['Error'] || 'Error', mensaje, 'error');
+        } else {
+            alert(mensaje);
+        }
+    }
+
     /**
-     * Realiza una petición AJAX para obtener los IDs y nombres de las propiedades con reservas activas.
+     * Obtiene las reservas activas y propiedades propias antes de presentar acciones.
      */
     async function fetchActiveBookings() {
         if (!window.AuthCheck || isFetchingBookings || bookingsFetched) return;
@@ -33,14 +49,20 @@
                 type: 'GET',
                 dataType: 'json',
                 success: function(data) {
-                    if (data.success && typeof data.respuesta === 'object') {
+                    if (data.success && data.respuesta && data.respuesta.propiedades_propias
+                        && data.respuesta.properties && Array.isArray(data.respuesta.bookings)
+                        && Array.isArray(data.respuesta.codes)) {
                         activeBookingProperties = data.respuesta;
+                        datosValidos = true;
                         console.log('REDA Reserve Injection: Lista blanca sincronizada');
+                    } else {
+                        notificarErrorConsulta();
                     }
                     bookingsFetched = true;
                     resolve(data);
                 },
                 error: function() {
+                    notificarErrorConsulta();
                     bookingsFetched = true; 
                     resolve({ success: false });
                 },
@@ -63,19 +85,56 @@
     }
 
     /**
-     * Inyecta el botón de reserva en una tarjeta específica si no existe ya.
+     * Presenta la reserva específica al anfitrión y evita reservar propiedades propias.
      */
     function addReserveButton(card) {
         if (card.querySelector('#booking_form')) return;
 
         const path = window.location.pathname;
         const isTripsPage = path.includes('/trips/active');
+        const esReservacionesAnfitrion = /\/my-bookings\/?$/.test(path);
+
+        if (document.querySelector('#listing-form')) {
+            card.querySelector('.reda-reserve-btn')?.remove();
+            return;
+        }
+
+        if (esReservacionesAnfitrion) {
+            if (!card.matches('[data-reda-reserva-id][data-reda-propiedad-id]')) return;
+            if (card.querySelector('.reda-reserve-btn')) return;
+            const contenedor = card.querySelector('.col-md-9');
+            if (!contenedor) return;
+            const envoltura = document.createElement('div');
+            envoltura.className = 'reda-reserve-btn';
+            const enlace = document.createElement('a');
+            enlace.href = '#';
+            enlace.className = 'btn-reda-chat-soft-v2 reda-btn-reservar btn-reda-ver-reserva-modal';
+            enlace.dataset.propertyId = card.dataset.redaPropiedadId;
+            enlace.dataset.reservaId = card.dataset.redaReservaId;
+            const icono = document.createElement('i');
+            icono.className = 'far fa-calendar-check';
+            enlace.append(icono, document.createTextNode(' ' + ((window.RedaAlojamientoJson || {})['Ver reserva'] || 'Ver reserva')));
+            envoltura.appendChild(enlace);
+            contenedor.appendChild(envoltura);
+            return;
+        }
+
+        if (window.AuthCheck && !datosValidos) {
+            card.querySelector('.reda-reserve-btn')?.remove();
+            return;
+        }
         
         // 1. OBTENER IDENTIFICADORES
         let propertyId = getPropertyId(card);
         let propertySlug = getPropertySlug(card);
         let bookingId = getBookingId(card);
         let bookingCode = getBookingCode(card);
+        const propiedadesPropias = activeBookingProperties.propiedades_propias;
+        if ((propertyId && Object.prototype.hasOwnProperty.call(propiedadesPropias, propertyId))
+            || (propertySlug && Object.values(propiedadesPropias).includes(propertySlug))) {
+            card.querySelector('.reda-reserve-btn')?.remove();
+            return;
+        }
 
         // 2. RECUPERAR ID DE PROPIEDAD DESDE EL MAPA SI NO ESTÁ EN EL DOM (POR SLUG)
         if (!propertyId && propertySlug && bookingsFetched) {
@@ -181,6 +240,7 @@
         container.appendChild(buttonWrapper);
     }
 
+    /** Obtiene el identificador de propiedad disponible en la tarjeta. */
     function getPropertyId(card) {
         const bookmarkBtn = card.querySelector('.book_mark_change');
         if (bookmarkBtn) return bookmarkBtn.getAttribute('data-id');
@@ -189,6 +249,7 @@
         return null;
     }
 
+    /** Obtiene el slug de la propiedad desde su enlace. */
     function getPropertySlug(card) {
         const propertyLink = card.querySelector('a[href*="properties/"]');
         if (propertyLink) {
@@ -201,6 +262,7 @@
         return null;
     }
 
+    /** Obtiene el identificador de reserva de los enlaces existentes. */
     function getBookingId(card) {
         const paymentLink = card.querySelector('a[href*="booking_payment/"]');
         if (paymentLink) {
@@ -211,6 +273,7 @@
         return null;
     }
 
+    /** Obtiene el código de reserva desde el enlace del recibo. */
     function getBookingCode(card) {
         const receiptLink = card.querySelector('a[href*="code="]');
         if (receiptLink) {
@@ -221,6 +284,7 @@
         return null;
     }
 
+    /** Sincroniza las tarjetas detectadas con las reservas y propiedades consultadas. */
     async function scan() {
         if (isScanning) return;
         isScanning = true;
@@ -237,6 +301,7 @@
         }
     }
 
+    /** Inicializa el escaneo y el observador de cambios de las tarjetas. */
     function init() {
         scan();
         const observer = new MutationObserver((mutations) => {

@@ -54,7 +54,7 @@
                             }
                         ?>
 
-                        <div class="row border border p-2  rounded-3 mt-4">
+                        <div class="row border border p-2  rounded-3 mt-4" data-reda-reserva-id="{{ $booking->id }}" data-reda-propiedad-id="{{ $booking->property_id }}">
                             <div class="col-md-3 col-xl-4 p-2">
                                 <div class="img-event">
                                     <a href="{{ url('properties/' . optional($booking->properties)->slug) }}">

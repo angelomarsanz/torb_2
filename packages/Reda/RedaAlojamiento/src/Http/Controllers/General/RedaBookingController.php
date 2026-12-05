@@ -4,7 +4,7 @@
  * RedaBookingController
  * 
  * Controlador para gestionar consultas relacionadas con las reservas 
- * desde el plugin REDA Alojamiento, incluyendo la consulta de fechas ocupadas por propiedad.
+ * desde el plugin REDA Alojamiento, incluyendo propiedades propias y detalles autorizados.
  */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
@@ -12,13 +12,14 @@ namespace Reda\RedaAlojamiento\Http\Controllers\General;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Bookings;
+use App\Models\Properties;
 use Auth;
 use Illuminate\Support\Facades\Log;
 
 class RedaBookingController extends Controller
 {
     /**
-     * Obtiene un mapa de datos de inmuebles y reservaciones válidas para el usuario autenticado.
+     * Obtiene inmuebles propios y reservas válidas del huésped autenticado.
      * Se filtran estrictamente las "Consultas" (sin pago) y las reservas vencidas.
      * 
      * @return \Illuminate\Http\JsonResponse
@@ -34,7 +35,8 @@ class RedaBookingController extends Controller
                     'respuesta' => [
                         'properties' => (object)[],
                         'bookings' => [],
-                        'codes' => []
+                        'codes' => [],
+                        'propiedades_propias' => (object)[]
                     ],
                     'code' => 200
                 ], 200);
@@ -42,6 +44,7 @@ class RedaBookingController extends Controller
 
             $userId = Auth::id();
             $today = date('Y-m-d');
+            $propiedadesPropias = Properties::where('host_id', $userId)->pluck('slug', 'id');
 
             /**
              * Criterios de "Reservación Válida" (Lista Blanca):
@@ -88,7 +91,8 @@ class RedaBookingController extends Controller
                 'respuesta' => [
                     'properties' => (object)$propertyMap,
                     'bookings' => $validBookingIds,
-                    'codes' => $validBookingCodes
+                    'codes' => $validBookingCodes,
+                    'propiedades_propias' => (object) $propiedadesPropias->all()
                 ],
                 'code' => 200
             ];
@@ -104,7 +108,8 @@ class RedaBookingController extends Controller
                 'respuesta' => [
                     'properties' => (object)[],
                     'bookings' => [],
-                    'codes' => []
+                    'codes' => [],
+                    'propiedades_propias' => (object)[]
                 ],
                 'code' => 500
             ];
@@ -113,13 +118,15 @@ class RedaBookingController extends Controller
     }
 
     /**
-     * Obtiene los detalles de una reserva específica para mostrar en el modal.
+     * Obtiene la última reserva del huésped o una reserva específica autorizada para su anfitrión.
      * 
+     * @param Request $solicitud
      * @param int $propertyId
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getBookingDetails($propertyId)
+    public function getBookingDetails(Request $solicitud, $propertyId)
     {
+        $datos = $solicitud->validate(['reserva_id' => ['nullable', 'integer', 'min:1']]);
         try {
             if (!Auth::check()) {
                 return response()->json([
@@ -133,13 +140,15 @@ class RedaBookingController extends Controller
 
             $userId = Auth::id();
 
-            // Buscamos la reserva más reciente para esta propiedad y este usuario
-            $booking = Bookings::with(['properties', 'host', 'currency'])
-                ->where('user_id', $userId)
-                ->where('property_id', $propertyId)
-                ->whereNotIn('status', ['Cancelled', 'Declined'])
-                ->orderBy('id', 'desc')
-                ->first();
+            $esAnfitrion = !empty($datos['reserva_id']);
+            $consulta = Bookings::with(['properties', 'host', 'users', 'currency'])
+                ->where('property_id', $propertyId);
+            if ($esAnfitrion) {
+                $consulta->where('host_id', $userId)->whereKey($datos['reserva_id']);
+            } else {
+                $consulta->where('user_id', $userId)->whereNotIn('status', ['Cancelled', 'Declined']);
+            }
+            $booking = $consulta->orderBy('id', 'desc')->first();
 
             if (!$booking) {
                 return response()->json([
@@ -161,8 +170,8 @@ class RedaBookingController extends Controller
                     'propiedad_nombre' => optional($booking->properties)->name,
                     'propiedad_foto' => optional($booking->properties)->cover_photo,
                     'ubicacion' => [
-                        'ciudad' => optional($booking->properties->property_address)->city,
-                        'pais' => optional($booking->properties->property_address->countries)->name
+                        'ciudad' => optional($booking->properties?->property_address)->city,
+                        'pais' => optional($booking->properties?->property_address?->countries)->name
                     ],
                     'estado' => __($booking->status),
                     'estado_label' => strtolower($booking->status),
@@ -172,6 +181,7 @@ class RedaBookingController extends Controller
                     'adultos' => $desgloseHuespedes['adultos'],
                     'ninos' => $desgloseHuespedes['ninos'],
                     'huespedes_desglose' => $desgloseHuespedes['texto'],
+                    'nombre_huesped' => $esAnfitrion ? optional($booking->users)->full_name : null,
                     'noches' => $booking->total_night,
                     'codigo' => $booking->code,
                     'simbolo_moneda' => optional($booking->currency)->symbol,

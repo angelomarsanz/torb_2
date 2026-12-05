@@ -25,12 +25,14 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     public/js/map-search.min.js
     resources/views/admin/api_credentials.blade.php
     resources/views/home/home.blade.php
+    resources/views/booking/my_bookings.blade.php
     public/css/style.css
     public/css/style.min.css
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php
     tests/Feature/ComprobantesPrivadosTest.php
+    tests/Feature/DetalleReservaAnfitrionTest.php
     tests/Feature/PagosDemostracionTest.php
     tests/Feature/ReinicioReservacionesTest.php
     tests/Feature/RespuestasMediacionTest.php

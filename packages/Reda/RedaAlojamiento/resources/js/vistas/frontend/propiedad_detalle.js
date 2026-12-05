@@ -11,6 +11,7 @@
  * - Inyecta un botón flotante responsivo.
  * - Verifica reservas activas antes de permitir una nueva reservación.
  * - Cambia dinámicamente el botón a "Ver reserva" si ya existe una reservación.
+ * - Evita acciones de reserva cuando la propiedad pertenece al usuario autenticado.
  * - Maneja disparadores por hash (#reservar) para integraciones externas.
  * - Consulta las fechas ocupadas de la propiedad antes de mostrar el calendario de reservas.
  * - Usa el calendario de Flatpickr también en móviles, incluso cuando no hay fechas ocupadas.
@@ -47,6 +48,7 @@
             console.log('REDA Property Detail: Inicializando sistema de reserva en modal');
 
             this.setupUI();
+            if (window.RedaPropiedadEsPropia) return;
             this.checkActiveBookingStatus(); // Verificación proactiva para el botón flotante
             this.handleHash();
             this.bindEvents();
@@ -72,7 +74,7 @@
         },
 
         /**
-         * Oculta el sidebar original, presenta su resumen informativo e inyecta el botón flotante.
+         * Presenta el resumen e inyecta el botón flotante solo si la propiedad no es propia.
          */
         setupUI: function() {
             const self = this;
@@ -84,6 +86,7 @@
             // 1. Ocultar sidebar original (agregando clase de SASS)
             $sidebar.closest('.card').parent().addClass('hide-booking-sidebar');
             $sidebar.addClass('d-none');
+            if (window.RedaPropiedadEsPropia) return;
 
             // 2. Determinar texto del botón según tipo de reserva
             const isInstant = $('#booking_type').val() === 'instant';
@@ -181,7 +184,7 @@
                 url: `${window.APP_URL}/reda/bookings/check-active`,
                 type: 'GET',
                 success: function(data) {
-                    if (data.success && typeof data.respuesta === 'object' && data.respuesta[propertyId]) {
+                    if (data.success && data.respuesta?.properties?.[propertyId]) {
                         console.log('REDA Property Detail: Reserva activa detectada proactivamente para ID:', propertyId);
                         const verReservaText = (window.RedaAlojamientoJson && window.RedaAlojamientoJson["Ver reserva"]) || "Ver reserva";
                         const $btn = $('#trigger-modal-reserva');
@@ -225,7 +228,7 @@
                             window.RedaNotificaciones.ocultar();
                         }
 
-                        if (data.success && typeof data.respuesta === 'object' && data.respuesta[propertyId]) {
+                        if (data.success && data.respuesta?.properties?.[propertyId]) {
                             // Si ya tiene reserva, disparamos el modal de detalles manualmente
                             const $tempBtn = $('<a class="btn-reda-ver-reserva-modal d-none"></a>')
                                 .attr('data-property-id', propertyId)
