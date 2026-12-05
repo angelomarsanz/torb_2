@@ -118,7 +118,7 @@ class RedaBookingController extends Controller
     }
 
     /**
-     * Obtiene la última reserva del huésped o una reserva específica autorizada para su anfitrión.
+     * Obtiene una reserva autorizada y el nombre del huésped para ambos participantes.
      * 
      * @param Request $solicitud
      * @param int $propertyId
@@ -181,7 +181,7 @@ class RedaBookingController extends Controller
                     'adultos' => $desgloseHuespedes['adultos'],
                     'ninos' => $desgloseHuespedes['ninos'],
                     'huespedes_desglose' => $desgloseHuespedes['texto'],
-                    'nombre_huesped' => $esAnfitrion ? optional($booking->users)->full_name : null,
+                    'nombre_huesped' => optional($booking->users)->full_name,
                     'noches' => $booking->total_night,
                     'codigo' => $booking->code,
                     'simbolo_moneda' => optional($booking->currency)->symbol,

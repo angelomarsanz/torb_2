@@ -7,7 +7,7 @@
  * Funcionalidades:
  * - Escucha clics en elementos con la clase .btn-reda-ver-reserva-modal.
  * - Obtiene datos del servidor mediante AJAX.
- * - Identifica la reserva exacta y muestra el nombre del huésped al anfitrión.
+ * - Identifica la reserva exacta y muestra el nombre del huésped a ambos participantes.
  * - Renderiza un modal con Bootstrap 4.5.
  */
 
@@ -40,7 +40,7 @@
     };
 
     /**
-     * Construye y muestra el modal con los datos de la reserva.
+     * Construye el modal con el nombre del huésped y el desglose de personas.
      * @param {Object} data 
      */
     const mostrarModalDetalle = (data) => {
@@ -89,16 +89,16 @@
                                     </div>
 
                                     <div class="list-group list-group-flush mb-3">
-                                        <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2 border-top-0">
-                                            <span class="text-muted"><i class="fas fa-users mr-2"></i> ${json["Huéspedes"] || "Huéspedes"}</span>
-                                            <span class="font-weight-bold">${data.huespedes_desglose || data.huespedes}</span>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2">
+                                            <span class="text-muted flex-shrink-0"><i class="fas fa-users fa-fw mr-2"></i> ${json["Personas"] || "Personas"}</span>
+                                            <span class="font-weight-bold text-right ml-2">${data.huespedes_desglose || data.huespedes}</span>
                                         </div>
                                         <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2">
-                                            <span class="text-muted"><i class="fas fa-moon mr-2"></i> ${json["Noches"] || "Noches"}</span>
+                                            <span class="text-muted"><i class="fas fa-moon fa-fw mr-2"></i> ${json["Noches"] || "Noches"}</span>
                                             <span class="font-weight-bold">${data.noches}</span>
                                         </div>
                                         <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2">
-                                            <span class="text-muted"><i class="fas fa-barcode mr-2"></i> ${json["Código"] || "Código"}</span>
+                                            <span class="text-muted"><i class="fas fa-barcode fa-fw mr-2"></i> ${json["Código"] || "Código"}</span>
                                             <span class="font-weight-bold text-uppercase">${data.codigo}</span>
                                         </div>
                                     </div>
@@ -120,9 +120,10 @@
 
         $('body').append(html);
         if (data.nombre_huesped) {
-            const $fila = $('<div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2"></div>');
-            $fila.append($('<span class="text-muted"></span>').text(json["Huésped"] || "Huésped"));
-            $fila.append($('<span class="font-weight-bold"></span>').text(data.nombre_huesped));
+            const $fila = $('<div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2 border-top-0"></div>');
+            const $etiqueta = $('<span class="text-muted flex-shrink-0"></span>');
+            $etiqueta.append('<i class="fas fa-user fa-fw mr-2"></i>', document.createTextNode(json["Huésped"] || "Huésped"));
+            $fila.append($etiqueta, $('<span class="font-weight-bold text-right ml-2"></span>').text(data.nombre_huesped));
             $(`#${modalId} .list-group`).prepend($fila);
         }
         $(`#${modalId}`).modal('show');

@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [5 de Diciembre, 2026] - Presentación uniforme de detalles de reserva
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261205-1828.sql`, vigente; relaciones y registros relevantes revisados en la solicitud anterior. No se modificaron datos.
+- **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` entrega el nombre del huésped tanto al huésped autorizado como al anfitrión autorizado, manteniendo los filtros de acceso existentes.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/verDetalleReservaModal.js` agrega el icono de usuario y alinea los iconos; la etiqueta del desglose pasa a «Personas». `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade esa traducción.
+- **Prueba y documentación:** `tests/Feature/DetalleReservaAnfitrionTest.php` verifica el nombre al consultar como huésped; actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Compilación y pruebas funcionales pendientes en Vesta.
+- **Validación:** sintaxis PHP y JavaScript, traducciones JSON, rutas del manifiesto y formato del diff comprobados.
+
 ## [5 de Diciembre, 2026] - Acciones de reserva para anfitriones
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261205-1828.sql`, generación interna 17:28:03; dos reservas pendientes, sin relaciones huérfanas de propiedad, huésped o anfitrión y sin reservas propias o eliminadas. No se modificaron datos.
 - **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` incorpora propiedades propias a la consulta existente y autoriza los detalles del anfitrión por reserva, propiedad y `host_id`, entregando el nombre del huésped.

@@ -115,14 +115,14 @@ class DetalleReservaAnfitrionTest extends TestCase
         $this->assertSame(404, (new RedaBookingController())->getBookingDetails($solicitud, 11)->getStatusCode());
     }
 
-    /** La consulta del huésped mantiene su comportamiento y no incluye el nombre adicional. */
+    /** El huésped consulta su reserva y recibe el mismo nombre que el anfitrión. */
     public function test_el_huesped_consulta_su_propia_reserva(): void
     {
         $this->actingAs(User::findOrFail(2));
         $respuesta = (new RedaBookingController())->getBookingDetails(Request::create('/'), 10)->getData(true);
         $this->assertTrue($respuesta['success']);
         $this->assertSame('AAA', $respuesta['respuesta']['codigo']);
-        $this->assertNull($respuesta['respuesta']['nombre_huesped']);
+        $this->assertSame('Ana Prueba', $respuesta['respuesta']['nombre_huesped']);
     }
 
     /** La lista de propiedades propias no incluye las de otro usuario. */
