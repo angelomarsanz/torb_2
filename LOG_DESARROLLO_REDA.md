@@ -2,6 +2,17 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [6 de Diciembre, 2026] - KYC: casilla de aceptación del formulario manual
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Problema:** en el modal de envío manual la casilla "Acepto que Torbian trate mis datos…" se veía encima de la primera palabra.
+- **Causa:** `.form-check` de Bootstrap 4 posiciona la casilla de forma absoluta con margen negativo; el CSS global del rediseño la desajustaba.
+- **Cambio:** `resources/js/vistas/frontend/kyc/formularioManualKyc.js` (el contenedor ya no usa `form-check`; el resto del marcado y la validación no cambian) y `resources/sass/main.scss` (`.reda-kyc-consentimiento`: tarjeta flexible con borde suave, casilla propia de 22px con esquinas redondeadas, check en SVG con el color primario, resalte al enfocar y estado de error en rojo; el texto ocupa el resto del ancho y el mensaje de error queda alineado debajo).
+- **Validación:** el SCSS compila a CSS y el módulo JS pasa `node --check`; no se probó visualmente. El estado de error usa `:has()`; en navegadores sin soporte solo se pierde el fondo rojizo de la tarjeta.
+- **Corrección posterior:** la casilla no se marcaba porque `public/css/style.css` define `input[type=checkbox]` con `background`, `border-color`, `border-radius` y tamaño en `!important`, que anulaban el fondo y el check del estado `:checked`. Las reglas de `.reda-kyc-consentimiento input[type=checkbox]` usan ahora `!important` (ganan por mayor especificidad).
+- **Pendiente en Vesta:** subir los archivos, `./compilar.sh` (Reda Alojamiento) y recargar con Ctrl+F5.
+
+---
+
 ## [5 de Diciembre, 2026] - Uniformidad de botones de pagos
 - **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js` usa las mismas clases `btn vbtn-outline-success` y tipografía que «Retirar fondos». `packages/Reda/RedaAlojamiento/resources/sass/main.scss` elimina el estilo negro y la curvatura propia; la página activa se identifica por subrayado.
 - **Control:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sin cambios de datos. Compilación y pruebas visuales pendientes en Vesta.

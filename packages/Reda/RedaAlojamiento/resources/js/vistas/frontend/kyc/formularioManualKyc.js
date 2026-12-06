@@ -221,7 +221,7 @@ export const abrirFormularioManualKyc = ({ opciones, correccion = null }) => {
                         </div>
 
                         ${esCorreccion ? '' : `
-                        <div class="form-group form-check mt-3 reda-kyc-consentimiento">
+                        <div class="form-group mt-3 reda-kyc-consentimiento">
                             <input type="checkbox" class="form-check-input" id="kyc-acepta_tratamiento" name="acepta_tratamiento" value="1">
                             <label class="form-check-label" for="kyc-acepta_tratamiento">${escapar(t('Acepto que Torbian trate mis datos personales y documentos únicamente para verificar mi identidad.'))}</label>
                             <div class="invalid-feedback"></div>
