@@ -2,6 +2,37 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [6 de Diciembre, 2026] - Rediseño del panel de usuario
+- **Interfaz:** `resources/js/vistas/dashboard/panelUsuario.js` reorganiza los datos y enlaces existentes del dashboard, conserva los accesos de negocios y añade saludo, enlaces a listados y publicación; `resources/sass/main.scss` aplica tarjetas y distribución responsive usando `--primary-color`. No se inventan cifras de reseñas ni enlaces a tutoriales inexistentes.
+- **Reutilización:** `resources/js/general/navegacionUsuario.js` comparte la barra móvil entre panel y perfil; `perfilUsuario.js` la utiliza sin alterar sus destinos. Se integraron el nuevo script en `webpack.mix.js` y `resources/views/general/main_footer.blade.php` y sus textos en `resources/lang/es.json`.
+- **Documentación y subida:** actualizado el manual y el registro previo. No se modificaron ni ejecutaron los scripts de subida; el manifiesto requiere agregar manualmente los archivos de aplicación modificados.
+- **Validación:** VS Code no informó errores en JS, SCSS, Blade, JSON ni webpack; se revisó la integración con las tarjetas y rutas existentes. Pendiente compilar y probar en Vesta el panel y el perfil en escritorio y móvil, incluidos contadores, reservas, transacciones y enlaces.
+
+---
+
+## [6 de Diciembre, 2026] - Estado activo uniforme del menú de usuario
+- **Estilos:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` aplica el mismo borde, fondo, color y peso de texto a las opciones activas originales y del plugin, incluidos submenús, sin cambiar navegación ni lógica.
+- **Documentación y subida:** actualizado el manual técnico y el registro previo. El manifiesto de subida debe incluir manualmente `packages/Reda/RedaAlojamiento/resources/sass/main.scss`; no se modificaron ni ejecutaron los scripts de subida.
+- **Validación:** VS Code no informó errores en el SCSS y se revisaron las clases activas originales y del plugin. Pendiente compilar en Vesta y comparar Perfil, Transacciones, Mediaciones y submenús activos.
+
+---
+
+## [6 de Diciembre, 2026] - Diseño compartido del menú de usuario
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js` marca los menús originales del usuario autenticado; en móvil identifica el destino actual y abre sus submenús sin sustituir enlaces ni contadores.
+- **Estilos:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` extiende el diseño del perfil al menú lateral presente en las páginas de usuario y al modal móvil autenticado, con colores derivados de `--primary-color`, controles táctiles y contadores legibles. El menú de visitantes no recibe la nueva clase.
+- **Documentación y subida:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro. El manifiesto de subida ya incluye el SCSS y la documentación, pero requiere agregar manualmente `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js`; no se modificaron ni ejecutaron los scripts de subida.
+- **Validación:** VS Code no informó errores en JS ni SCSS; se revisó que los selectores nuevos se apliquen a los menús compartidos. Pendiente compilar el plugin y revisar en Vesta menús, submenús, contadores y navegación con usuario autenticado y visitante.
+
+---
+
+## [6 de Diciembre, 2026] - Estilo compartido de las pestañas del perfil
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` reutiliza el encabezado con nombre, avatar y acceso a Fotos en las cuatro pantallas y extiende la barra móvil existente; aplica clases a los formularios y tarjetas originales sin cambiar sus acciones. Conserva la tarjeta KYC y sus eventos.
+- **Estilos:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` adapta fotos, contraseña y las tarjetas de verificación, incluida la tarjeta KYC cargada dinámicamente; también corrige el ancho de contraseña cuando el menú lateral está oculto.
+- **Documentación y subida:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro. El script de subida ya incluye los dos archivos de aplicación y la documentación; no se modificó ni ejecutó.
+- **Validación:** VS Code no informó errores en JS ni SCSS. Pendiente compilar en Vesta y probar fotografía, verificación KYC, contraseña, navegación y diseño en escritorio y móvil.
+
+---
+
 ## [6 de Diciembre, 2026] - Pestañas móviles del perfil
 - **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` convierte las pestañas existentes en una fila con desplazamiento táctil, barra visible, ajuste de posición e indicación para deslizar en pantallas menores de 768 px. No cambia los enlaces.
 - **Integración:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` prepara la navegación y acerca a la vista la pestaña activa; `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php` lo carga en perfil, fotos, verificación y contraseña; `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade la indicación.

@@ -3,16 +3,73 @@
  * Este archivo se encarga de inyectar dinámicamente las opciones del plugin REDA en el sidebar
  * (escritorio y móvil) y añadir la tarjeta de "Negocios" en el tablero principal (Dashboard).
  * Implementa la lógica de submenús colapsables para Alojamientos y Reseñas, e integra el 
- * contador dinámico de mediaciones activas.
+ * contador dinámico de mediaciones activas. Identifica los menús compartidos para
+ * aplicar su diseño y señalar la página actual también en el panel móvil.
  */
 import { mediacionSvg } from '../iconos';
 import { obtenerConteoMediaciones } from './obtenerConteoMediaciones.js';
 import { obtenerConteoViajes } from './obtenerConteoViajes.js';
 
 /**
- * Función principal que orquestal la inyección de elementos de menú y dashboard.
+ * Marca los menús originales y muestra la ubicación actual en el menú móvil.
+ */
+const identificarMenusUsuario = ($) => {
+    const menuLateral = $('ul.list-group-flush').filter(function () {
+        return $(this).find('a[href$="/dashboard"]').length
+            && $(this).find('a[href$="/users/profile"]').length
+            && $(this).find('a[href$="/logout"]').length;
+    });
+    menuLateral.addClass('reda-menu-lateral-usuario');
+    menuLateral.closest('.col-lg-2').addClass('reda-menu-lateral-contenedor');
+
+    const modal = $('#left_modal');
+    const menuMovil = modal.find('.mobile-side');
+    if (!menuMovil.length) return;
+    modal.addClass('reda-menu-movil-usuario');
+
+    const base = new URL(APP_URL, window.location.href).pathname.replace(/\/+$/, '');
+    const actual = window.location.pathname.replace(/\/+$/, '');
+    let ruta = base && actual.startsWith(`${base}/`) ? actual.slice(base.length) : actual;
+    if (/^\/users\/(?:profile(?:\/media)?|edit-verification|security)(?:\/|$)/.test(ruta)) {
+        ruta = '/users/profile';
+    } else if (/^\/users\/payout(?:\/|$)/.test(ruta)) {
+        ruta = '/users/payout-list';
+    }
+
+    let enlaceActual = null;
+    let longitudCoincidencia = 0;
+    menuMovil.find('a[href]').each(function () {
+        const href = this.getAttribute('href');
+        if (!href || href.startsWith('#')) return;
+        const destino = new URL(href, window.location.href);
+        if (destino.origin !== window.location.origin) return;
+        const rutaDestino = destino.pathname.replace(/\/+$/, '');
+        const relativa = base && rutaDestino.startsWith(`${base}/`) ? rutaDestino.slice(base.length) : rutaDestino;
+        if (relativa && (ruta === relativa || ruta.startsWith(`${relativa}/`))
+            && relativa.length > longitudCoincidencia) {
+            enlaceActual = this;
+            longitudCoincidencia = relativa.length;
+        }
+    });
+
+    if (!enlaceActual) return;
+    $(enlaceActual).attr('aria-current', 'page');
+    $(enlaceActual).parents('.collapse').each(function () {
+        if (!this.id) return;
+        const grupo = $(this);
+        const control = menuMovil.find('a').filter(function () {
+            return this.getAttribute('href') === `#${grupo.attr('id')}`;
+        });
+        grupo.addClass('show');
+        control.attr('aria-expanded', 'true').addClass('reda-menu-movil-grupo-activo');
+        control.find('.reda-sub-menu-arrow').removeClass('fa-angle-right').addClass('fa-angle-down');
+    });
+};
+
+/**
+ * Función principal que orquesta la inyección de elementos de menú y dashboard.
  * Realiza verificaciones de sesión, aplica traducciones dinámicas y gestiona eventos
- * de colapso para mantener la consistencia visual con el proyecto original.
+ * de colapso y la identificación visual de los menús originales.
  */
 export const menuLateralUsuario = () =>
 {
@@ -363,6 +420,8 @@ export const menuLateralUsuario = () =>
                 }
             }
         }
+
+        identificarMenusUsuario($);
 
         // --- GESTIÓN DE FLECHAS PARA SUB-MENÚS ---
         $(document).on('show.bs.collapse', '.collapse', function (e) {

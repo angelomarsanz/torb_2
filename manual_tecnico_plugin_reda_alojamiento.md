@@ -4,22 +4,31 @@
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
 
-## Presentación del perfil del usuario
+## Presentación del panel y perfil del usuario
+
+### `packages/Reda/RedaAlojamiento/resources/js/general/navegacionUsuario.js`
+    `agregarBarraMovilUsuario()` construye la barra inferior con los enlaces existentes y el modal original; permite identificar el panel como página actual sin alterar el comportamiento del perfil.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/panelUsuario.js`
+    `textoPanel()` obtiene traducciones; `agregarEncabezadoPanel()` reutiliza el avatar y la ruta de fotografías; `organizarResumenPanel()` presenta los contadores y accesos existentes; `organizarActividadPanel()` adapta reservas y transacciones y enlaza sus listados; `agregarAccesoAlojamientos()` reutiliza la ruta de publicación. La barra móvil usa el módulo compartido y las reservas y transacciones conservan sus datos y acciones originales.
+
+### `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js`
+    `identificarMenusUsuario()` marca el menú lateral original y el modal móvil del usuario autenticado para que compartan la identidad visual. Señala en el móvil el enlace correspondiente a la ruta actual y abre sus grupos superiores cuando procede; conserva los enlaces, contadores y controles de los submenús. `menuLateralUsuario()` sigue inyectando las opciones y coordinando sus eventos y contadores.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js`
-    `organizarNavegacionPerfil()` adapta las pestañas originales en las cuatro pantallas del perfil: añade iconos, identifica la pestaña activa, incorpora una indicación traducida para deslizar y procura que la opción activa quede visible en móvil. `organizarPerfilUsuario()` mejora la presentación del formulario original: añade encabezado con avatar y enlace a Fotos, título de información personal y asociaciones de etiquetas. En móvil crea accesos a destinos ya existentes y abre el menú original con «Más». No sustituye el formulario, sus identificadores, validaciones, rutas ni la carga de fotografías. Si faltan los elementos necesarios registra el problema en la consola.
+    `organizarNavegacionPerfil()` adapta las pestañas originales en las cuatro pantallas del perfil: añade iconos, identifica la pestaña activa, incorpora una indicación traducida para deslizar y procura que la opción activa quede visible en móvil. `organizarEncabezadoPerfil()` reutiliza el avatar y el enlace a Fotos para mostrar el mismo encabezado en las cuatro pantallas. `organizarSeccionesPerfil()` aplica clases a los controles existentes de fotos, verificación y contraseña y asocia las etiquetas de contraseña; `organizarPerfilUsuario()` adapta el formulario original de datos personales. La barra móvil se crea con `agregarBarraMovilUsuario()`; `textoPerfil()` obtiene traducciones con respaldo en español. No sustituye formularios, identificadores, validaciones, rutas ni la carga de fotografías; conserva la tarjeta KYC y sus acciones. Si faltan elementos necesarios registra el problema en la consola.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
-    Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; en móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-perfil-usuario` adapta los campos existentes. Los estilos del menú lateral y la barra móvil se limitan a la página marcada por el script. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
+    Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; en móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-panel-usuario*` adapta el resumen, acceso a alojamientos y listados del dashboard a escritorio y móvil. Se adaptan los campos existentes de perfil y contraseña, la carga de fotos y las tarjetas de verificación, incluida la tarjeta KYC inyectada. `reda-menu-lateral-usuario` y `reda-menu-movil-usuario` uniforman los menús compartidos, sus estados y contadores sin afectar el menú de visitantes; en escritorio las opciones activas originales y del plugin, incluidos submenús, comparten borde, fondo, color y peso de texto. La barra inferior se usa en el panel y las páginas del perfil. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
-    Carga el script en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`; únicamente la primera contiene el formulario de datos personales.
+    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, y el del panel en `dashboard`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
-    Incluye los textos del encabezado, la navegación y la indicación para deslizar las pestañas del perfil.
+    Incluye los textos del panel, el encabezado, la navegación y la indicación para deslizar las pestañas del perfil.
 
 ### `webpack.mix.js`
-    Incorpora el script del perfil a la compilación del plugin.
+    Incorpora los scripts del panel y el perfil a la compilación del plugin.
 
 ## Presentación de pagos del usuario
 
@@ -495,7 +504,7 @@ En Alojamientos → Reservaciones, cada fila ofrece «Ver reserva» para esa res
   Script de integración general para funcionalidades de mediación. Este archivo se encarga de inyectar la lógica de mediación en vistas preexistentes del proyecto principal, como el Inbox (chat general) y la barra lateral de detalles de reservación. Permite verificar disputas, solicitar nuevas mediaciones y enriquecer el chat original con información del plugin Reda. `renderizarMensajesEnriquecidosInbox()` escapa el mensaje como texto y conserva sus saltos. `guardarMediacionReda()` conserva el `mensaje_usuario` recibido en errores HTTP, incluido el 403 de acciones restringidas. En `configurarEventosModal()` el resultado de la solicitud reemplaza el contenido del modal de espera sin ejecutar antes su cierre diferido; la notificación permanece abierta hasta que el usuario la cierre. Se aplica `reda-exito-mediacion` o `reda-error-mediacion` para ampliar el texto del resultado y ambas se retiran al cerrar el modal compartido. Si no está disponible `notificar()`, se oculta la espera y se usa una alerta alternativa.
 
 - **packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js**
-  Script para la gestión y reestructuración del menú lateral y dashboard del usuario. Este archivo se encarga de inyectar dinámicamente las opciones del plugin REDA en el sidebar (escritorio y móvil) y añadir la tarjeta de "Negocios" en el tablero principal (Dashboard). Implementa la lógica de submenús colapsables para Alojamientos y Reseñas, e integra el contador dinámico de mediaciones activas.
+  Script para la gestión y reestructuración del menú lateral y dashboard del usuario. Inyecta opciones del plugin en escritorio y móvil, añade la tarjeta de «Negocios», conserva los submenús y el contador de mediaciones y marca el menú original para el diseño compartido. `identificarMenusUsuario()` identifica el destino activo en el móvil y abre sus grupos superiores sin sustituir sus enlaces.
 
 - **packages/Reda/RedaAlojamiento/resources/js/general/menus/menuPrincipal.js**
   Script para inyectar y gestionar el menú principal REDA en el navbar. Agrega accesos rápidos a Alojamientos, Comercios y Mensajes (Inbox) con contador dinámico de notificaciones no leídas obtenido mediante la función AJAX estandarizada.

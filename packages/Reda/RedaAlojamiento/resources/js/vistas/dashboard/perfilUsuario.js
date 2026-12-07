@@ -1,8 +1,12 @@
 /**
- * Prepara la presentación del perfil sin sustituir el formulario, sus validaciones
- * ni los enlaces originales. Las pestañas compartidas permiten desplazarse en
- * móvil; la barra móvil reutiliza los destinos y el menú existentes.
+ * Prepara las cuatro pantallas del perfil sin sustituir formularios, validaciones
+ * ni enlaces. Comparte el encabezado, las pestañas y la navegación móvil reutilizable.
  */
+
+import { agregarBarraMovilUsuario } from '../../general/navegacionUsuario.js';
+
+/** Devuelve la traducción disponible o el texto original en español. */
+const textoPerfil = (clave) => (window.RedaAlojamientoJson || {})[clave] || clave;
 
 /**
  * Adapta las pestañas compartidas del perfil y mantiene visible la opción activa.
@@ -34,11 +38,10 @@ const organizarNavegacionPerfil = () => {
         if (enlace.hasClass('secondary-text-color')) enlace.attr('aria-current', 'page');
     });
 
-    const traducciones = window.RedaAlojamientoJson || {};
     const indicacion = $('<p class="reda-area-usuario__deslizar" id="reda-perfil-deslizar"></p>');
     indicacion.append(
         $('<i class="fas fa-arrows-alt-h" aria-hidden="true"></i>'),
-        $('<span></span>').text(traducciones['Desliza para ver las demás opciones'] || 'Desliza para ver las demás opciones')
+        $('<span></span>').text(textoPerfil('Desliza para ver las demás opciones'))
     );
     navegacion.attr('aria-describedby', 'reda-perfil-deslizar').append(indicacion);
 
@@ -53,53 +56,82 @@ const organizarNavegacionPerfil = () => {
             lista.scrollLeft += limitesActivo.right - limitesLista.right;
         }
     }
+    return navegacion;
 };
 
 /**
- * Añade el encabezado, la navegación móvil y las clases visuales al perfil.
+ * Añade el encabezado común con el avatar y el enlace originales del usuario.
  */
-const organizarPerfilUsuario = () => {
-    const formulario = $('#profile_update');
-    if (!formulario.length) return;
-    const panel = formulario.closest('.main-panel');
-    const navegacion = panel.find('nav').filter(function () {
-        return $(this).find('a[href$="/users/profile/media"]').length > 0;
-    }).first();
-    const tarjeta = formulario.closest('.row.justify-content-center');
+const organizarEncabezadoPerfil = (navegacion) => {
     const imagen = $('.header_area .head_avatar').first();
-
-    if (!formulario.length || !navegacion.length || !tarjeta.length || !imagen.length) {
-        console.error('No se pudo preparar la presentación del perfil: faltan elementos originales.');
+    if (!imagen.length) {
+        console.error('No se pudo mostrar el encabezado del perfil: falta el avatar original.');
         return;
     }
-    if (panel.hasClass('reda-perfil-usuario')) return;
-
-    const traducciones = window.RedaAlojamientoJson || {};
-    /** Devuelve la traducción disponible o el texto original en español. */
-    const texto = (clave) => traducciones[clave] || clave;
     const enlaceFotos = navegacion.find('a[href$="/users/profile/media"]').first();
     const encabezado = $('<section class="reda-area-usuario__encabezado"></section>');
     const avatar = $('<div class="reda-area-usuario__avatar"></div>');
     const enlaceAvatar = $('<a class="reda-area-usuario__cambiar-foto"></a>')
         .attr('href', enlaceFotos.attr('href'))
-        .attr('aria-label', texto('Cambiar fotografía'));
+        .attr('aria-label', textoPerfil('Cambiar fotografía'));
     enlaceAvatar.append($('<i class="fas fa-camera" aria-hidden="true"></i>'));
     avatar.append(imagen.clone().removeClass('head_avatar'), enlaceAvatar);
 
     const presentacion = $('<div class="reda-area-usuario__presentacion"></div>');
     presentacion.append(
-        $('<h1></h1>').text(formulario.find('#first_name').val()),
-        $('<p></p>').text(texto('Edita tu perfil y mantén tu información actualizada'))
+        $('<h1></h1>').text($('#profile_update #first_name').val() || imagen.attr('alt')),
+        $('<p></p>').text(textoPerfil('Edita tu perfil y mantén tu información actualizada'))
     );
     encabezado.append(avatar, presentacion);
-    formulario.closest('.margin-top-85').addClass('reda-area-usuario-pagina');
-    panel.addClass('reda-area-usuario reda-perfil-usuario').prepend(encabezado);
+    navegacion.before(encabezado);
+};
+
+/**
+ * Aplica las tarjetas a los controles existentes de fotos, verificación y contraseña.
+ */
+const organizarSeccionesPerfil = (navegacion) => {
+    const panel = navegacion.closest('.main-panel');
+    const fotos = panel.find('#ajax_upload');
+    const verificaciones = panel.find('.edit-verifications-list');
+    const contrasena = panel.find('#change_pass');
+
+    if (fotos.length) {
+        fotos.closest('.row.border').addClass('reda-area-usuario__tarjeta reda-area-usuario__fotos');
+        fotos.find('#up_button').addClass('reda-area-usuario__boton');
+    }
+    if (verificaciones.length) {
+        panel.addClass('reda-area-usuario--verificaciones');
+    }
+    if (contrasena.length) {
+        contrasena.addClass('reda-area-usuario__tarjeta reda-area-usuario__contrasena');
+        contrasena.find('#save_btn').addClass('reda-area-usuario__boton');
+        ['old_password', 'new_password', 'user_password_confirmation'].forEach((id) => {
+            const campo = contrasena.find(`#${id}`);
+            campo.closest('.form-group').find('label').attr('for', id);
+        });
+    }
+};
+
+/**
+ * Aplica la tarjeta y las asociaciones de etiquetas al formulario original.
+ */
+const organizarPerfilUsuario = () => {
+    const formulario = $('#profile_update');
+    if (!formulario.length) return;
+    const panel = formulario.closest('.main-panel');
+    const tarjeta = formulario.closest('.row.justify-content-center');
+    if (!tarjeta.length) {
+        console.error('No se pudo preparar la presentación del perfil: falta el formulario original.');
+        return;
+    }
+    if (panel.hasClass('reda-perfil-usuario')) return;
+    panel.addClass('reda-perfil-usuario');
 
     tarjeta.addClass('reda-area-usuario__tarjeta reda-perfil-usuario__tarjeta');
     const titulo = $('<div class="reda-area-usuario__titulo"></div>');
     const textosTitulo = $('<div></div>').append(
-        $('<h2></h2>').text(texto('Información personal')),
-        $('<p></p>').text(texto('Tus datos básicos en la plataforma'))
+        $('<h2></h2>').text(textoPerfil('Información personal')),
+        $('<p></p>').text(textoPerfil('Tus datos básicos en la plataforma'))
     );
     titulo.append($('<span aria-hidden="true"><i class="fas fa-user"></i></span>'), textosTitulo);
     formulario.prepend(titulo);
@@ -112,39 +144,15 @@ const organizarPerfilUsuario = () => {
     formulario.find('select[name="details[gender]"]').attr('id', 'user_gender');
     formulario.find('label[for="user_birthdate"]').attr('for', 'user_birthday_month');
     formulario.find('#save_btn').addClass('reda-area-usuario__boton');
-
-    const destinos = [
-        { selector: '.header_area .navbar-brand', texto: 'Inicio', icono: 'fa-home' },
-        { selector: '.mobile-side a[href$="/properties"]', texto: 'Alojamientos', icono: 'fa-suitcase' },
-        { selector: '.mobile-side a[href$="/inbox"]', texto: 'Mensajes', icono: 'fa-comment-alt' },
-        { selector: '.mobile-side a[href$="/user/favourite"]', texto: 'Favoritos', icono: 'fa-heart' }
-    ];
-    const menuMovil = $('#left_modal');
-    if (!menuMovil.length || destinos.some((destino) => !$(destino.selector).first().attr('href'))) {
-        console.error('No se pudo preparar la navegación móvil del perfil: faltan enlaces originales.');
-        return;
-    }
-
-    const barraMovil = $('<nav class="reda-area-usuario__barra-movil"></nav>')
-        .attr('aria-label', texto('Navegación del usuario'));
-    destinos.forEach((destino) => {
-        const enlace = $('<a></a>').attr('href', $(destino.selector).first().attr('href'));
-        enlace.append(
-            $('<i aria-hidden="true"></i>').addClass(`fas ${destino.icono}`),
-            $('<span></span>').text(texto(destino.texto))
-        );
-        barraMovil.append(enlace);
-    });
-    const mas = $('<button type="button" data-toggle="modal" data-target="#left_modal"></button>');
-    mas.append(
-        $('<i class="fas fa-ellipsis-h" aria-hidden="true"></i>'),
-        $('<span></span>').text(texto('Más'))
-    );
-    barraMovil.append(mas);
-    formulario.closest('.reda-area-usuario-pagina').append(barraMovil);
 };
 
 $(function () {
-    organizarNavegacionPerfil();
+    const navegacion = organizarNavegacionPerfil();
+    if (!navegacion) return;
+    const pagina = navegacion.closest('.margin-top-85');
+    pagina.addClass('reda-area-usuario-pagina');
+    organizarEncabezadoPerfil(navegacion);
+    organizarSeccionesPerfil(navegacion);
+    agregarBarraMovilUsuario(pagina);
     organizarPerfilUsuario();
 });

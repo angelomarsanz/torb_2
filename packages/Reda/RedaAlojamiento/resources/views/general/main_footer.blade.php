@@ -1,4 +1,4 @@
-{{-- Inyecta recursos, navegación del perfil, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
+{{-- Inyecta recursos, panel y perfil de usuario, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -66,6 +66,10 @@
 
 @if(request()->is('users/profile', 'users/profile/media', 'users/edit-verification', 'users/security'))
     <script src="{{ asset('public/js/reda/vistas/dashboard/perfilUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('dashboard'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/panelUsuario.min.js') }}?v={{ time() }}"></script>
 @endif
 
 {{-- Verificación de identidad (KYC): solo en la pantalla "Verificaciones" del usuario --}}
