@@ -1,4 +1,4 @@
-{{-- Editor de plantillas con inserción de datos al final, arrastre y eliminación. --}}
+{{-- Editor de plantillas con fichas de datos de reserva en todos los contextos. --}}
 @extends('admin.template')
 
 @section('main')
@@ -23,8 +23,9 @@
                         <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA]) }}">{{ __('Reserva inicial') }}</a>
                         <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_PAGO ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_PAGO]) }}">{{ __('Confirmación de pago') }}</a>
                         <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION]) }}">{{ __('Respuestas de mediación') }}</a>
+                        <a class="list-group-item list-group-item-action {{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION ? 'active' : '' }}" href="{{ route('reda.admin.plantillas.textos', ['contexto' => \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION]) }}">{{ __('Solicitudes de información adicional') }}</a>
                     </div>
-                    <h3 class="h6">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? __('Reserva inicial') : ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? __('Respuestas de mediación') : __('Confirmación de pago')) }}</h3>
+                    <h3 class="h6">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_RESERVA ? __('Reserva inicial') : ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? __('Respuestas de mediación') : ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION ? __('Solicitudes de información adicional') : __('Confirmación de pago'))) }}</h3>
                     <a class="btn btn-outline-primary btn-sm mb-3" href="{{ route('reda.admin.plantillas.textos', ['contexto' => $contexto]) }}">{{ __('Nueva opción') }}</a>
                     <div class="list-group">
                         @forelse ($plantillas as $plantilla)
@@ -42,7 +43,10 @@
             <main class="card reda-plantillas-editor">
                 <div class="card-body">
                     <h2 class="h5">{{ $seleccionada ? __('Editar opción') : __('Nueva opción') }}</h2>
-                    <p class="text-muted">{{ $contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION ? __('Las respuestas se envían en texto plano; los estilos no se enviarán.') : __('El huésped recibirá texto plano; los estilos no se enviarán.') }}</p>
+                    <p class="text-muted">{{ in_array($contexto, [\Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION, \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION], true) ? __('Los textos se envían en texto plano; los estilos no se enviarán.') : __('El huésped recibirá texto plano; los estilos no se enviarán.') }}</p>
+                    @if ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION)
+                        <p class="text-muted small">{{ __('La solicitud no puede superar 10000 caracteres.') }}</p>
+                    @endif
                     <form id="form-plantilla-texto" action="{{ route('reda.admin.plantillas.guardar') }}" method="POST">
                         @csrf
                         <input type="hidden" name="contexto" value="{{ $contexto }}">
@@ -66,7 +70,6 @@
                 </div>
             </main>
         </div>
-        @if ($contexto !== \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION)
         <aside class="reda-variables-flotante" aria-labelledby="reda-variables-titulo">
             <div class="reda-variables-agarradera" id="reda-variables-titulo" tabindex="0" aria-label="{{ __('Mover ventana de datos con las flechas') }}">{{ __('Datos de la reserva') }} <span aria-hidden="true">⋮⋮</span></div>
             <div class="reda-variables-cuerpo">
@@ -88,9 +91,6 @@
                 <p class="small text-danger mt-2 mb-0" id="reda-variables-aviso" role="status"></p>
             </div>
         </aside>
-        @else
-        <p class="text-muted small mt-3">{{ __('Las respuestas de mediación no usan variables automáticas.') }}</p>
-        @endif
     </section>
 </div>
 @endsection

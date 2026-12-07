@@ -101,7 +101,7 @@ Archivos del proyecto original modificados (fuera del plugin), llevados desde el
 
 El permiso `manage_email_template` controla tanto la visibilidad del menú como todas las operaciones administrativas. «Mensaje al anfitrión» contiene dos grupos independientes: **Reserva inicial** (`mensaje_reserva`) y **Confirmación de pago** (`mensaje_anfitrion`). Las opciones se ordenan por `orden` e ID dentro de cada grupo; la primera se selecciona si el huésped no tiene una nota previa. Las plantillas ya existentes permanecen en confirmación. El nuevo grupo empieza vacío y, hasta que el administrador cree opciones, el huésped escribe su mensaje manualmente.
 
-Un tercer grupo independiente, **Respuestas de mediación** (`mensaje_mediacion`), permite crear respuestas rápidas desde Plantillas → Textos con el mismo permiso administrativo. El chat del administrador o agente autorizado muestra las opciones por `orden` e ID, pero comienza vacío: al elegir una respuesta, esta reemplaza inmediatamente el borrador sin pedir confirmación. Las respuestas son editables, se envían manualmente en texto plano y no sustituyen variables automáticas. Si no existen opciones, el chat sigue admitiendo texto manual. Enter envía y Shift+Enter agrega una línea.
+Un tercer grupo independiente, **Respuestas de mediación** (`mensaje_mediacion`), permite crear respuestas rápidas desde Plantillas → Textos con el mismo permiso administrativo. El chat del administrador o agente autorizado muestra las opciones compatibles con la reserva por `orden` e ID, pero comienza vacío: al elegir una respuesta, esta reemplaza inmediatamente el borrador sin pedir confirmación. Las variables reconocidas se sustituyen con datos persistidos; si falta un dato requerido, la opción no se muestra. Las respuestas son editables y se envían manualmente en texto plano. Si no existen opciones, el chat sigue admitiendo texto manual. Enter envía y Shift+Enter agrega una línea.
 
 El editor guarda HTML, pero el huésped recibe y envía texto plano: se conservan saltos y viñetas, no los estilos visuales. Las variables son `{anfitrion}`, `{huesped}`, `{alojamiento}`, `{llegada}`, `{salida}`, `{adultos}`, `{ninos}`, `{total_personas}`, `{pais}` y `{metodo_pago}`. El total es la suma del mismo desglose de adultos y niños utilizado en el mensaje. El país y el método corresponden a los valores elegidos en la pantalla inicial y, en confirmación, a los datos guardados en sesión; si no existen se muestra «No seleccionado». En una solicitud sin selectores tampoco se reutilizan datos anteriores. Cuando el huésped modifica el texto, se considera personalizado y los cambios de selección no lo sobrescriben. Para una reserva existente se usa su desglose persistido; el helper preexistente considera a todos adultos si no existe dicho desglose. La nota admite hasta 10.000 caracteres.
 
@@ -144,16 +144,16 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   `up()` crea las tablas auxiliares `plantillas_textos` y `mensajes_pagos`; sus campos son nulos salvo ID. `down()` impide la reversión si cualquiera contiene registros.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/PlantillaTexto.php`
-  Modelo de nombre, contenido HTML, contexto y orden de las opciones. Las constantes `CONTEXTO_RESERVA`, `CONTEXTO_PAGO` y `CONTEXTO_MEDIACION` identifican los grupos sin cambiar tablas existentes.
+  Modelo de nombre, contenido HTML, contexto y orden de las opciones. Las constantes `CONTEXTO_RESERVA`, `CONTEXTO_PAGO`, `CONTEXTO_MEDIACION` y `CONTEXTO_SOLICITUD_INFORMACION` identifican los grupos sin cambiar tablas existentes.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/MensajePago.php`
   Modelo del mensaje íntegro, reserva real, identificador del mensaje y nombres de comprobantes.
 
 ### `packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php`
-  `opcionesPago($usarDatosPago)` verifica la reserva existente cuando corresponde, obtiene el desglose, suma adultos y niños para `{total_personas}` y filtra las plantillas según la pantalla. En reserva inicial usa `formatearFechaReserva()` para convertir las fechas válidas a `dd/mm/AAAA` sin alterar la sesión; el formato no reconocido produce un error explícito. Para confirmación obtiene el nombre del país y de la pasarela desde las selecciones guardadas en sesión y conserva las fechas originales; devuelve además el texto con las variables de pago para que el selector inicial pueda actualizarlas. `opcionesMediacion()` devuelve solo respuestas de mediación ordenadas; `textoPlano()` elimina etiquetas y conserva saltos y viñetas.
+  `opcionesPago($usarDatosPago)` verifica la reserva existente cuando corresponde, obtiene el desglose, suma adultos y niños para `{total_personas}` y filtra las plantillas según la pantalla. En reserva inicial usa `formatearFechaReserva()` para convertir las fechas válidas a `dd/mm/AAAA` sin alterar la sesión; el formato no reconocido produce un error explícito. Para confirmación obtiene el nombre del país y de la pasarela desde las selecciones guardadas en sesión y conserva las fechas originales; devuelve además el texto con las variables de pago para que el selector inicial pueda actualizarlas. `opcionesMediacion($reserva)` y `opcionesSolicitudInformacion($reserva)` aíslan sus respectivos contextos; `opcionesTextoPlano()` ordena por orden e ID, sustituye los marcadores reconocidos y omite cada plantilla que necesite algún dato ausente. `datosReservaMediacion()` consulta solo las variables requeridas: participantes y alojamiento de la reserva, fechas persistidas, desglose de `reserva_huespedes` o `booking_details`, país de pago de `booking_details` y pasarela o subtipo de demostración registrado. Si falta el desglose completo, usa el total persistido para `{total_personas}` sin inventar adultos o niños. Una reserva o relación eliminada lógicamente no aporta datos. `textoPlano()` elimina etiquetas conservando saltos y viñetas.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/PlantillaTextoController.php`
-  `autorizar()` comprueba el permiso; `index()` valida el contexto, pagina diez opciones y permite seleccionar una; `guardar()` valida y persiste dentro del contexto elegido; `eliminar()` valida el contexto y elimina únicamente la opción de ese grupo.
+  `autorizar()` comprueba el permiso; `index()` valida el contexto, pagina diez opciones y permite seleccionar una; `guardar()` valida y persiste dentro del contexto elegido y limita a 10000 caracteres el texto plano de solicitud; `eliminar()` valida el contexto y elimina únicamente la opción de ese grupo.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/PlantillaPagoController.php`
   `opciones()` devuelve las opciones mediante la estructura JSON del plugin, sin caché; el parámetro `pantalla=confirmacion` selecciona las plantillas de pago y los datos de sesión; la pantalla inicial usa las de reserva. Informa y registra errores.
@@ -165,10 +165,10 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   `mostrar()` verifica la reserva, el índice y el nombre; la ruta exige administrador con permiso `manage_bookings` y entrega el archivo con cabeceras sin caché. La protección de esta ruta no impide acceder directamente a una URL pública conocida.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php`
-  Vista adaptable con enlaces a los tres grupos independientes, listado paginado, selección y edición de opciones y orden. En reserva y pago presenta un panel flotante compacto con instrucciones y selector; el dato elegido aparece directamente en el texto. En mediación informa que no hay variables automáticas y que las respuestas se envían como texto plano.
+  Vista adaptable con enlaces a cuatro grupos independientes, incluido «Solicitudes de información adicional», listado paginado, selección y edición de opciones y orden. En todos los grupos presenta el mismo panel flotante de datos; el dato elegido aparece directamente en el texto y puede moverse o retirarse. En mediación indica que los textos se envían en texto plano y muestra el límite de solicitud.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js`
-  `iniciarEditor()` configura CKEditor con formato y estilos administrativos. `crearFicha()` crea una ficha legible con control de eliminación; `mostrarVariables()` transforma los marcadores reconocidos al cargar y `guardarVariables()` restituye los marcadores originales al obtener el contenido, sin guardar la «x» ni modificar el reemplazo del servidor. Al seleccionar un dato, `rangoAlFinal()` localiza el final del último bloque editable y `colocarVariable()` inserta allí la ficha; el selector se reinicia para permitir repetir el dato. `rangoEnPunto()` e `iniciarArrastre()` permiten moverla con ratón o tacto. `quitarVariable()` elimina la ficha elegida y conserva el historial de deshacer; la «x» también admite teclado. `moverPanel()` mantiene la ventana visible y permite moverla con su título o las flechas del teclado. El archivo conserva la confirmación de eliminación y espera al navegar o enviar. La transformación solo se habilita en reserva y pago: las respuestas de mediación no sustituyen variables automáticamente.
+  `iniciarEditor()` configura CKEditor con formato y estilos administrativos. `crearFicha()` crea una ficha legible con control de eliminación; `mostrarVariables()` transforma los marcadores reconocidos al cargar y `guardarVariables()` restituye los marcadores originales al obtener el contenido, sin guardar la «x» ni modificar el reemplazo del servidor. Al seleccionar un dato, `rangoAlFinal()` localiza el final del último bloque editable y `colocarVariable()` inserta allí la ficha; el selector se reinicia para permitir repetir el dato. `rangoEnPunto()` e `iniciarArrastre()` permiten moverla con ratón o tacto. `quitarVariable()` elimina la ficha elegida y conserva el historial de deshacer; la «x» también admite teclado. `moverPanel()` mantiene la ventana visible y permite moverla con su título o las flechas del teclado. El archivo conserva la confirmación de eliminación y espera al navegar o enviar. La misma transformación visual se habilita en los cuatro contextos.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/general/menus/menuLateralAdmin.js`
   `menuLateralAdmin()` transforma el acceso autorizado a correos en «Plantillas» con «Correos» y «Textos», conservando la URL original y el estado activo. Importa el SVG de documentos y utiliza la ruta del recurso generado por Laravel Mix como máscara, para heredar el color del enlace.
@@ -187,7 +187,7 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   Muestra la nota escapada con saltos, sin enlaces a comprobantes de pago.
 
 ### `packages/Reda/RedaAlojamiento/routes/web.php`
-  Registra las rutas administrativas, de opciones para el pago y de comprobantes autenticados.
+  Registra las rutas administrativas, de opciones para el pago y de comprobantes autenticados; la ruta de plantillas de solicitud se limita a mediaciones identificadas y personal autorizado por el controlador.
 
 ### `packages/Reda/RedaAlojamiento/src/RedaAlojamientoServiceProvider.php`
   En `boot()` registra `DisputaHistorialObserver` sobre el modelo `Disputa`, además de los observadores y servicios existentes.
@@ -196,7 +196,7 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   Definen respectivamente la distribución adaptable del editor, el panel flotante compacto y las fichas de datos con su control de eliminación, la máscara del ícono de plantillas, el campo multilínea y los saltos del chat administrativo; y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
-  Agrega los textos en español de la interfaz, el panel de datos de las plantillas, las respuestas de mediación y los errores de plantillas y pago.
+  Agrega los textos en español de la interfaz, el panel de datos de las plantillas, las respuestas de mediación, las plantillas de solicitud de información y los errores de plantillas y pago.
 
 ### `webpack.mix.js`
   Integra el nuevo JavaScript administrativo en la compilación del plugin. La migración, compilación y pruebas funcionales se realizan exclusivamente en Vesta.
@@ -255,7 +255,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   Modelo de correos pendientes y enviados, incluyendo el usuario que originó una carga.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php`
-  `crear()` valida roles, participantes y archivos, bloquea la disputa, renueva plazos vigentes y crea solicitud, mensajes y correos en una transacción; mantiene el estado «Esperando respuesta» y el paso de solicitud de información. `consultar()` y `cargar()` autorizan al destinatario y comprueban el plazo; se registran respuestas, archivos, alertas y correos. `historial()` autoriza al personal y delega la composición cronológica a `HistorialMediacionService`; `reintentar()` registra la acción y reprocesa los correos pendientes. `archivo()` y `archivoAdmin()` entregan documentos con autorización y cabeceras privadas.
+  `plantillas()` comprueba el rol y la asignación del agente antes de devolver las opciones de solicitud resueltas para la reserva vinculada; registra fallos de consulta. `crear()` valida roles, participantes y archivos, bloquea la disputa, renueva plazos vigentes y crea solicitud, mensajes y correos en una transacción; mantiene el estado «Esperando respuesta» y el paso de solicitud de información. `consultar()` y `cargar()` autorizan al destinatario y comprueban el plazo; se registran respuestas, archivos, alertas y correos. `historial()` autoriza al personal y delega la composición cronológica a `HistorialMediacionService`; `reintentar()` registra la acción y reprocesa los correos pendientes. `archivo()` y `archivoAdmin()` entregan documentos con autorización y cabeceras privadas.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/emails/informacion_mediacion.blade.php`
   Correo para destinatarios de solicitudes o para el agente cuando recibe respuestas; usa el enlace autenticado o la vista de alertas y no incluye el texto privado de respuesta.
@@ -276,7 +276,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `getMessages()` exige que el usuario participe en la reserva antes de entregar el historial y añade mediante el servicio compartido el estado de las solicitudes privadas vigentes de ese usuario.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php`
-  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Entrega al chat autorizado las respuestas rápidas del grupo de mediación, sin modificar los mensajes guardados.
+  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Entrega al chat autorizado las respuestas rápidas compatibles con la reserva actual y con marcadores resueltos, sin modificar los mensajes guardados.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/DisputaController.php`
   `obtenerDisputasPaginadas()` entrega la cantidad de correos pendientes y de solicitudes previas para habilitar «Solicitar más información», además de localizar mediaciones en el filtro de espera. Retira del listado los adjuntos que ahora se cargan en el historial autorizado.
@@ -285,7 +285,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `obtenerDisputasPaginadas()` filtra avisos ajenos del contador y reconoce el estado persistido en español. `historialPropio()` verifica que el usuario autenticado participe en la disputa y consulta exclusivamente sus contribuciones.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js`
-  `abrirSolicitudInformacion()` construye el formulario y usa el selector compartido de adjuntos; el envío conserva el tratamiento del error 413. La acción «Solicitar más información» aparece al agente asignado cuando ya hubo una solicitud. `renderizarResumenMediacion()` coloca personas y conversación antes del historial, inicialmente abreviado con «Ver más/Ver menos». `cargarHistorialMediacion()` alterna las vistas de anfitrión, huésped y soporte, pagina diez eventos, escapa el contenido y muestra enlaces privados con espera. `abrirMensajesMediacion()` carga respuestas rápidas, que sustituyen el borrador al seleccionarse sin enviarlo; `renderizarMensajes()` escapa el texto y conserva los saltos.
+  `abrirSolicitudInformacion()` construye el formulario con la etiqueta «Solicitud», el selector de plantillas con primera opción vacía y el campo editable, en ese orden, y usa el selector compartido de adjuntos; `cargarPlantillas()` consulta el contexto de solicitud con indicador de espera y reintento sin bloquear la escritura manual. Al elegir una plantilla se sustituye el borrador, que sigue editable y no se envía automáticamente; seleccionar la opción vacía no borra el texto. El envío conserva el tratamiento del error 413. La acción «Solicitar más información» aparece al agente asignado cuando ya hubo una solicitud. `renderizarResumenMediacion()` coloca personas y conversación antes del historial, inicialmente abreviado con «Ver más/Ver menos». `cargarHistorialMediacion()` alterna las vistas de anfitrión, huésped y soporte, pagina diez eventos, escapa el contenido y muestra enlaces privados con espera. `abrirMensajesMediacion()` carga respuestas rápidas, que sustituyen el borrador al seleccionarse sin enviarlo; `renderizarMensajes()` escapa el texto y conserva los saltos.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss`
   Las clases `reda-adjunto-*` organizan las miniaturas administrativas; `reda-historial-texto` conserva saltos y `reda-historial-compacto` limita la altura del historial hasta expandirlo.
@@ -294,7 +294,10 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   Las clases de adjuntos organizan las miniaturas del inbox en cuadrícula adaptable y `reda-respuesta-privada` conserva los saltos del texto.
 
 ### `tests/Feature/AdjuntosSolicitudInformacionTest.php`
-  Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora casos de autorización y aislamiento del historial propio, adjuntos iniciales y estado del botón en la bandeja y en el controlador del chat. Debe ejecutarse en Vesta en SQLite en memoria.
+  Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora casos de autorización y aislamiento del historial propio, adjuntos iniciales, estado del botón y acceso del agente asignado a las plantillas de solicitud resueltas y filtradas. Debe ejecutarse en Vesta en SQLite en memoria.
+
+### `tests/Feature/RespuestasMediacionTest.php`
+  Comprueba separación, orden, texto plano, sustitución de las diez variables de reserva, ausencia de datos y el valor cero en las plantillas de mediación. Debe ejecutarse en Vesta en SQLite en memoria.
 
 ### `tests/Feature/ReinicioReservacionesTest.php`
   Incluye el esquema mínimo de la tabla de eventos de mediación para comprobar el reinicio conjunto en SQLite en memoria.

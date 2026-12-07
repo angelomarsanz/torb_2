@@ -1486,5 +1486,16 @@
     "Search:": "Buscar:",
     "First": "Primero",
     "Last": "Último",
-    "Previous page": "Anterior"
+    "Previous page": "Anterior",
+    "Solicitudes de información adicional": "Solicitudes de información adicional",
+    "Los textos se envían en texto plano; los estilos no se enviarán.": "Los textos se envían en texto plano; los estilos no se enviarán.",
+    "Los textos de mediación no usan variables automáticas.": "Los textos de mediación no usan variables automáticas.",
+    "La solicitud no puede superar 10000 caracteres.": "La solicitud no puede superar 10000 caracteres.",
+    "Plantillas recuperadas.": "Plantillas recuperadas.",
+    "No se pudieron cargar las plantillas de solicitud.": "No se pudieron cargar las plantillas de solicitud.",
+    "Texto predefinido": "Texto predefinido",
+    "Escribir solicitud manualmente": "Escribir solicitud manualmente",
+    "Cargando plantillas...": "Cargando plantillas...",
+    "No hay textos predefinidos disponibles.": "No hay textos predefinidos disponibles.",
+    "Reintentar": "Reintentar"
 }

@@ -1,6 +1,6 @@
 <?php
 
-/** Administra los chats administrativos, sus respuestas rápidas y las solicitudes privadas de mediación. */
+/** Administra los chats, las respuestas rápidas personalizadas y las solicitudes privadas de mediación. */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\Admin\Disputa;
 
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class MensajeController extends Controller
 {
     /**
-     * Obtiene mensajes y respuestas rápidas de una mediación autorizada sin marcar avisos privados.
+     * Obtiene mensajes y respuestas compatibles con la reserva, sin marcar avisos privados.
      */
     public function getMessages($booking_id, PlantillasTextoService $servicio)
     {
@@ -178,7 +178,7 @@ class MensajeController extends Controller
         }
 
         $disputa = $disputas->get($booking_id);
-        $plantillas = $servicio->opcionesMediacion();
+        $plantillas = $servicio->opcionesMediacion($booking);
 
         return response()->json([
             'success' => true,

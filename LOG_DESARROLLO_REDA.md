@@ -2,6 +2,31 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [7 de Diciembre, 2026] - Orden del formulario de solicitud
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` coloca la etiqueta «Solicitud» antes del selector y el campo editable después; la primera opción del selector queda visualmente vacía y conserva un nombre accesible. Elegirla no borra el texto.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. No se modificaron consultas ni datos.
+- **Validación:** Sintaxis JavaScript y formato de diferencias revisados; pendientes subida, compilación y prueba en Vesta. Se conservan los cambios anteriores sin confirmar.
+
+## [7 de Diciembre, 2026] - Variables en plantillas de mediación
+- **Solicitud:** Habilitar el panel, inserción, arrastre y eliminación de variables en respuestas de mediación y solicitudes de información. El usuario confirmó la sustitución por datos reales y que se oculten las plantillas cuando falte algún dato necesario.
+- **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`: las reservas registran detalles de país y desglose, la pasarela y el subtipo de demostración; hay una plantilla de mediación con marcadores anteriores. Sin cambios de datos ni migración.
+- **Editor:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` habilita en los cuatro contextos el panel y el JavaScript compartidos existentes.
+- **Servicio:** `packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php` sustituye únicamente datos persistidos de la reserva vinculada y excluye cada plantilla con un marcador reconocido sin dato. Respeta el cero de niños y usa el total persistido si no hay desglose completo.
+- **Controladores:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php` y `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` entregan al servicio la reserva autorizada, conservando el aislamiento de cada contexto.
+- **Pruebas:** `tests/Feature/RespuestasMediacionTest.php` cubre las diez variables y el filtrado por faltantes; `tests/Feature/AdjuntosSolicitudInformacionTest.php` comprueba la reserva y el filtro del extremo autorizado. Pendientes de ejecución en Vesta.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Los cambios de la solicitud anterior permanecen sin confirmar y requieren despliegue previo si aún no fueron subidos.
+- **Validación:** Sintaxis PHP y formato de diferencias revisados; pendientes las pruebas de edición, sustitución y filtrado en Vesta. No se ejecutaron scripts de subida ni compilación.
+
+## [7 de Diciembre, 2026] - Plantillas para solicitudes de información
+- **Solicitud:** Administrar textos predefinidos desde Plantillas → Textos y seleccionarlos al solicitar información adicional en mediaciones.
+- **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, generación interna 04:29:23. `plantillas_textos.contexto` admite el contexto nuevo; las tablas de solicitudes, destinatarios y disputas estaban vacías en ese respaldo. Sin migración ni cambios de datos.
+- **Modelo y servicio:** `packages/Reda/RedaAlojamiento/src/Models/PlantillaTexto.php` incorpora el contexto independiente; `packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php` comparte la conversión a texto plano y el orden sin mezclar opciones de chat y solicitud.
+- **Administración:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/PlantillaTextoController.php` acepta el contexto en el CRUD y limita el texto plano a 10000 caracteres; `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` agrega la sección, sin variables automáticas.
+- **Mediaciones:** `packages/Reda/RedaAlojamiento/routes/web.php` registra la consulta; `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` exige rol y agente asignado y registra errores. `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` muestra espera y reintento, conserva la escritura manual y reemplaza el borrador editable al elegir una opción. `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Pruebas:** `tests/Feature/RespuestasMediacionTest.php` cubre aislamiento, orden, conversión y lista vacía; `tests/Feature/AdjuntosSolicitudInformacionTest.php` cubre acceso del agente, roles y separación de contextos. Pendientes de ejecución en Vesta.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`; los dos archivos de pruebas ya figuran en `lista_archivos_aplicacion.md`. No se crearon archivos ni se modificaron los documentos reservados al usuario.
+- **Validación:** Sintaxis PHP y JavaScript, traducciones JSON y formato de diferencias revisados; pendientes subida, compilación y prueba funcional en Vesta. No se ejecutó el script de subida.
+
 ## [7 de Diciembre, 2026] - Reemplazo inmediato de respuestas de mediación
 - **Solicitud:** Al elegir una respuesta rápida en el chat administrativo, reemplazar el borrador sin mostrar confirmación.
 - **Código:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` elimina la pregunta y conserva la edición, el foco, el reinicio del selector y el envío manual. No se modifican consultas ni datos.

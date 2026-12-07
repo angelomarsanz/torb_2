@@ -1,6 +1,6 @@
 <?php
 
-/** Gestiona solicitudes y respuestas privadas de mediación, archivos, historial, avisos y correos. */
+/** Gestiona solicitudes privadas de mediación, plantillas, respuestas, archivos, historial y avisos. */
 namespace Reda\RedaAlojamiento\Http\Controllers\Disputa;
 
 use App\Http\Controllers\Controller;
@@ -24,6 +24,7 @@ use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
 use Reda\RedaAlojamiento\Models\Disputa\RespuestaInformacion;
 use Reda\RedaAlojamiento\Models\Disputa\SolicitudInformacion;
 use Reda\RedaAlojamiento\Services\HistorialMediacionService;
+use Reda\RedaAlojamiento\Services\PlantillasTextoService;
 use Throwable;
 
 class InformacionAdicionalController extends Controller
@@ -107,6 +108,19 @@ class InformacionAdicionalController extends Controller
         }
         return CorreoInformacion::join('solicitudes_informacion_mediacion as s', 's.id', '=', 'correos_informacion_mediacion.solicitud_id')
             ->where('s.disputa_id', $disputaId)->where('correos_informacion_mediacion.estado', 'pendiente')->count();
+    }
+
+    /** Entrega al agente asignado las plantillas compatibles con los datos de la reserva. */
+    public function plantillas(int $id, PlantillasTextoService $servicio)
+    {
+        $disputa = Disputa::findOrFail($id);
+        $this->autorizarAdmin($disputa, true);
+        try {
+            return $this->responder(true, __('Plantillas recuperadas.'), $servicio->opcionesSolicitudInformacion($disputa->booking));
+        } catch (Throwable $error) {
+            Log::error('Error al cargar plantillas de solicitud de información: ' . $error->getMessage());
+            return $this->responder(false, __('No se pudieron cargar las plantillas de solicitud.'), '', 500);
+        }
     }
 
     /** Crea la solicitud con hasta cinco adjuntos, renueva plazos vigentes y entrega mensajes privados. */

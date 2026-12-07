@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Reda\RedaAlojamiento\Http\Controllers\Disputa\InformacionAdicionalController;
+use Reda\RedaAlojamiento\Models\PlantillaTexto;
+use Reda\RedaAlojamiento\Services\PlantillasTextoService;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -30,7 +32,8 @@ class AdjuntosSolicitudInformacionTest extends TestCase
 
         $tablas = [
             'role_admin' => ['admin_id', 'role_id'],
-            'bookings' => ['property_id', 'deleted_at'],
+            'plantillas_textos' => ['contexto', 'nombre', 'contenido', 'orden'],
+            'bookings' => ['property_id', 'host_id', 'deleted_at'],
             'admin' => ['email', 'username'],
             'users' => ['email', 'first_name', 'last_name', 'deleted_at'],
             'disputas' => ['booking_id', 'estado', 'paso_actual', 'id_usuario_agente_asignado', 'id_usuario_turista', 'id_usuario_anfitrion', 'id_usuario_inicial', 'documentos_turista'],
@@ -62,10 +65,10 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         Auth::guard('admin')->setUser($admin);
         DB::table('role_admin')->insert(['admin_id' => 5, 'role_id' => 2]);
         DB::table('admin')->insert(['id' => 5, 'email' => 'agente@example.test', 'username' => 'agente']);
-        DB::table('bookings')->insert(['id' => 1, 'property_id' => 7]);
+        DB::table('bookings')->insert(['id' => 1, 'property_id' => 7, 'host_id' => 2]);
         DB::table('users')->insert([
-            ['id' => 1, 'email' => 'turista@example.test'],
-            ['id' => 2, 'email' => 'anfitrion@example.test'],
+            ['id' => 1, 'email' => 'turista@example.test', 'first_name' => null],
+            ['id' => 2, 'email' => 'anfitrion@example.test', 'first_name' => 'Ana'],
         ]);
         DB::table('disputas')->insert([
             'id' => 1, 'booking_id' => 1, 'estado' => 'En revisión', 'paso_actual' => 'En revisión',
@@ -82,6 +85,41 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         ], [], $archivos);
 
         return (new InformacionAdicionalController())->crear($peticion);
+    }
+
+    /** El agente asignado recibe únicamente las plantillas de solicitud. */
+    public function test_agente_asignado_puede_consultar_plantillas_de_solicitud(): void
+    {
+        DB::table('plantillas_textos')->insert([
+            ['contexto' => PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION, 'nombre' => 'Documentos', 'contenido' => '<p>{anfitrion}, envíe<br>documentos</p>', 'orden' => 1],
+            ['contexto' => PlantillaTexto::CONTEXTO_SOLICITUD_INFORMACION, 'nombre' => 'Sin fecha', 'contenido' => '{llegada}', 'orden' => 2],
+            ['contexto' => PlantillaTexto::CONTEXTO_MEDIACION, 'nombre' => 'Chat', 'contenido' => 'No mostrar', 'orden' => 1],
+        ]);
+        $respuesta = (new InformacionAdicionalController())->plantillas(1, new PlantillasTextoService());
+        $this->assertSame(200, $respuesta->getStatusCode());
+        $datos = $respuesta->getData(true);
+        $this->assertTrue($datos['success']);
+        $this->assertCount(1, $datos['respuesta']);
+        $this->assertSame("Ana, envíe\ndocumentos", $datos['respuesta'][0]['texto']);
+    }
+
+    /** Ni otro agente ni un administrador general ajeno a la asignación acceden a las plantillas. */
+    public function test_plantillas_requieren_agente_asignado_incluso_para_administrador_general(): void
+    {
+        $otroAdmin = new Admin();
+        $otroAdmin->id = 6;
+        Auth::guard('admin')->setUser($otroAdmin);
+        DB::table('role_admin')->insert(['admin_id' => 6, 'role_id' => 1]);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new InformacionAdicionalController())->plantillas(1, new PlantillasTextoService());
+    }
+
+    /** La asignación no sustituye el requisito de rol autorizado. */
+    public function test_plantillas_requieren_rol_autorizado(): void
+    {
+        DB::table('role_admin')->where('admin_id', 5)->delete();
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new InformacionAdicionalController())->plantillas(1, new PlantillasTextoService());
     }
 
     /** Guarda y expone cada adjunto de la misma solicitud a ambos destinatarios. */

@@ -4,7 +4,7 @@
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
  * gestionar mensajes, solicitudes de información y auditoría cronológica de las mediaciones.
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
- * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con plazo
+ * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con selector de plantillas y plazo
  * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
  * abreviados inicialmente y situados después de las personas y la conversación.
  */
@@ -1525,7 +1525,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 cargarMediaciones(status);
             });
 
-            /** Abre el formulario, administra adjuntos temporales y restaura el selector al cerrarlo. */
+            /** Abre el formulario con selector vacío inicial, carga plantillas y administra adjuntos. */
             const abrirSolicitudInformacion = (item) => {
                 const trans = window.RedaAlojamientoJson || {};
                 if (!item.id_usuario_agente_asignado || Number(item.id_usuario_agente_asignado) !== Number(adminIdActual)) {
@@ -1551,6 +1551,10 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                               <option value="ambos">${trans["Ambos"] || "Ambos"}</option>
                             </select>
                             <label class="form-label" for="reda-texto-informacion">${trans["Solicitud"] || "Solicitud"}</label>
+                            <select class="form-select" id="reda-plantilla-informacion" aria-label="${escapar(trans["Texto predefinido"] || "Texto predefinido")}" disabled>
+                              <option value="" aria-label="${escapar(trans["Escribir solicitud manualmente"] || "Escribir solicitud manualmente")}"></option>
+                            </select>
+                            <div class="reda-estado-plantillas small my-2" role="status" aria-live="polite"></div>
                             <textarea class="form-control mb-3" id="reda-texto-informacion" name="solicitud" maxlength="10000" required></textarea>
                             <label class="form-label" for="reda-horas-informacion">${trans["Plazo en horas"] || "Plazo en horas"}</label>
                             <input class="form-control mb-3" type="number" id="reda-horas-informacion" name="horas" min="1" step="1" required>
@@ -1569,6 +1573,52 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 const modal = bootstrap.Modal.getOrCreateInstance(elemento);
                 const $modal = $(elemento);
                 const selectorAdjuntos = crearSelectorAdjuntosInformacion($modal);
+                const $selectorPlantillas = $modal.find('#reda-plantilla-informacion');
+                const $textoSolicitud = $modal.find('#reda-texto-informacion');
+                const $estadoPlantillas = $modal.find('.reda-estado-plantillas');
+                let plantillas = [];
+                $textoSolicitud.on('input', function () {
+                    const seleccionada = plantillas.find(opcion => String(opcion.id) === $selectorPlantillas.val());
+                    if (seleccionada && seleccionada.texto !== this.value) $selectorPlantillas.val('');
+                });
+                $selectorPlantillas.on('change', function () {
+                    const plantilla = plantillas.find(opcion => String(opcion.id) === this.value);
+                    if (!plantilla) return;
+                    if (Array.from(plantilla.texto).length > 10000) {
+                        $estadoPlantillas.text(trans["La solicitud no puede superar 10000 caracteres."] || "La solicitud no puede superar 10000 caracteres.").addClass('text-danger');
+                        $(this).val('');
+                        return;
+                    }
+                    $estadoPlantillas.empty().removeClass('text-danger');
+                    $textoSolicitud.val(plantilla.texto).trigger('input');
+                });
+                /** Consulta las opciones sin bloquear la escritura manual y permite reintentar si falla. */
+                const cargarPlantillas = async () => {
+                    $selectorPlantillas.prop('disabled', true);
+                    $estadoPlantillas.removeClass('text-danger').empty()
+                        .append($('<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>'))
+                        .append(document.createTextNode(trans["Cargando plantillas..."] || "Cargando plantillas..."));
+                    try {
+                        const resultado = await $.ajax({
+                            url: APP_URL + '/admin/reda/disputas/informacion-adicional/' + item.id + '/plantillas',
+                            type: 'GET'
+                        });
+                        if (!resultado.success || !Array.isArray(resultado.respuesta)) throw new Error('Respuesta inválida');
+                        plantillas = resultado.respuesta;
+                        $selectorPlantillas.find('option:not(:first)').remove();
+                        plantillas.forEach(plantilla => {
+                            $('<option></option>').val(String(plantilla.id)).text(plantilla.nombre).appendTo($selectorPlantillas);
+                        });
+                        $selectorPlantillas.prop('disabled', !plantillas.length);
+                        $estadoPlantillas.text(plantillas.length ? '' : (trans["No hay textos predefinidos disponibles."] || "No hay textos predefinidos disponibles."));
+                    } catch (error) {
+                        console.error('Error al cargar plantillas de solicitud:', error);
+                        $estadoPlantillas.addClass('text-danger').empty()
+                            .append(document.createTextNode((trans["No se pudieron cargar las plantillas de solicitud."] || "No se pudieron cargar las plantillas de solicitud.") + ' '))
+                            .append($('<button type="button" class="btn btn-link btn-sm p-0"></button>')
+                                .text(trans["Reintentar"] || "Reintentar").on('click', cargarPlantillas));
+                    }
+                };
                 $(elemento).on('hidden.bs.modal', () => {
                     selectorAdjuntos.limpiar();
                     $(`#paso-mediacion-${item.id}`).html(generarOpcionesPasos(item.paso_actual));
@@ -1602,6 +1652,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                     }
                 });
                 modal.show();
+                cargarPlantillas();
             };
 
             $(document).on('click', '.reda-historial-tab', function (evento) {

@@ -1,7 +1,7 @@
 # Registro previo de cambios en curso
 
 - **Fecha:** 7 de diciembre de 2026.
-- **Tarea:** Reemplazar directamente el borrador al elegir una respuesta rápida en el chat administrativo de mediaciones.
-- **Datos:** El ajuste solo modifica la interacción del selector; no cambia consultas ni datos de la base.
-- **Avance:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` aplica la respuesta elegida sin confirmación y mantiene el envío manual.
-- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`. Pendientes compilación y prueba funcional en Vesta.
+- **Tarea:** Reordenar la etiqueta y los campos de solicitud de información adicional, dejando vacía la primera opción del selector.
+- **Estado previo:** Se conservan los cambios sin confirmar de las solicitudes anteriores; no se modifican datos ni consultas.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` coloca «Solicitud», selector inicialmente vacío y campo de texto en ese orden, manteniendo nombres accesibles.
+- **Finalización:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y el manifiesto `subir_archivos_puntuales.sh`; queda pendiente validar en Vesta.
