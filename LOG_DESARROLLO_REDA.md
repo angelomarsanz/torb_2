@@ -2,6 +2,12 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [7 de Diciembre, 2026] - Caja de variables en plantillas de mediación
+- **Solicitud:** Preparar nuevamente los archivos del editor para subir la caja flotante en la creación de respuestas de mediación y solicitudes de información adicional.
+- **Verificación:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` ya muestra el mismo selector de diez variables en los cuatro contextos. `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js` ya inserta las fichas al final, permite arrastrarlas o retirarlas y mover la caja. Se precisaron sus cabeceras; no se alteró la lógica de sustitución ni el filtrado existentes.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. La restauración de pagos descrita en la entrada siguiente seguía pendiente de subida y no está incluida en el nuevo manifiesto; debe recuperarse su lista antes de desplegarla.
+- **Validación:** Sintaxis y formato revisados; pendientes subida, compilación del JavaScript y prueba visual y funcional en Vesta.
+
 ## [7 de Diciembre, 2026] - Restauración de métodos de pago originales
 - **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, vigente. Contiene tres reservas con subtipos históricos, tres mensajes de pago relacionados y una configuración bancaria existente en `gateways.data`. No se modificaron datos ni se ejecutaron migraciones.
 - **Respaldo posterior al reinicio:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-1133.sql`, generado internamente a las 10:32:37. Reservas, detalles, mensajes de pago, mediaciones, solicitudes y cola de adjuntos están vacíos; las 232 fechas conservadas están disponibles y las 37 billeteras tienen saldo cero. La pasarela bancaria sigue activa con datos que deben verificarse. La base no permite comprobar la eliminación física de archivos.

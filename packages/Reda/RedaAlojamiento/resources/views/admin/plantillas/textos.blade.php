@@ -1,4 +1,4 @@
-{{-- Editor de plantillas con fichas de datos de reserva en todos los contextos. --}}
+{{-- Editor de plantillas con panel de datos de reserva también para respuestas y solicitudes de mediación. --}}
 @extends('admin.template')
 
 @section('main')

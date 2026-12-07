@@ -1,5 +1,6 @@
 /**
- * Inserta los datos seleccionados al final y permite moverlos o eliminarlos en el editor.
+ * Inserta al final los datos seleccionados en plantillas de reserva, pago y mediación.
+ * Permite mover la caja flotante y arrastrar o eliminar cada ficha en el editor.
  * Los datos se guardan con los marcadores originales para conservar la sustitución existente.
  */
 (function ($) {
