@@ -2,6 +2,30 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [7 de Diciembre, 2026] - Inserción inmediata de datos en plantillas
+- **Solicitud:** Al elegir un dato, colocarlo directamente al final del texto o al principio si está vacío, sin mostrar una ficha adicional en el panel.
+- **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, generación interna 04:29:23. Las plantillas existentes de reserva y pago contienen marcadores en texto y HTML; mediación no los sustituye automáticamente. No se modificaron datos.
+- **Editor:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js` localiza el final del último bloque, inserta la ficha inmediatamente y reinicia el selector para permitir repetir el mismo dato. Se conservan el arrastre, la eliminación y la representación almacenada.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` elimina la ficha del panel y actualiza la instrucción; `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` retira sus estilos innecesarios y `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. No se ejecutó el script de subida.
+- **Validación:** Sintaxis JavaScript, traducciones JSON y formato de diferencias revisados; pendientes compilación y pruebas de selección, arrastre, eliminación, guardado y reapertura en Vesta.
+
+## [7 de Diciembre, 2026] - Panel compacto y eliminación de datos
+- **Solicitud:** Reducir la ventana flotante, reemplazar el botón de inserción por el arrastre del dato seleccionado y permitir eliminarlo con una «x».
+- **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, generación interna 04:29:23. Las plantillas existentes de reserva y pago conservan sus marcadores; no se modificaron datos ni se alteró el comportamiento de mediación.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` deja una instrucción, el selector y la ficha arrastrable; `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` compacta el panel y estiliza el control de eliminación. `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Editor:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js` genera fichas con «x», permite quitarlas conservando el historial y mantiene la conversión a marcadores originales al guardar. La ficha seleccionada también admite Enter para inserción accesible.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y únicamente el orden de la lista de `subir_archivos_puntuales.sh`; el manifiesto contiene los archivos de esta solicitud. No se ejecutó el script.
+- **Validación:** Sintaxis JavaScript, traducciones JSON, formato y rutas del manifiesto comprobados; pendientes pruebas de arrastre, eliminación, guardado y reapertura en Vesta. Sin compilación local.
+
+## [7 de Diciembre, 2026] - Datos visuales en el editor de plantillas
+- **Solicitud:** Sustituir la lista técnica de variables por una ventana flotante desplazable, con selector e inserción o arrastre de datos en el texto.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, generado internamente el 07-12-2026 a las 04:29:23. `plantillas_textos` incluye marcadores existentes en reserva y pago; también hay respuestas de mediación con marcadores históricos que no se sustituyen automáticamente.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` incorpora el panel en reserva y pago; `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` define su disposición adaptable y fichas; `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Editor:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js` convierte marcadores conocidos en fichas para editar y los restituye al obtener el contenido, permitiendo seleccionar, insertar y arrastrar fichas y mover el panel. Se conserva el formato original de almacenamiento y el comportamiento sin variables automáticas de mediación.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. No se modificaron datos ni se ejecutaron scripts de subida o compilación.
+- **Validación:** Sintaxis JavaScript, traducciones JSON y formato de diferencias revisados; pendientes compilación y pruebas de arrastre, guardado y sustitución en escritorio y móvil en Vesta.
+
 ## [6 de Diciembre, 2026] - Rediseño del panel de usuario
 - **Interfaz:** `resources/js/vistas/dashboard/panelUsuario.js` reorganiza los datos y enlaces existentes del dashboard, conserva los accesos de negocios y añade saludo, enlaces a listados y publicación; `resources/sass/main.scss` aplica tarjetas y distribución responsive usando `--primary-color`. No se inventan cifras de reseñas ni enlaces a tutoriales inexistentes.
 - **Reutilización:** `resources/js/general/navegacionUsuario.js` comparte la barra móvil entre panel y perfil; `perfilUsuario.js` la utiliza sin alterar sus destinos. Se integraron el nuevo script en `webpack.mix.js` y `resources/views/general/main_footer.blade.php` y sus textos en `resources/lang/es.json`.

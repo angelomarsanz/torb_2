@@ -1,4 +1,4 @@
-/* Estilos para el admin con Bootstrap 5.2.3, incluidos plantillas, mediaciones, historial y adjuntos. */
+/* Estilos para el admin con Bootstrap 5.2.3, incluidos el editor de plantillas y su panel flotante. */
 
 .reda-historial-texto {
     white-space: pre-wrap;
@@ -1649,14 +1649,83 @@
 }
 .reda-plantillas-disposicion {
     display: grid;
-    grid-template-columns: minmax(210px, 1fr) minmax(320px, 2fr) minmax(210px, 1fr);
+    grid-template-columns: minmax(210px, 1fr) minmax(320px, 3fr);
     gap: 1rem;
     align-items: start;
 }
 
-.reda-plantillas-variables li {
-    margin-bottom: .65rem;
-    overflow-wrap: anywhere;
+.reda-variables-flotante {
+    position: fixed;
+    z-index: 1050;
+    right: 1rem;
+    bottom: 1rem;
+    width: min(260px, calc(100vw - 2rem));
+    max-height: 75vh;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #d5e5dc;
+    border-radius: .75rem;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .2);
+}
+
+.reda-variables-agarradera {
+    display: flex;
+    justify-content: space-between;
+    padding: .65rem .85rem;
+    font-weight: 600;
+    background: #edf8f1;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+}
+
+.reda-variables-cuerpo {
+    padding: .85rem;
+}
+
+.reda-variable-editor {
+    cursor: grab;
+    touch-action: none;
+}
+
+.reda-variable-editor, .reda-variable-fantasma {
+    display: inline-block;
+    padding: .15rem .5rem;
+    border: 1px solid #198754;
+    border-radius: 1rem;
+    background: #e8f7ee;
+    color: #146c43;
+    font: 600 13px sans-serif;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.reda-variable-fantasma {
+    position: fixed;
+    z-index: 1100;
+    pointer-events: none;
+}
+
+#reda-variables-aviso:empty {
+    display: none;
+}
+
+.reda-variable-quitar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    margin-left: .25rem;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.reda-variable-quitar:hover,
+.reda-variable-quitar:focus {
+    background: #ccebd8;
+    outline: 2px solid #198754;
 }
 
 @media (max-width: 991px) {

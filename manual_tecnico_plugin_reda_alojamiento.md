@@ -165,10 +165,10 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   `mostrar()` verifica la reserva, el índice y el nombre; la ruta exige administrador con permiso `manage_bookings` y entrega el archivo con cabeceras sin caché. La protección de esta ruta no impide acceder directamente a una URL pública conocida.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php`
-  Vista adaptable con enlaces a los tres grupos independientes, listado paginado, selección y edición de opciones, orden y referencia de variables para reserva y pago. El grupo de mediación informa que no hay variables automáticas y que las respuestas se envían como texto plano.
+  Vista adaptable con enlaces a los tres grupos independientes, listado paginado, selección y edición de opciones y orden. En reserva y pago presenta un panel flotante compacto con instrucciones y selector; el dato elegido aparece directamente en el texto. En mediación informa que no hay variables automáticas y que las respuestas se envían como texto plano.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js`
-  `iniciarEditor()` configura CKEditor con negritas, cursivas, listas y alineación. El archivo gestiona confirmación de eliminación y espera al navegar o enviar.
+  `iniciarEditor()` configura CKEditor con formato y estilos administrativos. `crearFicha()` crea una ficha legible con control de eliminación; `mostrarVariables()` transforma los marcadores reconocidos al cargar y `guardarVariables()` restituye los marcadores originales al obtener el contenido, sin guardar la «x» ni modificar el reemplazo del servidor. Al seleccionar un dato, `rangoAlFinal()` localiza el final del último bloque editable y `colocarVariable()` inserta allí la ficha; el selector se reinicia para permitir repetir el dato. `rangoEnPunto()` e `iniciarArrastre()` permiten moverla con ratón o tacto. `quitarVariable()` elimina la ficha elegida y conserva el historial de deshacer; la «x» también admite teclado. `moverPanel()` mantiene la ventana visible y permite moverla con su título o las flechas del teclado. El archivo conserva la confirmación de eliminación y espera al navegar o enviar. La transformación solo se habilita en reserva y pago: las respuestas de mediación no sustituyen variables automáticamente.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/general/menus/menuLateralAdmin.js`
   `menuLateralAdmin()` transforma el acceso autorizado a correos en «Plantillas» con «Correos» y «Textos», conservando la URL original y el estado activo. Importa el SVG de documentos y utiliza la ruta del recurso generado por Laravel Mix como máscara, para heredar el color del enlace.
@@ -193,10 +193,10 @@ Transferencia y pago móvil reutilizan el procesador bancario y el ID de pasarel
   En `boot()` registra `DisputaHistorialObserver` sobre el modelo `Disputa`, además de los observadores y servicios existentes.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` y `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
-  Definen respectivamente la distribución adaptable del editor, la máscara del ícono de plantillas, el campo multilínea y los saltos del chat administrativo; y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
+  Definen respectivamente la distribución adaptable del editor, el panel flotante compacto y las fichas de datos con su control de eliminación, la máscara del ícono de plantillas, el campo multilínea y los saltos del chat administrativo; y el ajuste de saltos y palabras del mensaje en inbox. El segundo es el SCSS frontend realmente compilado en este proyecto.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
-  Agrega los textos en español de la interfaz, las respuestas de mediación y los errores de plantillas y pago.
+  Agrega los textos en español de la interfaz, el panel de datos de las plantillas, las respuestas de mediación y los errores de plantillas y pago.
 
 ### `webpack.mix.js`
   Integra el nuevo JavaScript administrativo en la compilación del plugin. La migración, compilación y pruebas funcionales se realizan exclusivamente en Vesta.

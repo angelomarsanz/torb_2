@@ -1,8 +1,8 @@
-{{-- Editor de opciones independientes para reserva, pago y mediación; se envían en texto plano. --}}
+{{-- Editor de plantillas con inserción de datos al final, arrastre y eliminación. --}}
 @extends('admin.template')
 
 @section('main')
-<div class="content-wrapper" id="plantillas-textos">
+<div class="content-wrapper" id="plantillas-textos" data-estilos-editor="{{ asset('public/css/reda/admin/general/reda-admin-general-main.min.css') }}?v={{ time() }}">
     <section class="content-header">
         <h1>{{ __('Plantillas de textos') }}</h1>
     </section>
@@ -65,30 +65,32 @@
                     @endif
                 </div>
             </main>
-            <aside class="card reda-plantillas-variables">
-                <div class="card-body">
-                    <h2 class="h5">{{ __('Variables disponibles') }}</h2>
-                    @if ($contexto === \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION)
-                    <p class="text-muted small">{{ __('Las respuestas de mediación no usan variables automáticas.') }}</p>
-                    @else
-                    <p class="text-muted small">{{ __('Copie las variables en el texto; se sustituirán con los datos de la reserva.') }}</p>
-                    <ul class="list-unstyled mb-0">
-                        <li><code>{anfitrion}</code> — {{ __('Nombre del anfitrión') }}</li>
-                        <li><code>{huesped}</code> — {{ __('Nombre del huésped') }}</li>
-                        <li><code>{alojamiento}</code> — {{ __('Alojamiento') }}</li>
-                        <li><code>{llegada}</code> — {{ __('Fecha de llegada') }}</li>
-                        <li><code>{salida}</code> — {{ __('Fecha de salida') }}</li>
-                        <li><code>{adultos}</code> — {{ __('Adultos') }}</li>
-                        <li><code>{ninos}</code> — {{ __('Niños') }}</li>
-                        <li><code>{total_personas}</code> — {{ __('Total de personas') }}</li>
-                        <li><code>{pais}</code> — {{ __('País') }}</li>
-                        <li><code>{metodo_pago}</code> — {{ __('Método de pago') }}</li>
-                    </ul>
-                    <p class="text-muted small mt-3">{{ __('El país y el método de pago se muestran como no seleccionados cuando no están disponibles.') }}</p>
-                    @endif
-                </div>
-            </aside>
         </div>
+        @if ($contexto !== \Reda\RedaAlojamiento\Models\PlantillaTexto::CONTEXTO_MEDIACION)
+        <aside class="reda-variables-flotante" aria-labelledby="reda-variables-titulo">
+            <div class="reda-variables-agarradera" id="reda-variables-titulo" tabindex="0" aria-label="{{ __('Mover ventana de datos con las flechas') }}">{{ __('Datos de la reserva') }} <span aria-hidden="true">⋮⋮</span></div>
+            <div class="reda-variables-cuerpo">
+                <p class="small text-muted mb-2">{{ __('Seleccione un dato para añadirlo al final del texto. Después puede moverlo o eliminarlo.') }}</p>
+                <label class="visually-hidden" for="reda-variable-seleccion">{{ __('Seleccione un dato') }}</label>
+                <select class="form-select" id="reda-variable-seleccion" disabled>
+                    <option value="">{{ __('Seleccione un dato') }}</option>
+                    <option value="{anfitrion}">{{ __('Nombre del anfitrión') }}</option>
+                    <option value="{huesped}">{{ __('Nombre del huésped') }}</option>
+                    <option value="{alojamiento}">{{ __('Alojamiento') }}</option>
+                    <option value="{llegada}">{{ __('Fecha de llegada') }}</option>
+                    <option value="{salida}">{{ __('Fecha de salida') }}</option>
+                    <option value="{adultos}">{{ __('Adultos') }}</option>
+                    <option value="{ninos}">{{ __('Niños') }}</option>
+                    <option value="{total_personas}">{{ __('Total de personas') }}</option>
+                    <option value="{pais}">{{ __('País') }}</option>
+                    <option value="{metodo_pago}">{{ __('Método de pago') }}</option>
+                </select>
+                <p class="small text-danger mt-2 mb-0" id="reda-variables-aviso" role="status"></p>
+            </div>
+        </aside>
+        @else
+        <p class="text-muted small mt-3">{{ __('Las respuestas de mediación no usan variables automáticas.') }}</p>
+        @endif
     </section>
 </div>
 @endsection
