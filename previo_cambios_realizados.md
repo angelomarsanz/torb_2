@@ -1,5 +1,16 @@
 # Registro previo de cambios en curso
 
+- **Nueva tarea:** convertir las pestañas compartidas del perfil en navegación horizontal móvil sin cambiar sus enlaces.
+- **Avance:** `perfilUsuario.js` prepara las pestañas en las cuatro páginas y procura dejar visible la activa; `main.scss` aplica desplazamiento táctil, barra e indicación; `main_footer.blade.php` carga el script en las cuatro rutas y `es.json` aporta el texto. Actualizados el manual técnico y el log. El script de subida ya contiene los archivos necesarios y no se modificó.
+- **Verificación:** VS Code no informó errores en JS, SCSS ni Blade; la clave nueva de traducción aparece una sola vez. Pendiente compilar en Vesta y comprobar las cuatro pantallas en móvil, sus enlaces y el desplazamiento con teclado.
+
+- **Tarea en curso:** rediseño responsive del perfil de usuario en `torb_2`, con base visual reutilizable.
+- **Color:** se utilizará `--primary-color` existente (`#1dbf73`); no se identificó una configuración dinámica en el administrador.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js`, la base visual en `packages/Reda/RedaAlojamiento/resources/sass/main.scss`, los textos en `packages/Reda/RedaAlojamiento/resources/lang/es.json` y la entrada de `webpack.mix.js` fueron aceptados. Se añadió la carga exclusiva del perfil en `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`, pendiente de revisión.
+- **Avance adicional:** `perfilUsuario.js` marca el contenedor existente y añade accesos móviles que reutilizan los enlaces y modal existentes; `main.scss` adapta únicamente el menú lateral del perfil, la barra móvil y los tres selectores de nacimiento. `es.json` incorpora los textos necesarios.
+- **Documentación:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md` y `LOG_DESARROLLO_REDA.md`; no se modificaron los scripts de subida.
+- **Verificación:** sin errores reportados por VS Code en JS, SCSS, Blade o webpack; `es.json` presenta claves duplicadas preexistentes. Compilación y pruebas funcionales y visuales pendientes en Vesta.
+
 - **Fecha:** 6 de diciembre de 2026.
 - **Tarea:** Adaptar a `torb_2` el rediseño de la ficha de propiedad (`properties/{slug}`) hecho en `dev-app`, sin romper el modal de reserva del plugin.
 - **Respaldo de BD:** no aplica (solo vista, CSS y JS).

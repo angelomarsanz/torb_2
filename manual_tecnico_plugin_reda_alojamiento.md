@@ -4,6 +4,23 @@
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.
 
+## Presentación del perfil del usuario
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js`
+    `organizarNavegacionPerfil()` adapta las pestañas originales en las cuatro pantallas del perfil: añade iconos, identifica la pestaña activa, incorpora una indicación traducida para deslizar y procura que la opción activa quede visible en móvil. `organizarPerfilUsuario()` mejora la presentación del formulario original: añade encabezado con avatar y enlace a Fotos, título de información personal y asociaciones de etiquetas. En móvil crea accesos a destinos ya existentes y abre el menú original con «Más». No sustituye el formulario, sus identificadores, validaciones, rutas ni la carga de fotografías. Si faltan los elementos necesarios registra el problema en la consola.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
+    Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; en móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-perfil-usuario` adapta los campos existentes. Los estilos del menú lateral y la barra móvil se limitan a la página marcada por el script. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
+
+### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
+    Carga el script en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`; únicamente la primera contiene el formulario de datos personales.
+
+### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
+    Incluye los textos del encabezado, la navegación y la indicación para deslizar las pestañas del perfil.
+
+### `webpack.mix.js`
+    Incorpora el script del perfil a la compilación del plugin.
+
 ## Presentación de pagos del usuario
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js`

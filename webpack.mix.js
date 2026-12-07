@@ -71,6 +71,8 @@ if (buildAlojamiento) {
     // Js dashboard usuario
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/pagosUsuario.js',
         'public/js/reda/vistas/dashboard/pagosUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js',
+        'public/js/reda/vistas/dashboard/perfilUsuario.min.js');
 
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/createExperiencias.js',
         'public/js/reda/vistas/experiencia/createExperiencias.min.js');

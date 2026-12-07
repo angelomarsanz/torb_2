@@ -2,6 +2,24 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [6 de Diciembre, 2026] - Pestañas móviles del perfil
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` convierte las pestañas existentes en una fila con desplazamiento táctil, barra visible, ajuste de posición e indicación para deslizar en pantallas menores de 768 px. No cambia los enlaces.
+- **Integración:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` prepara la navegación y acerca a la vista la pestaña activa; `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php` lo carga en perfil, fotos, verificación y contraseña; `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade la indicación.
+- **Documentación y subida:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro. `subir_archivos_puntuales.sh` ya contiene los cuatro archivos de aplicación y los documentos indicados; no se ha modificado ni ejecutado.
+- **Validación:** VS Code no informó errores en JS, SCSS ni Blade; la clave nueva de traducción aparece una sola vez. Pendiente compilar en Vesta y comprobar visualmente y con teclado las cuatro pantallas y sus enlaces.
+
+---
+
+## [6 de Diciembre, 2026] - Rediseño del perfil del usuario
+- **Alcance:** se conserva `resources/views/users/profile.blade.php`, el formulario existente, sus rutas, validaciones y la pantalla de fotografías; no se ha creado un perfil alternativo ni se ha modificado la lógica de negocio.
+- **Interfaz:** nuevo `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` prepara el encabezado, pestañas y accesos móviles mediante los elementos y destinos existentes. `packages/Reda/RedaAlojamiento/resources/sass/main.scss` incorpora variables y estilos reutilizables limitados al perfil y adapta el menú lateral, los controles y la barra móvil.
+- **Color:** se usa `--primary-color` (`#1dbf73`) del CSS global, con variantes mediante `color-mix`; no se identificó un ajuste dinámico en administración. Sin `color-mix` se aplican tonos neutros.
+- **Integración:** `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php` carga el script solo en `users/profile`; `webpack.mix.js` lo compila y `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade los textos.
+- **Documentación:** actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md`, `previo_cambios_realizados.md` y este registro. Los scripts de subida no se modificaron ni ejecutaron.
+- **Validación y pendientes:** VS Code no informó errores en JS, SCSS, Blade o webpack; el archivo de traducciones ya contiene claves duplicadas ajenas a esta modificación. No se compiló ni se realizaron pruebas visuales o funcionales. En Vesta deben comprobarse 360, 390, 768, 1024 y 1440 px, la consola, los enlaces, fotografía, validaciones, envío y la apariencia del resto de páginas.
+
+---
+
 ## [6 de Diciembre, 2026] - Adaptación del rediseño de la ficha de propiedad desde dev-app
 - **Respaldo:** no aplica; no se consultan ni modifican datos.
 - **Hallazgos:** `dev-app/resources/views/property/single.blade.php` (938 líneas) reemplaza al original (1952, con bloques duplicados de escritorio y móvil); su CSS está en `dev-app/public/css/style.css` líneas 1244–1830. Los scripts finales de la vista son idénticos. El plugin depende de la estructura antigua: `propiedad_detalle.js` (usa `#booking-price`, `#booking-banner .row > .text-white`, `#daterange-btn` y `#number_of_guests.closest('.row')`, y mueve `#booking_form` al modal) y `chat-injection.js` (busca el `h2` «About the Host» dentro de `.mt-5`). Con el marcado de `dev-app` sin ajustar, el modal no mostraba Adultos/Niños y no se inyectaba «Enviar mensaje» (el formulario lateral de `dev-app` era el que chocaba con las funciones del modal).
