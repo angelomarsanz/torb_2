@@ -4,7 +4,6 @@
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
 
 use App\Models\Bookings;
-use App\Models\BookingDetails;
 use App\Models\Messages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,11 +19,13 @@ use Throwable;
 
 class PasarelaPagoController extends GatewayController
 {
-    /** Valida la transferencia, registra el comprobante y conserva la nota al fallar el procesador. */
+    /** Exige seleccionar nuevamente los pagos antiguos de prueba y valida los comprobantes bancarios. */
     public function makePayment(Request $solicitud)
     {
         if (session()->has('reda_metodo_pago_demo')) {
-            abort_unless(RedaPaymentController::pagosDemostracionHabilitados(), 403);
+            return redirect(url('payments/book', session('payment_property_id')))
+                ->with('alert-class', 'alert-danger')
+                ->with('message', __('Los métodos de pago han cambiado. Seleccione nuevamente un método de pago.'));
         }
         if (session('payment_method') === 'directbanktransfer') {
             $reglas = [
@@ -32,9 +33,6 @@ class PasarelaPagoController extends GatewayController
                 'attachment' => ['required', 'array', 'min:1'],
                 'attachment.*' => ['required', 'image'],
             ];
-            if (session()->has('reda_metodo_pago_demo')) {
-                $reglas['reda_acepto_demostracion'] = ['required', 'accepted'];
-            }
             $solicitud->validate($reglas);
             GatewayHandler::registerMethodProcessor('directbanktransfer', ProcesadorTransferenciaPrivada::class);
         }
@@ -43,14 +41,13 @@ class PasarelaPagoController extends GatewayController
             && session('alert-class') === 'alert-danger'
             && $respuesta instanceof \Illuminate\Http\RedirectResponse) {
             Log::error('La pasarela bancaria devolvió un error al procesar el comprobante.');
-            $respuesta->withInput($solicitud->only(['note', 'reda_acepto_demostracion']));
+            $respuesta->withInput($solicitud->only(['note']));
         }
         return $respuesta;
     }
 
     /**
      * Conserva el contexto que el núcleo elimina, registra el mensaje y restaura la sesión si falla la transacción.
-     * Registra el método de demostración en el detalle de la reserva dentro de la misma transacción.
      * En el éxito mantiene la limpieza de sesión del núcleo y no altera otras pasarelas.
      */
     public function getAllData($respuesta)
@@ -76,14 +73,8 @@ class PasarelaPagoController extends GatewayController
         ]);
         $idPropiedad = $datosPago['payment_property_id'] ?? null;
         $idReserva = $datosPago['payment_booking_id'] ?? null;
-        $metodoDemo = session('reda_metodo_pago_demo');
-        if ($metodoDemo !== null && (!RedaPaymentController::pagosDemostracionHabilitados()
-            || !in_array($metodoDemo, ['transferencia', 'pago_movil'], true))) {
-            throw new RuntimeException(__('El método de pago de demostración no está disponible.'));
-        }
-
         try {
-            $codigo = DB::transaction(function () use ($respuesta, $texto, $comprobantes, $idPropiedad, $idReserva, $metodoDemo) {
+            $codigo = DB::transaction(function () use ($respuesta, $texto, $comprobantes, $idPropiedad, $idReserva) {
                 // La columna original solo admite 191 caracteres; el mensaje completo vive en el plugin.
                 $respuesta->note = mb_substr($texto, 0, 191);
                 $codigo = parent::getAllData($respuesta);
@@ -94,15 +85,6 @@ class PasarelaPagoController extends GatewayController
                     $consulta->whereKey($idReserva);
                 }
                 $reserva = $consulta->sole();
-
-                if ($metodoDemo !== null) {
-                    $detalle = BookingDetails::where('booking_id', $reserva->id)
-                        ->where('field', 'reda_metodo_pago_demo')->first() ?? new BookingDetails();
-                    $detalle->booking_id = $reserva->id;
-                    $detalle->field = 'reda_metodo_pago_demo';
-                    $detalle->value = $metodoDemo;
-                    $detalle->save();
-                }
 
                 $mensaje = new Messages();
                 $mensaje->property_id = $reserva->property_id;
@@ -123,7 +105,6 @@ class PasarelaPagoController extends GatewayController
                 ]);
                 return $codigo;
             });
-            session()->forget('reda_metodo_pago_demo');
             return $codigo;
         } catch (Throwable $error) {
             session()->put($datosPago);

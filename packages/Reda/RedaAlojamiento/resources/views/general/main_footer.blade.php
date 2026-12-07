@@ -21,11 +21,6 @@
         adultos: {{ (int) (Session::get('payment_adultos') ?? (Session::get('reda_payment_data.adultos') ?? (Session::get('payment_number_of_guests') ?? 1))) }},
         ninos: {{ (int) (Session::get('payment_ninos') ?? (Session::get('reda_payment_data.ninos') ?? 0)) }}
     };
-    window.RedaPagosDemostracion = {
-        habilitado: @json(\Reda\RedaAlojamiento\Http\Controllers\General\RedaPaymentController::pagosDemostracionHabilitados()),
-        metodo: @json(session('payment_method') === 'directbanktransfer' ? session('reda_metodo_pago_demo') : null),
-        aceptacion: @json((string) old('reda_acepto_demostracion') === '1')
-    };
 </script>
 
 @if (request()->routeIs('gateway.pay') && session('payment_method') === 'directbanktransfer'
