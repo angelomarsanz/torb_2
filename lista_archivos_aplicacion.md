@@ -25,6 +25,7 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     public/js/map-search.min.js
     resources/views/admin/api_credentials.blade.php
     resources/views/home/home.blade.php
+    resources/views/property/single.blade.php
     resources/views/booking/my_bookings.blade.php
     public/css/style.css
     public/css/style.min.css

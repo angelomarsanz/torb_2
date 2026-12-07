@@ -2304,6 +2304,45 @@
     }
 }
 
+/* Rediseño de la ficha de propiedad: el resumen toma el aspecto de la tarjeta lateral (.sp-booking-card) */
+.sp-booking-card.reda-resumen-reserva-tarjeta {
+    border: 1px solid var(--border-soft, #ebebeb);
+    border-radius: var(--radius-card, 12px);
+    box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05));
+
+    .reda-resumen-reserva-precio {
+        color: var(--text-dark, #222325);
+        font-size: 2.4rem;
+        font-weight: 800;
+    }
+
+    // Botón de reserva de la tarjeta: mismo flujo que el botón flotante
+    .reda-resumen-reserva-cta {
+        margin-top: 20px;
+        color: #fff !important;
+        text-align: center;
+        text-decoration: none !important;
+        cursor: pointer;
+    }
+}
+
+// En escritorio la tarjeta lateral (fija al hacer scroll) ya trae el botón: se oculta el flotante
+@media (min-width: 992px) {
+    body:has(.sp-booking-card .reda-resumen-reserva-cta) .reda-btn-flotante-reserva {
+        display: none;
+    }
+}
+
+// Botón «Enviar mensaje» dentro de la tarjeta del anfitrión del rediseño
+.sp-host-card .reda-chat-btn-relocated {
+    margin-top: 14px !important;
+    padding-bottom: 0;
+
+    @media (max-width: 991px) {
+        justify-content: center !important;
+    }
+}
+
 .reda-mediation-box {
     border: 1px solid #dee2e6;
     border-radius: 0.5rem;

@@ -2,6 +2,16 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [6 de Diciembre, 2026] - Adaptación del rediseño de la ficha de propiedad desde dev-app
+- **Respaldo:** no aplica; no se consultan ni modifican datos.
+- **Hallazgos:** `dev-app/resources/views/property/single.blade.php` (938 líneas) reemplaza al original (1952, con bloques duplicados de escritorio y móvil); su CSS está en `dev-app/public/css/style.css` líneas 1244–1830. Los scripts finales de la vista son idénticos. El plugin depende de la estructura antigua: `propiedad_detalle.js` (usa `#booking-price`, `#booking-banner .row > .text-white`, `#daterange-btn` y `#number_of_guests.closest('.row')`, y mueve `#booking_form` al modal) y `chat-injection.js` (busca el `h2` «About the Host» dentro de `.mt-5`). Con el marcado de `dev-app` sin ajustar, el modal no mostraba Adultos/Niños y no se inyectaba «Enviar mensaje» (el formulario lateral de `dev-app` era el que chocaba con las funciones del modal).
+- **Archivos modificados (sistema principal):** `resources/views/property/single.blade.php`, `public/css/style.css` y `public/css/style.min.css`. **Plugin:** `resources/js/vistas/frontend/propiedad_detalle.js`, `resources/js/chat-injection.js` y `resources/sass/main.scss`. Más `lista_archivos_aplicacion.md`, manual técnico, `subir_archivos_puntuales.sh` y este registro.
+- **Decisiones:** (1) El formulario sigue siendo uno solo (`#booking_form`) y lo gestiona el modal del plugin; el sidebar solo muestra el resumen y el botón de reserva. (2) Se conservan todos los ids del core. (3) «Guardar» pasa al título para que `reserve-injection.js` no considere la tarjeta lateral una tarjeta de propiedad. (4) El plugin sigue aceptando el marcado antiguo. (5) En escritorio, con el botón dentro de la tarjeta lateral se oculta el botón flotante. (6) Sigue sin traerse el apartado «Search results» del CSS ni `search/view.blade.php`.
+- **Validación (sin compilar el proyecto):** el Blade se compiló con el compilador real de Laravel y se renderizó con datos simulados (sin ids duplicados); SCSS y los dos JS compilan; 38 comprobaciones en jsdom con Bootstrap 4.5, Flatpickr y los bundles del plugin (resumen y precio, CTA, apertura del modal, formulario movido al modal, filas de fechas y de Adultos/Niños inyectadas, sincronización de huéspedes y fechas ISO, «Ver reserva», propiedad propia sin botones y botón de chat); con los JS anteriores esas comprobaciones fallan; 6 comprobaciones de compatibilidad con la vista original. No se probó con datos reales ni visualmente en el navegador.
+- **Pendiente en Vesta:** `./subir_archivos_puntuales.sh`, `./compilar.sh` (Reda Alojamiento) para regenerar `propiedad_detalle.min.js`, `reda-general-main.min.js` y los estilos, y recargar con Ctrl+F5. Probar una propiedad ajena (modal de reserva con fechas, Adultos/Niños, precio y envío), una propia y una con reserva activa, en escritorio y celular.
+
+---
+
 ## [6 de Diciembre, 2026] - KYC: casilla de aceptación del formulario manual
 - **Respaldo:** no aplica; no se consultan ni modifican datos.
 - **Problema:** en el modal de envío manual la casilla "Acepto que Torbian trate mis datos…" se veía encima de la primera palabra.

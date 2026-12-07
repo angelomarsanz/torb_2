@@ -37,6 +37,24 @@ Archivos del proyecto original modificados (fuera del plugin) para que el mapa d
 ### `app/Http/Controllers/UserController.php`
     Se restaura `use App\DataTables\TransactionDataTable;`, que se perdió al reorganizar los `use` del archivo. Sin él, `users/transaction-history` devolvía un error 500 porque Laravel no podía resolver el parámetro `TransactionDataTable $dataTable` de `transactionHistory()`.
 
+## Rediseño de la ficha de propiedad (estilo Airbnb)
+Archivos del proyecto original modificados (fuera del plugin), llevados desde el trabajo hecho en `dev-app`, más los ajustes del plugin para que el modal de reserva siga funcionando.
+
+### `resources/views/property/single.blade.php`
+    Vista de la ficha (`properties/{slug}`) con el marcado del rediseño: galería (1 imagen grande y 4 pequeñas en escritorio, carrusel con scroll-snap en móvil), título con calificación, ubicación y capacidad, secciones del alojamiento unificadas (sin los bloques duplicados de escritorio y móvil), reseñas en tarjetas, mapa, anfitrión y alojamientos similares con las tarjetas del home. Los scripts finales y los modales de comodidades no cambian. Diferencias respecto a `dev-app` para no romper el plugin: (1) el sidebar mantiene `#booking-price` y `#booking-banner` (el precio está en `.sp-price-amount`), que usa `propiedad_detalle.js` para ocultar el bloque y llevar `#booking_form` al modal `#modalReservar`; (2) el botón «Guardar» está junto al título y no dentro de la tarjeta lateral, para que `reserve-injection.js` no trate esa tarjeta como una tarjeta de propiedad; (3) la tarjeta lateral es `.sp-booking-card` (no `.card`). Se conservan todos los identificadores del core (`booking_form`, `startDate`, `endDate`, `number_of_guests`, `daterange-btn`, `book_it`, `save_btn`, `price_table`, etc.).
+
+### `public/css/style.css` y `public/css/style.min.css`
+    Se agrega el apartado «SINGLE PROPERTY REDESIGN» de `dev-app` (líneas 1244–1830) con las clases `sp-*`, más un bloque «Ajustes de integración con el plugin» (fila del título con el botón Guardar y alineación de las filas que el plugin inyecta en el modal). Sigue sin incluirse el apartado «Search results». El `.min.css` se regenera con `clean-css`.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/propiedad_detalle.js`
+    Admite la tarjeta `.sp-booking-card` además de `.card` (`config.sidebarCardSelector`), lee el precio de `.sp-price-amount` (con respaldo al selector antiguo) y localiza la fila original de huéspedes con `.closest('.row, .sp-field-row')`; sin ese cambio el modal no mostraba Adultos/Niños con el marcado nuevo. En el rediseño agrega a la tarjeta de resumen un botón `.reda-resumen-reserva-cta` que reutiliza el mismo flujo de `#trigger-modal-reserva` (`ejecutarAperturaSegura()`), y cambia a «Ver reserva» cuando ya existe una reserva activa.
+
+### `packages/Reda/RedaAlojamiento/resources/js/chat-injection.js`
+    Reconoce la sección del anfitrión del rediseño (`.sp-full-section`): como ya está debajo del mapa no la reubica ni la envuelve; solo inyecta el botón «Enviar mensaje» en `.sp-host-info`. Con el diseño original conserva el comportamiento anterior.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
+    El resumen de reserva toma el aspecto de la tarjeta lateral (`.sp-booking-card.reda-resumen-reserva-tarjeta`), estilo del botón de la tarjeta, ocultamiento del botón flotante en escritorio cuando existe el botón de la tarjeta (`:has()`) y ajuste del botón de chat dentro de `.sp-host-card`.
+
 ## Rediseño del home (estilo Airbnb)
 Archivos del proyecto original modificados (fuera del plugin), llevados desde el trabajo hecho en `dev-app`.
 

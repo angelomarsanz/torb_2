@@ -1247,3 +1247,613 @@ progress::-webkit-progress-bar { background: rgb(180, 180, 184); }
 .static a { text-decoration: underline; }
 .g-recaptcha { transform: scale(1.17) !important; -webkit-transform: scale(1.17) !important; transform-origin: 0 0 !important; -webkit-transform-origin: 0 0 !important; }
 
+/* ==========================================================================
+   SINGLE PROPERTY REDESIGN (estilo Airbnb)
+   Se integra al final de style.css. Reutiliza tokens ya definidos.
+   ========================================================================== */
+
+/* Fixes heredados del antiguo single-property.css */
+b, strong { font-weight: 700 !important; }
+.btn-outline-danger:hover { background: #dc3545 !important; }
+
+/* ---------- 1. HERO / GALERÍA ---------- */
+.sp-hero {
+	padding-top: 8.5rem;
+	margin-bottom: 1rem;
+}
+.sp-gallery {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	border-radius: var(--radius-card);
+	overflow: hidden;
+}
+.sp-gallery-main {
+	height: 420px;
+	background-size: cover;
+	background-position: center;
+	cursor: pointer;
+	transition: filter .2s;
+}
+.sp-gallery-main:hover { filter: brightness(.95); }
+.sp-gallery-side {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-template-rows: 1fr 1fr;
+	gap: 8px;
+}
+.sp-gallery-thumb {
+	background-size: cover;
+	background-position: center;
+	cursor: pointer;
+	position: relative;
+	transition: filter .2s;
+	border-radius: 4px;
+}
+.sp-gallery-thumb:hover { filter: brightness(.92); }
+.sp-gallery-thumb--empty { background: var(--bg-soft); cursor: default; }
+.sp-gallery-more {
+	position: absolute;
+	bottom: 10px;
+	right: 10px;
+	background: rgba(0,0,0,.6);
+	color: #fff;
+	padding: .4rem .8rem;
+	border-radius: var(--radius-pill);
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+/* Galería móvil (carrusel scroll-snap) */
+.sp-gallery-mobile {
+	position: relative;
+	border-radius: var(--radius-card);
+	overflow: hidden;
+}
+.sp-gallery-mobile-track {
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	-webkit-overflow-scrolling: touch;
+	gap: 6px;
+}
+.sp-gallery-mobile-track::-webkit-scrollbar { display: none; }
+.sp-gallery-mobile-item {
+	flex: 0 0 88%;
+	height: 300px;
+	background-size: cover;
+	background-position: center;
+	scroll-snap-align: start;
+	border-radius: var(--radius-card);
+	cursor: pointer;
+}
+.sp-gallery-counter {
+	position: absolute;
+	bottom: 12px;
+	right: 12px;
+	background: rgba(0,0,0,.65);
+	color: #fff;
+	padding: .4rem .9rem;
+	border-radius: var(--radius-pill);
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+/* ---------- CONTENEDOR 2 COLUMNAS ---------- */
+.sp-body { padding-top: 1rem; }
+
+/* ---------- 2. TÍTULO + META ---------- */
+.sp-title-block {
+	padding: 1rem 0 1.5rem;
+}
+.sp-title {
+	font-size: 2.8rem;
+	font-weight: 800;
+	color: var(--text-dark);
+	line-height: 1.2;
+	margin-bottom: 1rem;
+}
+.sp-title-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	font-size: 1.4rem;
+	color: var(--text-dark);
+	margin-bottom: 1.6rem;
+}
+.sp-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+.sp-meta-dot { color: var(--text-muted); }
+.sp-meta-muted { color: var(--text-muted); }
+.sp-star { color: var(--primary-color); }
+
+/* Iconos de capacidad (modernos) */
+.sp-capacity-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px;
+	margin-top: 1rem;
+}
+.sp-capacity-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 16px;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-card);
+	font-size: 1.4rem;
+	color: var(--text-dark);
+	background: #fff;
+}
+.sp-capacity-item i {
+	font-size: 20px;
+	color: var(--primary-color);
+}
+
+.sp-divider {
+	border: 0;
+	border-top: 1px solid var(--border-soft);
+	margin: 2rem 0;
+}
+
+/* ---------- 3. SECCIONES DEL ALOJAMIENTO ---------- */
+.sp-section { margin-bottom: 3rem; }
+.sp-section-title {
+	font-size: 2rem;
+	font-weight: 700;
+	color: var(--text-dark);
+	margin-bottom: 1.2rem;
+}
+.sp-section-title--lg { font-size: 2.4rem; }
+.sp-section-subtitle {
+	color: var(--text-muted);
+	font-size: 1.4rem;
+	margin-bottom: 2rem;
+}
+.sp-subtitle {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--text-dark);
+	margin: 1.6rem 0 .6rem;
+}
+.sp-text { color: #444; line-height: 1.7; font-size: 1.5rem; }
+.sp-text-muted { color: var(--text-muted); font-size: 1.4rem; }
+
+.sp-grid-2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px 32px;
+}
+.sp-info-row {
+	font-size: 1.4rem;
+	color: var(--text-dark);
+	padding: .4rem 0;
+}
+.sp-info-row strong { color: var(--text-dark); margin-right: 4px; }
+
+/* Amenities grid */
+.sp-amenities-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 24px;
+	margin-top: 1rem;
+}
+.sp-amenity {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 1.4rem;
+	color: var(--text-dark);
+	padding: .6rem 0;
+}
+.sp-amenity-icon {
+	font-size: 22px;
+	color: var(--text-dark);
+	min-width: 24px;
+	text-align: center;
+}
+
+.sp-more-link {
+	color: var(--primary-color);
+	font-weight: 700;
+	text-decoration: underline;
+	margin-top: 1rem;
+	display: inline-block;
+}
+
+.sp-btn-outline {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 1rem 1.8rem;
+	border: 1px solid var(--text-dark);
+	border-radius: var(--radius-card);
+	background: #fff;
+	color: var(--text-dark);
+	font-weight: 600;
+	font-size: 1.3rem;
+	transition: background .15s;
+}
+.sp-btn-outline:hover {
+	background: var(--bg-soft);
+	color: var(--text-dark) !important;
+}
+
+/* ---------- SIDEBAR DE RESERVA ---------- */
+.sp-booking-sticky {
+	position: sticky;
+	top: 90px;
+	margin-top: 1rem;
+}
+.sp-booking-card {
+	background: #fff;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-card);
+	box-shadow: var(--shadow-card);
+	padding: 2rem;
+}
+.sp-booking-price {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 1.6rem;
+	padding-bottom: 1.2rem;
+	border-bottom: 1px solid var(--border-soft);
+}
+.sp-price-amount {
+	font-size: 2.4rem;
+	font-weight: 800;
+	color: var(--text-dark);
+}
+.sp-price-unit {
+	font-size: 1.4rem;
+	color: var(--text-muted);
+}
+
+.sp-booking-fields { margin-bottom: 1rem; }
+.sp-field-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+.sp-field-row--single { grid-template-columns: 1fr; }
+.sp-field label {
+	display: block;
+	font-size: 1.2rem;
+	font-weight: 600;
+	color: var(--text-dark);
+	margin-bottom: 4px;
+	text-transform: uppercase;
+	letter-spacing: .3px;
+}
+.sp-field .form-control {
+	border-radius: var(--radius-card);
+	height: 44px;
+	font-size: 1.3rem;
+	border: 1px solid var(--border-soft);
+}
+.sp-field .form-control:focus {
+	border-color: var(--primary-color);
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(29,191,115,.15);
+}
+
+/* Tabla de desglose */
+.sp-price-table {
+	width: 100%;
+	font-size: 1.3rem;
+	margin: 1rem 0;
+	border-collapse: collapse;
+}
+.sp-price-table td {
+	padding: .6rem 0;
+	border: 0;
+	color: var(--text-dark);
+	vertical-align: middle;
+}
+.sp-price-table tr + tr td {
+	border-top: 1px solid var(--border-soft);
+}
+.sp-price-table .sp-total-row td {
+	font-size: 1.5rem;
+	padding-top: 1rem;
+	border-top: 2px solid var(--text-dark);
+}
+.sp-info-icon { color: var(--primary-color); cursor: help; }
+
+.sp-loader { text-align: center; padding: 1rem 0; }
+
+.sp-btn-primary {
+	display: block;
+	width: 100%;
+	padding: 1.4rem;
+	background: var(--primary-color);
+	color: #fff;
+	font-weight: 700;
+	font-size: 1.5rem;
+	border: 0;
+	border-radius: var(--radius-card);
+	transition: opacity .15s;
+}
+.sp-btn-primary:hover { opacity: .92; color: #fff; }
+
+.sp-disclaimer {
+	font-size: 1.2rem;
+	color: var(--text-muted);
+	text-align: center;
+	margin: 1rem 0;
+}
+
+.sp-share-row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border-soft);
+}
+.sp-share-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: .4rem .9rem;
+	background: #476bb8;
+	color: #fff !important;
+	border-radius: 4px;
+	font-size: 1.2rem;
+}
+.sp-share-btn:hover { background: #3b5998; }
+
+/* ---------- 4. RESEÑAS ---------- */
+.sp-full-section {
+	margin-top: 5rem;
+	margin-bottom: 3rem;
+}
+.sp-reviews-header { margin-bottom: 2.4rem; }
+.sp-empty-box {
+	background: var(--bg-soft);
+	border-radius: var(--radius-card);
+	padding: 3rem;
+	text-align: center;
+}
+.sp-empty-title {
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: var(--text-dark);
+	margin-bottom: 1rem;
+}
+
+.sp-review-summary {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.4rem 3rem;
+	background: var(--bg-soft);
+	border-radius: var(--radius-card);
+	padding: 2rem;
+	margin-bottom: 3rem;
+}
+.sp-rating-item {
+	display: grid;
+	grid-template-columns: 140px 1fr 40px;
+	align-items: center;
+	gap: 10px;
+}
+.sp-rating-label {
+	font-size: 1.4rem;
+	font-weight: 600;
+	color: var(--text-dark);
+}
+.sp-rating-bar {
+	height: 6px;
+	background: #e4e4e4;
+	border-radius: 3px;
+	overflow: hidden;
+}
+.sp-rating-fill {
+	height: 100%;
+	background: var(--primary-color);
+	transition: width .4s;
+}
+.sp-rating-value {
+	font-size: 1.3rem;
+	font-weight: 700;
+	color: var(--text-dark);
+	text-align: right;
+}
+
+.sp-reviews-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.6rem;
+}
+.sp-review-card {
+	background: #fff;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-card);
+	padding: 1.8rem;
+	box-shadow: var(--shadow-card);
+	transition: transform .2s, box-shadow .2s;
+}
+.sp-review-card:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--shadow-card-hover);
+}
+.sp-review-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 1rem;
+}
+.sp-review-head img {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+.sp-review-author {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--text-dark);
+	display: block;
+}
+.sp-review-date {
+	font-size: 1.2rem;
+	color: var(--text-muted);
+}
+.sp-review-stars { margin-bottom: .6rem; }
+.sp-star-off { color: #d1d1d1; }
+.sp-review-text {
+	font-size: 1.4rem;
+	color: #444;
+	line-height: 1.6;
+}
+
+/* ---------- 5. MAPA ---------- */
+.sp-map-wrapper {
+	border-radius: var(--radius-card);
+	overflow: hidden;
+	box-shadow: var(--shadow-card);
+}
+.sp-map {
+	width: 100%;
+	height: 400px;
+}
+
+/* ---------- 6. ANFITRIÓN ---------- */
+.sp-host-card {
+	display: flex;
+	align-items: center;
+	gap: 2rem;
+	background: #fff;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-card);
+	padding: 2.4rem;
+	box-shadow: var(--shadow-card);
+}
+.sp-host-avatar {
+	width: 90px;
+	height: 90px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid #fff;
+	box-shadow: 0 2px 10px rgba(0,0,0,.1);
+}
+.sp-host-info { flex: 1; }
+.sp-host-name {
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: var(--text-dark);
+}
+.sp-host-since {
+	font-size: 1.3rem;
+	color: var(--text-muted);
+	margin: .4rem 0;
+}
+.sp-host-rating {
+	font-size: 1.3rem;
+	color: var(--text-dark);
+	margin: 0;
+}
+
+/* ---------- 7. SIMILARES ---------- */
+.sp-similar-section { padding-bottom: 5rem; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 991px) {
+	.sp-gallery-main { height: 320px; }
+	.sp-gallery { grid-template-columns: 1fr; }
+	.sp-gallery-side { display: none; }
+	.sp-gallery-mobile-item { height: 240px; flex-basis: 92%; }
+	.sp-title { font-size: 2.2rem; }
+	.sp-title-block { padding-top: 0; }
+	.sp-hero { padding-top: 7rem; }
+	.sp-booking-sticky { position: relative; top: 0; }
+	.sp-reviews-grid { grid-template-columns: 1fr; }
+	.sp-review-summary { grid-template-columns: 1fr; }
+	.sp-host-card { flex-direction: column; text-align: center; }
+}
+@media (max-width: 575px) {
+	.sp-capacity-grid { grid-template-columns: 1fr 1fr; }
+	.sp-amenities-grid { grid-template-columns: 1fr; }
+	.sp-grid-2 { grid-template-columns: 1fr; }
+	.sp-field-row { grid-template-columns: 1fr; }
+	.sp-gallery-mobile-item { height: 200px; flex-basis: 94%; }
+	.sp-map { height: 300px; }
+	.sp-rating-item { grid-template-columns: 110px 1fr 40px; }
+	.sp-section-title--lg { font-size: 2rem; }
+}
+/* ---------- Botón Guardar (favorito) en sidebar ---------- */
+.sp-booking-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+	margin-bottom: 1.6rem;
+	padding-bottom: 1.2rem;
+	border-bottom: 1px solid var(--border-soft);
+}
+.sp-booking-head .sp-booking-price {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.sp-save-wrap { flex-shrink: 0; }
+
+.sp-save-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: .6rem 1rem;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-pill);
+	background: #fff;
+	font-size: 1.3rem;
+	font-weight: 600;
+	transition: background .15s, border-color .15s, transform .15s;
+	text-decoration: none !important;
+}
+.sp-save-btn:hover {
+	background: var(--bg-soft);
+	border-color: var(--text-dark);
+	transform: translateY(-1px);
+}
+.sp-save-btn i {
+	font-size: 15px;
+	transition: transform .15s;
+}
+.sp-save-btn:hover i { transform: scale(1.1); }
+.sp-save-label {
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: inherit;
+}
+
+@media (max-width: 991px) {
+	.sp-booking-head { flex-wrap: wrap; }
+}
+
+/* ---------- Ajustes de integración con el plugin RedaAlojamiento (modal de reserva) ---------- */
+/* Título + botón Guardar */
+.sp-title-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+}
+.sp-title-row .sp-title { margin-bottom: 1rem; }
+.sp-title-row .sp-save-wrap { margin-top: .4rem; }
+/* El formulario vive en el modal: las filas que inyecta el plugin (Llegada/Salida y Adultos/Niños) alinean con el resto */
+#modalReservarBody .sp-booking-fields .row { margin-left: 0; margin-right: 0; padding: 0 !important; }
+#modalReservarBody .sp-booking-fields .reda-new-daterange-container .col-6:first-child,
+#modalReservarBody .sp-booking-fields .reda-new-guests-container .col-6:first-child { padding-right: 5px !important; }
+#modalReservarBody .sp-booking-fields .reda-new-daterange-container .col-6:last-child,
+#modalReservarBody .sp-booking-fields .reda-new-guests-container .col-6:last-child { padding-left: 5px !important; }
+#modalReservarBody .sp-booking-fields .reda-new-daterange-container .mr-2,
+#modalReservarBody .sp-booking-fields .reda-new-daterange-container .ml-2,
+#modalReservarBody .sp-booking-fields .reda-new-guests-container .mr-2,
+#modalReservarBody .sp-booking-fields .reda-new-guests-container .ml-2 { margin: 0 !important; }
+#modalReservarBody .sp-price-table td { background: transparent; }
+#modalReservarBody .sp-book-it { margin-top: 1rem; }

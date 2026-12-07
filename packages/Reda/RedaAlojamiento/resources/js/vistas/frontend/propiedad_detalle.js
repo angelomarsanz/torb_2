@@ -6,9 +6,9 @@
  * 
  * Funcionalidades:
  * - Normaliza el avatar de la tarjeta resumen superior en dispositivos móviles.
- * - Oculta el sidebar de reserva original.
+ * - Oculta el sidebar de reserva (diseño original `.card` o rediseño `.sp-booking-card`).
  * - Presenta la tarifa base y la capacidad en una tarjeta informativa sin formulario.
- * - Inyecta un botón flotante responsivo.
+ * - Inyecta un botón flotante responsivo y, en el rediseño de la ficha, un botón equivalente en la tarjeta lateral.
  * - Verifica reservas activas antes de permitir una nueva reservación.
  * - Cambia dinámicamente el botón a "Ver reserva" si ya existe una reservación.
  * - Evita acciones de reserva cuando la propiedad pertenece al usuario autenticado.
@@ -30,6 +30,8 @@
         config: {
             formId: '#booking_form',
             sidebarContainerId: '#booking-price',
+            // Tarjeta que contiene el sidebar: `.card` (diseño original) o `.sp-booking-card` (rediseño de la ficha)
+            sidebarCardSelector: '.card, .sp-booking-card',
             modalId: '#modalReservar',
             modalBodyId: '#modalReservarBody',
             saveBtnId: '#save_btn',
@@ -84,7 +86,7 @@
             this.mostrarResumenReserva($sidebar, $form);
 
             // 1. Ocultar sidebar original (agregando clase de SASS)
-            $sidebar.closest('.card').parent().addClass('hide-booking-sidebar');
+            $sidebar.closest(this.config.sidebarCardSelector).parent().addClass('hide-booking-sidebar');
             $sidebar.addClass('d-none');
             if (window.RedaPropiedadEsPropia) return;
 
@@ -105,6 +107,16 @@
             `;
             $('body').append(floatingBtnHtml);
 
+            // Rediseño de la ficha: botón en la tarjeta lateral que reutiliza el mismo flujo del botón flotante
+            if ($sidebar.closest('.sp-booking-card').length) {
+                $('.reda-resumen-reserva').first().append(`
+                    <a href="javascript:void(0)" class="sp-btn-primary reda-resumen-reserva-cta">
+                        <i class="far fa-calendar-alt mr-2"></i>
+                        <span>${btnText}</span>
+                    </a>
+                `);
+            }
+
             // Animación sutil de entrada mediante clase SASS
             setTimeout(() => {
                 $(`.${this.config.floatingBtnContainerClass}`).addClass('is-visible');
@@ -122,9 +134,11 @@
          * Reutiliza el precio formateado y la capacidad del formulario original sin duplicar sus controles.
          */
         mostrarResumenReserva: function($sidebar, $form) {
-            const precio = $sidebar.find('#booking-banner .row > .text-white').first().text().trim();
+            // Rediseño de la ficha: .sp-price-amount; diseño original: .text-white dentro de #booking-banner
+            const precio = ($sidebar.find('#booking-banner .sp-price-amount').first().text()
+                || $sidebar.find('#booking-banner .row > .text-white').first().text()).trim();
             const capacidad = $form.find('#number_of_guests option').last().val();
-            const $tarjeta = $sidebar.closest('.card');
+            const $tarjeta = $sidebar.closest(this.config.sidebarCardSelector);
 
             if (!precio || !$tarjeta.length) {
                 console.error('REDA Property Detail: No se encontró el precio o la tarjeta de reserva.');
@@ -198,6 +212,11 @@
                         $btn.attr('data-property-id', propertyId);
                         $btn.attr('href', 'javascript:void(0)');
                         $btn.removeAttr('id'); // Quitamos el ID que dispara el modal de reserva normal
+
+                        // El botón de la tarjeta lateral conserva su flujo (ejecutarAperturaSegura ya detecta la reserva activa)
+                        const $cta = $('.reda-resumen-reserva-cta');
+                        $cta.find('span').text(verReservaText);
+                        $cta.find('i').removeClass('far fa-calendar-alt').addClass('far fa-calendar-check');
                     }
                 }
             });
@@ -520,7 +539,8 @@
 
             // 4. Ocultar el selector de huéspedes original del core e inyectar el desglose de Adultos y Niños
             const $guestSelect = $form.find('#number_of_guests');
-            const $originalGuestRow = $guestSelect.closest('.row');
+            // `.row` en el diseño original; `.sp-field-row` en el rediseño de la ficha
+            const $originalGuestRow = $guestSelect.closest('.row, .sp-field-row');
             $originalGuestRow.addClass('d-none');
 
             if (!$form.find('.reda-new-guests-container').length) {
@@ -717,7 +737,7 @@
         bindEvents: function() {
             const self = this;
 
-            $(document).on('click', '#trigger-modal-reserva', function(e) {
+            $(document).on('click', '#trigger-modal-reserva, .reda-resumen-reserva-cta', function(e) {
                 e.preventDefault();
 
                 if (!window.AuthCheck) {

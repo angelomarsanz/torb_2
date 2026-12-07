@@ -1,6 +1,7 @@
 /**
  * Resumen: Script para la reubicación de la sección del anfitrión e inyección del botón 'Enviar mensaje'
- * en la vista individual de propiedades (property.single).
+ * en la vista individual de propiedades (property.single). En el rediseño de la ficha (`.sp-full-section`)
+ * la sección ya está debajo del mapa, por lo que solo se inyecta el botón.
  * Gestiona el inicio de conversaciones con anfitriones, redirección hacia el Inbox unificado y 
  * control de estados de carga con retroalimentación para el usuario.
  */
@@ -34,34 +35,41 @@ import { iniciarChat } from './general/iniciarChat.js';
             const text = h2.textContent.trim().toLowerCase();
             // Match "About the Host" or "Sobre el anfitrión"
             if (text.includes('about the host') || text.includes('sobre el anfitrión')) {
-                const hostSection = h2.closest('.mt-5');
+                // `.mt-5` en el diseño original; `.sp-full-section` en el rediseño de la ficha
+                const hostSection = h2.closest('.mt-5, .sp-full-section');
                 if (hostSection && !hostSection.dataset.relocated) {
-                    
-                    // Identify if it's the desktop or mobile version to maintain visibility behavior
-                    const isDesktop = hostSection.closest('.desktop') !== null;
-                    const isMobile = hostSection.closest('.mobile') !== null;
 
-                    // Create a wrapper that spans the full width below the map
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'container-fluid container-fluid-90 mt-5 reda-host-relocated-wrapper';
-                    
-                    // Maintain responsive visibility
-                    if (isDesktop) {
-                        wrapper.classList.add('desktop');
-                        // Fallback in case the 'desktop' class isn't enough outside its original context
-                        if (!wrapper.classList.contains('d-none')) wrapper.classList.add('d-none', 'd-md-block');
-                    }
-                    if (isMobile) {
-                        wrapper.classList.add('mobile');
-                        if (!wrapper.classList.contains('d-block')) wrapper.classList.add('d-block', 'd-md-none');
-                    }
+                    // En el rediseño la sección del anfitrión ya ocupa todo el ancho debajo del mapa: no se reubica
+                    const yaEsSeccionCompleta = hostSection.classList.contains('sp-full-section');
+                    let wrapper = null;
 
-                    // Move host section into the new wrapper
-                    wrapper.appendChild(hostSection);
+                    if (!yaEsSeccionCompleta) {
+                        // Identify if it's the desktop or mobile version to maintain visibility behavior
+                        const isDesktop = hostSection.closest('.desktop') !== null;
+                        const isMobile = hostSection.closest('.mobile') !== null;
+
+                        // Create a wrapper that spans the full width below the map
+                        wrapper = document.createElement('div');
+                        wrapper.className = 'container-fluid container-fluid-90 mt-5 reda-host-relocated-wrapper';
+
+                        // Maintain responsive visibility
+                        if (isDesktop) {
+                            wrapper.classList.add('desktop');
+                            // Fallback in case the 'desktop' class isn't enough outside its original context
+                            if (!wrapper.classList.contains('d-none')) wrapper.classList.add('d-none', 'd-md-block');
+                        }
+                        if (isMobile) {
+                            wrapper.classList.add('mobile');
+                            if (!wrapper.classList.contains('d-block')) wrapper.classList.add('d-block', 'd-md-none');
+                        }
+
+                        // Move host section into the new wrapper
+                        wrapper.appendChild(hostSection);
+                    }
 
                     // Inject "Send message" button if not already there
-                    // We target the internal col-md-12 to maintain harmony with the host info padding
-                    const targetContainer = hostSection.querySelector('.col-md-12') || hostSection;
+                    // We target the host info block (redesign) or the internal col-md-12 (original) to keep the host info padding
+                    const targetContainer = hostSection.querySelector('.sp-host-info, .col-md-12') || hostSection;
 
                     if (!hostSection.querySelector('.reda-chat-btn')) {
                         const buttonWrapper = document.createElement('div');
@@ -78,7 +86,7 @@ import { iniciarChat } from './general/iniciarChat.js';
                     }
 
                     // Place after map section
-                    mapSection.after(wrapper);
+                    if (wrapper) mapSection.after(wrapper);
                     hostSection.dataset.relocated = "true";
                 }
             }
