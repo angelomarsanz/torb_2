@@ -4,7 +4,7 @@
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
  * gestionar mensajes, solicitudes de información y auditoría cronológica de las mediaciones.
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
- * permite cambiar el paso a «En revisión», usar respuestas rápidas y solicitar información con plazo
+ * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con plazo
  * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
  * abreviados inicialmente y situados después de las personas y la conversación.
  */
@@ -1842,17 +1842,12 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 }
             });
 
-            // Aplicar la respuesta solo tras confirmar el reemplazo de un borrador.
+            // Sustituir el borrador por la respuesta elegida sin enviarla.
             $(document).on('change', '#reda-respuestas-rapidas', function () {
                 const $selector = $(this);
                 const $mensaje = $('#input-mensaje-admin');
                 const texto = $selector.find(':selected').data('texto');
                 if (typeof texto !== 'string') return;
-                const trans = window.RedaAlojamientoJson || {};
-                if ($mensaje.val().trim() && !window.confirm(trans["¿Reemplazar el mensaje que está escribiendo?"] || "¿Reemplazar el mensaje que está escribiendo?")) {
-                    $selector.val('');
-                    return;
-                }
                 $mensaje.val(texto).trigger('input').trigger('focus');
                 $selector.val('');
             });

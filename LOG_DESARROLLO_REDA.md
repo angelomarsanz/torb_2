@@ -2,6 +2,12 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [7 de Diciembre, 2026] - Reemplazo inmediato de respuestas de mediación
+- **Solicitud:** Al elegir una respuesta rápida en el chat administrativo, reemplazar el borrador sin mostrar confirmación.
+- **Código:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` elimina la pregunta y conserva la edición, el foco, el reinicio del selector y el envío manual. No se modifican consultas ni datos.
+- **Documentación:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`.
+- **Validación:** Sintaxis y formato revisados; pendientes compilación y prueba funcional en Vesta. No se ejecutó el script de subida.
+
 ## [7 de Diciembre, 2026] - Inserción inmediata de datos en plantillas
 - **Solicitud:** Al elegir un dato, colocarlo directamente al final del texto o al principio si está vacío, sin mostrar una ficha adicional en el panel.
 - **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261207-0529.sql`, generación interna 04:29:23. Las plantillas existentes de reserva y pago contienen marcadores en texto y HTML; mediación no los sustituye automáticamente. No se modificaron datos.
