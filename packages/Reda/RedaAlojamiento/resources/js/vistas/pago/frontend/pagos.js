@@ -19,7 +19,10 @@
  * - obtenerContenedorError($campo, claseEspecifica): Localiza o genera el contenedor para el mensaje de error.
  * - restaurarBotonSubmit(): Restablece el estado activo del botón de envío y oculta el spinner en fallos de validación.
  * - validarFormularioPago(): Comprueba que el comprobante y el mensaje al anfitrión estén presentes antes de enviar.
+ * Incluye pagosManuales.js (copiar datos del destinatario en los medios de confirmación manual).
  */
+
+import "./pagosManuales";
 
 (function( $ ) {
     "use strict";

@@ -5826,3 +5826,228 @@
     }
 }
 
+/* Pantalla de pago de los medios de confirmación manual (Pago Móvil, Binance USDT, Transferencia Bancaria). */
+.reda-pago-manual {
+    .reda-pm-destinatario {
+        margin-bottom: 20px;
+        padding: 20px;
+        border: 1px solid #dce1e4;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 3px 16px rgba(34, 35, 37, .07);
+    }
+
+    .reda-pm-destinatario__cabecera {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .reda-pm-destinatario__logo {
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: contain;
+        background: #f3f5f4;
+    }
+
+    .reda-pm-destinatario__logo--alterno {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #fff;
+        background: var(--primary-color);
+    }
+
+    .reda-pm-destinatario__nombre {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222325;
+    }
+
+    .reda-pm-destinatario__sub {
+        font-size: 14px;
+        color: #626b70;
+    }
+
+    .reda-pm-datos {
+        margin: 0;
+
+        .reda-pm-datos__fila {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-top: 1px solid #eef0f1;
+
+            dt {
+                flex: 0 0 38%;
+                margin: 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #626b70;
+            }
+
+            dd {
+                display: flex;
+                flex: 1 1 auto;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 10px;
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                text-align: right;
+                color: #222325;
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+
+    .reda-pm-copiar {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #222325;
+        background: #fff;
+        border: 1px solid #c4cace;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease;
+
+        &:hover,
+        &:focus {
+            background: #f3f5f4;
+            border-color: #222325;
+            outline: none;
+        }
+
+        &.copiado {
+            color: #0a7d3e;
+            border-color: #0a7d3e;
+        }
+    }
+
+    .reda-pm-qr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid #eef0f1;
+    }
+
+    .reda-pm-qr__imagen {
+        width: 220px;
+        max-width: 100%;
+        height: auto;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #dce1e4;
+        border-radius: 12px;
+    }
+
+    .reda-pm-monto {
+        margin-bottom: 20px;
+        padding: 22px 20px;
+        text-align: center;
+        color: #fff;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--primary-color), #222325);
+        box-shadow: 0 6px 20px rgba(34, 35, 37, .18);
+    }
+
+    .reda-pm-monto__etiqueta {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        opacity: .9;
+    }
+
+    .reda-pm-monto__valor {
+        margin: 6px 0 2px;
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .reda-pm-monto__codigo {
+        font-size: 13px;
+        font-weight: 600;
+        opacity: .85;
+    }
+
+    .reda-pm-monto__nota {
+        margin-top: 10px;
+        font-size: 13px;
+        opacity: .9;
+    }
+
+    .reda-pm-comprobante__campo {
+        margin-bottom: 18px;
+    }
+
+    .reda-pm-comprobante__titulo {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #222325;
+    }
+
+    .reda-pm-comprobante__campo textarea {
+        min-height: 110px;
+    }
+}
+
+.reda-pm-qr__ampliado {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+}
+
+@media (max-width: 767.98px) {
+    .reda-pago-manual {
+        &.container-fluid {
+            padding-right: 12px;
+            padding-left: 12px;
+        }
+
+        .main-panel {
+            padding: 16px !important;
+        }
+
+        .reda-pm-datos .reda-pm-datos__fila {
+            flex-direction: column;
+            align-items: flex-start;
+
+            dt,
+            dd {
+                flex: 1 1 auto;
+                width: 100%;
+                justify-content: space-between;
+                text-align: left;
+            }
+        }
+
+        .reda-pm-monto__valor {
+            font-size: 28px;
+        }
+
+        .reda-pm-copiar {
+            min-height: 40px;
+        }
+
+        #payment-form-submit {
+            width: 100%;
+        }
+    }
+}
+

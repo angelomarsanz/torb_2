@@ -1801,3 +1801,47 @@
     word-break: break-word;
     font-size: .85rem;
 }
+
+/* Formulario de configuración de pagos manuales (Pago Móvil, etc.) dentro del modal de addons. */
+.reda-pm-archivo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    .reda-pm-archivo__vista {
+        max-width: 140px;
+        max-height: 140px;
+        padding: 4px;
+        object-fit: contain;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        transition: opacity .15s ease;
+    }
+
+    .reda-pm-archivo__quitar {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: .8rem;
+        color: #b02a37;
+        cursor: pointer;
+    }
+}
+
+/* Comprobantes de pagos manuales en el detalle de la reserva. */
+.reda-pm-admin-comprobante.es-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #b02a37;
+    text-decoration: none;
+    background: #fff5f5;
+    border: 1px solid #f1c0c4;
+    border-radius: 8px;
+}

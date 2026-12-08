@@ -48,11 +48,42 @@ class GatewayModule extends Module
 
         foreach ($addons as $addon) {
             if ($addon->get('gateway')) {
-                $gateways[] = $this->nameOnly ? Gateway::where('alias',$addon->getLowerName())->first('name')->name : $addon;
+                if (!$this->nameOnly) {
+                    $gateways[] = $addon;
+                    continue;
+                }
+                // INICIO PLUGIN REDA: un módulo activo sin fila en `gateways` ya no rompe el checkout completo.
+                $gatewayName = Gateway::where('alias', $addon->getLowerName())->first('name')?->name;
+                if ($gatewayName !== null) {
+                    $gateways[] = $gatewayName;
+                }
+                // FIN PLUGIN REDA
             }
         }
         return $gateways;
     }
+
+    // INICIO PLUGIN REDA
+    /**
+     * Indica si un gateway es de confirmación manual (pago fuera de línea con aprobación administrativa).
+     * La única fuente de verdad es la bandera `"offline": true` del module.json del addon.
+     *
+     * @param string|null $alias Alias del gateway (nombre del módulo en minúsculas)
+     * @return bool
+     */
+    public function isOffline($alias): bool
+    {
+        if (!is_string($alias) || trim($alias) === '') {
+            return false;
+        }
+
+        try {
+            return (bool) GatewayModule::findOrFail($alias)->get('offline');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+    // FIN PLUGIN REDA
 
     /**
      * Returns all offline the payment gateways based on conditions

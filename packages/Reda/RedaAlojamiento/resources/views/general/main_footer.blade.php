@@ -23,7 +23,7 @@
     };
 </script>
 
-@if (request()->routeIs('gateway.pay') && session('payment_method') === 'directbanktransfer'
+@if (request()->routeIs('gateway.pay') && isOfflineGateway(session('payment_method'))
     && (session('alert-class') === 'alert-danger' || $errors->any()))
     <script>
         (() => {

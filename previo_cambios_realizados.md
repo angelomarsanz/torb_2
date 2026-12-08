@@ -1,8 +1,9 @@
 # Registro previo de cambios en curso
 
-- **Fecha:** 7 de diciembre de 2026.
-- **Tarea:** Preparar la subida del panel de variables ya implementado para los editores de respuestas y solicitudes de mediación.
-- **Verificación:** El panel compartido contiene las diez variables y el JavaScript existente inserta, mueve y elimina fichas en los cuatro contextos. La ejecución y comprobación visual corresponden a Vesta.
-- **Precaución:** La restauración de métodos de pago registrada en `LOG_DESARROLLO_REDA.md` seguía pendiente de despliegue. Los archivos de esa tarea se conservan; su manifiesto previo debe recuperarse del registro o historial antes de subirla.
-- **Avance:** Documentadas las responsabilidades existentes de `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` y `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js`; no se cambió su comportamiento ni el servicio de sustitución.
-- **Cierre:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh` para esta solicitud. Pendientes subida, compilación y prueba en Vesta.
+- **Fecha:** 8 de diciembre de 2026.
+- **Tarea:** Pagos de confirmación manual compartidos (Modules/Gateway) y addon Pago Móvil (alias `pagomovil`).
+- **Decisiones del usuario:** reconocimiento central con `module.json` `"offline": true`; alias reales por medio; servicios compartidos en `Modules/Gateway` (sin dependencias hacia el plugin); aviso al administrador en todo `update()` manual; bloqueo de comprobantes duplicados; mensaje al anfitrión obligatorio; corregir `bank_dates` (incluida migración de limpieza); no corregir el Payout de gateways automáticos (incidencia aparte); nombres en inglés dentro de Gateway y tabla `manual_payments`.
+- **Hallazgo:** el permiso existente `payment_settings` protege Ajustes > Métodos de pago; se reutiliza para la configuración de Pago Móvil (no se crea permiso nuevo ni se toca Roles).
+- **Núcleo modificado:** `Modules/Gateway/{Entities/GatewayModule.php,Http/helper.php,Providers/GatewayServiceProvider.php}`, `app/Http/Controllers/{PaymentController.php,BookingController.php,Admin/BookingsController.php}`, `resources/views/{admin/bookings/detail.blade.php,trips/active.blade.php}`, `modules_statuses.json`.
+- **Creado:** infraestructura `Modules/Gateway/{Contracts,Processor,Response,Views,Services/ManualPayments,Entities/ManualPayment.php,Database/Migrations,Resources/views/manual}`; addon `Modules/PagoMovil`; en el plugin `PasarelaPagoController` (generalizado), migración de la fila `pagomovil`, `pagosManuales.js`, `formularioPagoManual.js`, estilos y traducciones; `tests/Feature/PagosManualesTest.php`.
+- **Estado:** implementación y documentación completas. Sin ejecutar (política del entorno): subida, migraciones, compilación y pruebas se realizan en Vesta.

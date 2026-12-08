@@ -1,0 +1,18 @@
+{
+    "name": "Reda/PagoMovil-module",
+    "type": "laravel-module",
+    "description": "Pago Móvil (Venezuela, Bs): pago de confirmación manual.",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\PagoMovil\\": ""
+        }
+    }
+}

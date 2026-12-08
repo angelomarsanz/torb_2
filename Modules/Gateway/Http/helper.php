@@ -24,6 +24,23 @@ if (!function_exists("getPaymentGateways")) {
 }
 
 
+// INICIO PLUGIN REDA
+if (!function_exists("isOfflineGateway")) {
+    /**
+     * Indica si un gateway es de confirmación manual (module.json con "offline": true).
+     * Punto único de reconocimiento: evita comparar alias fijos como 'directbanktransfer'.
+     *
+     * @param string|null $alias Alias del gateway
+     *
+     * @return boolean
+     */
+    function isOfflineGateway($alias)
+    {
+        return (new GatewayModule)->isOffline($alias);
+    }
+}
+// FIN PLUGIN REDA
+
 if (!function_exists("moduleAvailable")) {
     /**
      * Check if the gateway module is active

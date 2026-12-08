@@ -49,7 +49,7 @@
                             $bookingStatus = $booking->status;
                             if ($booking->created_at < $yesterday && $booking->status != 'Accepted') {
                                 $bookingStatus = 'Expired';
-                            } elseif ($booking->status == 'Pending' && $booking->payment_method_id == 4) {
+                            } elseif ($booking->status == 'Pending' && ($booking->payment_method_id == 4 || (new \Modules\Gateway\Services\ManualPayments\PendingPaymentGuard)->hasPending($booking))) {
                                 $bookingStatus = 'Processing';
                             }
                         ?>
@@ -93,7 +93,9 @@
                                                         <i class="fas fa-receipt"></i> {{ __('View Receipt') }}
                                                     </a>
                                                 </span>
-                                            @elseif ($booking->status == 'Processing' && $booking->payment_method_id <> 4)
+                                            {{-- INICIO PLUGIN REDA: no ofrece otro pago si ya hay un comprobante pendiente de confirmación --}}
+                                            @elseif ($booking->status == 'Processing' && $booking->payment_method_id <> 4 && ! (new \Modules\Gateway\Services\ManualPayments\PendingPaymentGuard)->hasPending($booking))
+                                            {{-- FIN PLUGIN REDA --}}
                                                 <span>
                                                     <a href="{{ url('booking_payment/' . $booking->id) }}">
                                                         <i class="fab fa-cc-amazon-pay"></i> {{ __('Make Payment') }}

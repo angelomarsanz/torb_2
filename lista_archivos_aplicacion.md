@@ -29,12 +29,22 @@ ARCHIVOS DEL PROYECTO ORIGINAL MODIFICADOS
     resources/views/booking/my_bookings.blade.php
     public/css/style.css
     public/css/style.min.css
+    Modules/Gateway/Entities/GatewayModule.php
+    Modules/Gateway/Http/helper.php
+    Modules/Gateway/Providers/GatewayServiceProvider.php
+    app/Http/Controllers/PaymentController.php
+    app/Http/Controllers/BookingController.php
+    app/Http/Controllers/Admin/BookingsController.php
+    resources/views/admin/bookings/detail.blade.php
+    resources/views/trips/active.blade.php
+    modules_statuses.json
 
 PRUEBAS DE LA APLICACIÓN
     tests/Feature/AdjuntosSolicitudInformacionTest.php
     tests/Feature/ComprobantesPrivadosTest.php
     tests/Feature/DetalleReservaAnfitrionTest.php
     tests/Feature/PagosDemostracionTest.php
+    tests/Feature/PagosManualesTest.php
     tests/Feature/ReinicioReservacionesTest.php
     tests/Feature/RespuestasMediacionTest.php
 
@@ -411,3 +421,43 @@ PLUGIN REDA ALOJAMIENTO: CONTROLADORES
     packages/Reda/RedaAlojamiento/src/Http/Controllers/General/ComprobantePagoController.php
     packages/Reda/RedaAlojamiento/src/Http/Controllers/General/PasarelaPagoController.php
     packages/Reda/RedaAlojamiento/src/Http/Controllers/General/PlantillaPagoController.php
+
+MODULES/GATEWAY: INFRAESTRUCTURA DE PAGOS MANUALES (NUEVOS)
+    Modules/Gateway/Contracts/ManualPaymentContext.php
+    Modules/Gateway/Contracts/ManualPaymentProcessorInterface.php
+    Modules/Gateway/Processor/ManualPaymentProcessor.php
+    Modules/Gateway/Response/ManualPaymentResponse.php
+    Modules/Gateway/Views/ManualPaymentView.php
+    Modules/Gateway/Entities/ManualPayment.php
+    Modules/Gateway/Services/ManualPayments/AmountConverter.php
+    Modules/Gateway/Services/ManualPayments/ReceiptStorage.php
+    Modules/Gateway/Services/ManualPayments/PaymentRecorder.php
+    Modules/Gateway/Services/ManualPayments/PendingPaymentGuard.php
+    Modules/Gateway/Services/ManualPayments/BookingPaymentContext.php
+    Modules/Gateway/Database/Migrations/2026_12_08_100000_create_manual_payments_table.php
+    Modules/Gateway/Database/Migrations/2026_12_08_100100_deduplicate_bank_dates.php
+    Modules/Gateway/Resources/views/manual/layout.blade.php
+    Modules/Gateway/Resources/views/manual/admin-detail.blade.php
+    Modules/Gateway/Resources/views/manual/partials/amount-card.blade.php
+    Modules/Gateway/Resources/views/manual/partials/receipt-fields.blade.php
+    Modules/Gateway/Resources/views/manual/partials/booking-summary.blade.php
+
+ADDON PAGO MÓVIL (NUEVO)
+    Modules/PagoMovil/module.json
+    Modules/PagoMovil/composer.json
+    Modules/PagoMovil/Config/config.php
+    Modules/PagoMovil/Routes/web.php
+    Modules/PagoMovil/Entities/PagoMovil.php
+    Modules/PagoMovil/Scope/PagoMovilScope.php
+    Modules/PagoMovil/Http/Controllers/PagoMovilController.php
+    Modules/PagoMovil/Processor/PagoMovilProcessor.php
+    Modules/PagoMovil/Response/PagoMovilResponse.php
+    Modules/PagoMovil/Views/PagoMovilView.php
+    Modules/PagoMovil/Resources/views/pay.blade.php
+    Modules/PagoMovil/Resources/views/partial/form.blade.php
+    Modules/PagoMovil/Resources/assets/logo.svg
+
+PLUGIN REDA ALOJAMIENTO: PAGOS MANUALES (NUEVOS)
+    packages/Reda/RedaAlojamiento/database/migrations/2026_12_08_120000_crear_pasarela_pago_movil.php
+    packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagosManuales.js
+    packages/Reda/RedaAlojamiento/resources/js/admin/vistas/pagos_manuales/formularioPagoManual.js

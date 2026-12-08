@@ -228,6 +228,10 @@
 												</div>
 											</div>
 											@endif
+										{{-- INICIO PLUGIN REDA: detalle genérico para cualquier pago de confirmación manual distinto de DirectBankTransfer --}}
+										@elseif (isOfflineGateway($result->payment_methods?->alias))
+											@includeFirst([$result->payment_methods->alias . '::admin.detalle-reserva', 'gateway::manual.admin-detail'], ['result' => $result])
+										{{-- FIN PLUGIN REDA --}}
 										@endif
 									</div>
 

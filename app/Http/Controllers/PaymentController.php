@@ -220,7 +220,10 @@ class PaymentController extends Controller
         $booking->payment_method_id = $data['payment_method_id'] ?? " ";
         $booking->cancellation      = Properties::find($data['property_id'])->cancellation;
 
-        if ($data['payment_alias'] == 'directbanktransfer') {
+        // INICIO PLUGIN REDA: cualquier pago de confirmación manual (module.json "offline": true) queda
+        // pendiente de aprobación administrativa; antes solo se reconocía el alias 'directbanktransfer'.
+        if (isOfflineGateway($data['payment_alias'])) {
+        // FIN PLUGIN REDA
             $data['paymode']        = 'Bank';
             $booking->status        = 'Pending';
         } else {
@@ -287,7 +290,9 @@ class PaymentController extends Controller
             }
 
             if ($data['paymode'] == 'Bank'  && count($dates) > 0) {
-                BankDate::insert($dates);
+                // INICIO PLUGIN REDA: inserción única y sin duplicados (ver registerBankDates()).
+                $this->registerBankDates($booking->id, $dates);
+                // FIN PLUGIN REDA
             }
         }
 
@@ -377,7 +382,9 @@ class PaymentController extends Controller
         $booking->note              = $data['note'] ?? null;
         $booking->status            = 'Accepted';
 
-        if ($data['payment_alias'] == 'directbanktransfer') {
+        // INICIO PLUGIN REDA: reconoce cualquier pago de confirmación manual (ver store()).
+        if (isOfflineGateway($data['payment_alias'])) {
+        // FIN PLUGIN REDA
             $data['paymode']        = 'Bank';
             $booking->status        = 'Processing';
         }
@@ -391,9 +398,11 @@ class PaymentController extends Controller
             $email_controller->booking($booking->id, $data['checkin'], $data['paymode'] == 'Bank');
             $email_controller->booking_user($booking->id, $data['checkin']);
 
-            if ($booking->booking_type == "instant" && $data['paymode'] == 'Bank') {
+            // INICIO PLUGIN REDA: todo pago manual notifica al administrador, sea la reserva instantánea o no.
+            if ($data['paymode'] == 'Bank') {
                 $email_controller->bankAdminNotify($booking->id, $data['checkin']);
             }
+            // FIN PLUGIN REDA
 
         } catch (\Exception $e) {
             $errorMessage = __('Email was not sent due to :x', ['x' => __($e->getMessage())]);
@@ -419,11 +428,13 @@ class PaymentController extends Controller
             if ($data['paymode'] == 'Bank') {
                 array_push($dates, ['booking_id'=> $booking->id, 'date' => $tmp_date ]);
             }
-
-            if ($data['paymode'] == 'Bank' && count($dates) > 0) {
-                BankDate::insert($dates);
-            }
         }
+
+        // INICIO PLUGIN REDA: antes se insertaba dentro del bucle y se generaban filas duplicadas en bank_dates.
+        if ($data['paymode'] == 'Bank' && count($dates) > 0) {
+            $this->registerBankDates($booking->id, $dates);
+        }
+        // FIN PLUGIN REDA
 
         if (!$data['paymode'] == 'Bank') {
             Payouts::updateOrCreate(
@@ -450,7 +461,9 @@ class PaymentController extends Controller
         $message->read           = 0;
         $message->save();
 
-        BookingDetails::where(['id' => $data['booking_id']])->update(['value' => $data['country']]);
+        // INICIO PLUGIN REDA: el filtro usaba `id` (clave de otra fila) en lugar de `booking_id`, y pisaba cualquier campo.
+        BookingDetails::where(['booking_id' => $data['booking_id'], 'field' => 'country'])->update(['value' => $data['country']]);
+        // FIN PLUGIN REDA
 
 
         $companyName = Settings::getAll()->where('type', 'general')->where('name', 'name')->first()->value;
@@ -517,6 +530,29 @@ class PaymentController extends Controller
         return view('payment.withdraws', $data);
     }
     
+    // INICIO PLUGIN REDA
+    /**
+     * Registra en bank_dates las noches de una reserva con pago manual pendiente, sin duplicados.
+     * Reemplaza las filas previas de la misma reserva (por reintentos) y hace una única inserción.
+     * Al aprobar o rechazar, BookingsController::updateBookingStatus() lee y elimina estas filas por reserva.
+     *
+     * @param int $bookingId Id de la reserva
+     * @param array $dates Lista de ['booking_id' => int, 'date' => 'Y-m-d']
+     * @return void
+     */
+    protected function registerBankDates($bookingId, array $dates)
+    {
+        $rows = collect($dates)->unique('date')->values()->all();
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($bookingId, $rows) {
+            BankDate::where('booking_id', $bookingId)->delete();
+            if (count($rows) > 0) {
+                BankDate::insert($rows);
+            }
+        });
+    }
+    // FIN PLUGIN REDA
+
     public function addBookingPaymentInHostWallet($booking)
     {
         $walletBalance = Wallet::where('user_id', $booking->host_id)->first();
