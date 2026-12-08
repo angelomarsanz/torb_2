@@ -1526,5 +1526,15 @@
     "The previously selected currency is no longer available. Select another one.": "La divisa seleccionada anteriormente ya no está disponible. Selecciona otra.",
     "The selected currency is not available.": "La divisa seleccionada no está disponible.",
     "This is the name the guest will see at checkout.": "Este es el nombre que verá el huésped al pagar.",
-    "You already submitted a payment for this booking. Please wait for the administrator to confirm it.": "Ya enviaste un pago para esta reserva. Espera a que el administrador lo confirme."
+    "You already submitted a payment for this booking. Please wait for the administrator to confirm it.": "Ya enviaste un pago para esta reserva. Espera a que el administrador lo confirme.",
+    "Binance - USDT settings updated.": "La configuración de Binance - USDT fue actualizada.",
+    "Binance email": "Correo de Binance",
+    "Binance ID": "ID de Binance",
+    "Payment link": "Enlace de pago",
+    "Pay on Binance": "Pagar en Binance",
+    "Send the payment from Binance and attach the receipt below.": "Envía el pago desde Binance y adjunta el comprobante más abajo.",
+    "It must start with https://. The guest sees it as the \"Pay on Binance\" button.": "Debe comenzar con https://. El huésped lo ve como el botón \"Pagar en Binance\".",
+    "Optional. JPG, PNG or WEBP. Maximum 2 MB. If there is no image, the QR block is not shown.": "Opcional. JPG, PNG o WEBP. Máximo 2 MB. Si no hay imagen, no se muestra el bloque del QR.",
+    "The :code currency is not active in Settings > Currencies. The payment method will not work until it is.": "La divisa :code no está activa en Ajustes > Divisas. El medio de pago no funcionará hasta que lo esté.",
+    "This payment method is always charged in USD, using the rate configured in Settings > Currencies.": "Este medio de pago siempre se cobra en USD, con la tasa configurada en Ajustes > Divisas."
 }

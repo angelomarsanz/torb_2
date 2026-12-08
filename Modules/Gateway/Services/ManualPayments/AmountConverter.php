@@ -32,6 +32,24 @@ class AmountConverter
     }
 
     /**
+     * Devuelve una divisa activa por su código (por ejemplo 'USD'), o null si no existe o está inactiva.
+     * Se usa en medios de pago cuya divisa es fija y no la elige el administrador.
+     *
+     * @param string|null $code Código de la tabla `currency`
+     * @return Currency|null
+     */
+    public function activeCurrencyByCode(?string $code): ?Currency
+    {
+        if ($code === null || trim($code) === '') {
+            return null;
+        }
+
+        $currency = Currency::getAll()->firstWhere('code', strtoupper(trim($code)));
+
+        return ($currency && $currency->status === 'Active') ? $currency : null;
+    }
+
+    /**
      * Divisa por defecto del sistema (en la que se guardan los totales de las reservas).
      *
      * @return Currency

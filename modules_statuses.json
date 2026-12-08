@@ -9,5 +9,6 @@
     "Paytr": true,
     "YooKassa": true,
     "DirectBankTransfer": true,
-    "PagoMovil": false
+    "PagoMovil": false,
+    "BinanceUsdt": false
 }

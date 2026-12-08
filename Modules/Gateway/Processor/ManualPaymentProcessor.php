@@ -83,6 +83,18 @@ abstract class ManualPaymentProcessor implements PaymentProcessorInterface, Manu
     }
 
     /**
+     * Divisa activa del medio de pago. Por defecto es la que el administrador eligió (`currency_id` guardado);
+     * los medios con divisa fija (por ejemplo Binance en USD) sobrescriben este método.
+     *
+     * @param object $settings Configuración guardada del medio de pago
+     * @return \App\Models\Currency|null
+     */
+    protected function resolveCurrency(object $settings)
+    {
+        return (new AmountConverter)->activeCurrency($settings->currency_id ?? null);
+    }
+
+    /**
      * Calcula en el servidor el monto esperado y reúne los datos de trazabilidad del pago.
      *
      * @param Gateway $gateway Fila del medio de pago
@@ -93,7 +105,7 @@ abstract class ManualPaymentProcessor implements PaymentProcessorInterface, Manu
     protected function buildPayload(Gateway $gateway, ManualPaymentContext $context): array
     {
         $settings = $gateway->data;
-        $currency = (new AmountConverter)->activeCurrency($settings->currency_id ?? null);
+        $currency = $this->resolveCurrency($settings);
         if (!$currency) {
             throw new RuntimeException(__('The currency of this payment method is not available.'));
         }

@@ -434,6 +434,7 @@ MODULES/GATEWAY: INFRAESTRUCTURA DE PAGOS MANUALES (NUEVOS)
     Modules/Gateway/Services/ManualPayments/PaymentRecorder.php
     Modules/Gateway/Services/ManualPayments/PendingPaymentGuard.php
     Modules/Gateway/Services/ManualPayments/BookingPaymentContext.php
+    Modules/Gateway/Services/ManualPayments/AdminImageStorage.php
     Modules/Gateway/Database/Migrations/2026_12_08_100000_create_manual_payments_table.php
     Modules/Gateway/Database/Migrations/2026_12_08_100100_deduplicate_bank_dates.php
     Modules/Gateway/Resources/views/manual/layout.blade.php
@@ -457,7 +458,23 @@ ADDON PAGO MÓVIL (NUEVO)
     Modules/PagoMovil/Resources/views/partial/form.blade.php
     Modules/PagoMovil/Resources/assets/logo.svg
 
+ADDON BINANCE - USDT (NUEVO)
+    Modules/BinanceUsdt/module.json
+    Modules/BinanceUsdt/composer.json
+    Modules/BinanceUsdt/Config/config.php
+    Modules/BinanceUsdt/Routes/web.php
+    Modules/BinanceUsdt/Entities/BinanceUsdt.php
+    Modules/BinanceUsdt/Scope/BinanceUsdtScope.php
+    Modules/BinanceUsdt/Http/Controllers/BinanceUsdtController.php
+    Modules/BinanceUsdt/Processor/BinanceUsdtProcessor.php
+    Modules/BinanceUsdt/Response/BinanceUsdtResponse.php
+    Modules/BinanceUsdt/Views/BinanceUsdtView.php
+    Modules/BinanceUsdt/Resources/views/pay.blade.php
+    Modules/BinanceUsdt/Resources/views/partial/form.blade.php
+    Modules/BinanceUsdt/Resources/assets/logo.svg
+
 PLUGIN REDA ALOJAMIENTO: PAGOS MANUALES (NUEVOS)
     packages/Reda/RedaAlojamiento/database/migrations/2026_12_08_120000_crear_pasarela_pago_movil.php
+    packages/Reda/RedaAlojamiento/database/migrations/2026_12_08_130000_crear_pasarela_binance_usdt.php
     packages/Reda/RedaAlojamiento/resources/js/vistas/pago/frontend/pagosManuales.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/pagos_manuales/formularioPagoManual.js

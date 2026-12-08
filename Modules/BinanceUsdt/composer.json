@@ -1,0 +1,18 @@
+{
+    "name": "Reda/BinanceUsdt-module",
+    "type": "laravel-module",
+    "description": "Binance - USDT: pago de confirmación manual.",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\BinanceUsdt\\": ""
+        }
+    }
+}

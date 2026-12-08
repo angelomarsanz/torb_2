@@ -27,6 +27,8 @@ use Modules\Gateway\Services\ManualPayments\BookingPaymentContext;
 use Modules\Gateway\Services\ManualPayments\PaymentRecorder;
 use Modules\Gateway\Services\ManualPayments\PendingPaymentGuard;
 use Modules\Gateway\Services\ManualPayments\ReceiptStorage;
+use Modules\BinanceUsdt\Http\Controllers\BinanceUsdtController;
+use Modules\BinanceUsdt\Processor\BinanceUsdtProcessor;
 use Modules\PagoMovil\Http\Controllers\PagoMovilController;
 use Modules\PagoMovil\Processor\PagoMovilProcessor;
 use Reda\RedaAlojamiento\Http\Controllers\General\PasarelaPagoController;
@@ -106,6 +108,7 @@ class PagosManualesTest extends TestCase
         $this->idGatewayAutomatico = (int) DB::table('gateways')->insertGetId(['alias' => 'paypal', 'name' => 'Paypal', 'data' => '{}', 'status' => 1]);
 
         config(['pagomovil' => include base_path('Modules/PagoMovil/Config/config.php')]);
+        config(['binanceusdt' => include base_path('Modules/BinanceUsdt/Config/config.php')]);
         session(['currency' => 'USD']);
     }
 
@@ -171,6 +174,7 @@ class PagosManualesTest extends TestCase
     {
         $this->assertTrue(isOfflineGateway('directbanktransfer'));
         $this->assertTrue(isOfflineGateway('pagomovil'));
+        $this->assertTrue(isOfflineGateway('binanceusdt'));
         foreach (['paypal', 'stripe', 'razorpay', 'paystack', 'paytr', 'yookassa', 'flutterwave', 'inexistente', '', null] as $alias) {
             $this->assertFalse(isOfflineGateway($alias), 'No debe ser manual: ' . var_export($alias, true));
         }
@@ -528,5 +532,118 @@ class PagosManualesTest extends TestCase
         $this->guardarConfiguracion($this->datosFormulario(), ['qr_image' => $this->archivo('<?php echo 1;', 'qr.png')]);
         $this->assertSame('fail', session('AddonStatus'));
         $this->assertSame($nuevo['qr_image'], json_decode(DB::table('gateways')->where('alias', 'pagomovil')->value('data'), true)['qr_image']);
+    }
+
+    // ---------------------------------------------------------------- Binance - USDT
+
+    private function configurarBinance(array $extra = [], int $estado = 1): void
+    {
+        $datos = array_merge([
+            'name' => 'Binance - USDT', 'email' => 'pagos@ejemplo.com', 'binance_id' => '123456789',
+            'pay_link' => 'https://s.binance.com/abc123', 'status' => (string) $estado, 'qr_image' => null,
+        ], $extra);
+        DB::table('gateways')->where('alias', 'binanceusdt')->delete();
+        DB::table('gateways')->insert([
+            'alias' => 'binanceusdt', 'name' => $datos['name'], 'data' => json_encode($datos), 'status' => $estado,
+        ]);
+    }
+
+    /** Binance cobra siempre en USD con la tasa de Ajustes, sin depender de una divisa guardada. */
+    public function test_binance_cobra_en_usd_y_queda_pendiente(): void
+    {
+        Storage::fake('comprobantes_privados');
+        $this->configurarBinance();
+
+        $this->listaDePrecios(88.0, 'EUR');
+        $respuesta = (new BinanceUsdtProcessor)->pay(Request::create('/', 'POST', ['note' => 'Pagado', 'amount' => '1'], [], ['attachment' => [$this->pdf()]]));
+        $datos = $respuesta->payload();
+
+        $this->assertSame('pending', $respuesta->getStatus());
+        $this->assertSame('binanceusdt', $respuesta->payment_method->alias);
+        $this->assertSame('USD', $datos['currency_code']);
+        $this->assertEquals(100.0, $datos['expected_amount']);
+        $destinatario = array_column($datos['recipient_snapshot'], 'value', 'label');
+        $this->assertSame('pagos@ejemplo.com', $destinatario['Binance email']);
+        $this->assertSame('123456789', $destinatario['Binance ID']);
+        $this->assertSame('https://s.binance.com/abc123', $destinatario['Payment link']);
+    }
+
+    /** Un medio inactivo, o USD inactivo en Ajustes, se rechaza antes de guardar comprobantes. */
+    public function test_binance_rechaza_medio_inactivo_o_usd_no_disponible(): void
+    {
+        Storage::fake('comprobantes_privados');
+        $this->listaDePrecios(10.0, 'USD');
+        $solicitud = fn () => Request::create('/', 'POST', ['note' => 'x'], [], ['attachment' => [$this->png()]]);
+
+        $this->configurarBinance([], 0);
+        try {
+            (new BinanceUsdtProcessor)->pay($solicitud());
+            $this->fail('Un medio inactivo no debe procesar pagos.');
+        } catch (RuntimeException $error) {
+            $this->assertSame([], Storage::disk('comprobantes_privados')->allFiles());
+        }
+
+        $this->configurarBinance();
+        DB::table('currency')->where('code', 'USD')->update(['status' => 'Inactive']);
+        Cache::flush();
+        $this->expectException(RuntimeException::class);
+        (new BinanceUsdtProcessor)->pay($solicitud());
+    }
+
+    private function guardarBinance(array $datos, array $archivos = []): void
+    {
+        config(['binanceusdt.images.folder' => 'uploads/pagomovil_prueba']);
+        (new BinanceUsdtController)->store(Request::create('/admin/binanceusdt/store', 'POST', $datos, [], $archivos));
+    }
+
+    private function datosBinance(array $extra = []): array
+    {
+        return array_merge([
+            'name' => 'Binance - USDT', 'email' => 'pagos@ejemplo.com', 'binance_id' => '123456789',
+            'pay_link' => 'https://s.binance.com/abc123', 'status' => '1',
+        ], $extra);
+    }
+
+    /** Valida y guarda la configuración; el enlace solo admite https y el QR es opcional. */
+    public function test_binance_valida_y_guarda_la_configuracion(): void
+    {
+        $this->guardarBinance($this->datosBinance());
+        $fila = DB::table('gateways')->where('alias', 'binanceusdt')->first();
+        $this->assertSame('Binance - USDT', $fila->name);
+        $datos = json_decode($fila->data, true);
+        $this->assertSame('123456789', $datos['binance_id']);
+        $this->assertNull($datos['qr_image']);
+
+        $invalidos = [
+            ['name' => ''], ['email' => ''], ['email' => 'no-es-correo'], ['binance_id' => ''], ['binance_id' => 'a b'],
+            ['pay_link' => ''], ['pay_link' => 'http://s.binance.com/x'], ['pay_link' => 'javascript:alert(1)'],
+            ['pay_link' => 'binance://pay'], ['status' => '7'],
+        ];
+        foreach ($invalidos as $cambio) {
+            $this->guardarBinance($this->datosBinance(['name' => 'Otro nombre'] + $cambio));
+            $this->assertSame('fail', session('AddonStatus'), json_encode($cambio));
+            $this->assertSame('Binance - USDT', DB::table('gateways')->where('alias', 'binanceusdt')->value('name'));
+        }
+    }
+
+    /** El QR se carga, sustituye y elimina; un archivo que no es imagen se rechaza. */
+    public function test_binance_gestiona_el_qr(): void
+    {
+        $this->guardarBinance($this->datosBinance(), ['qr_image' => $this->png('qr.png')]);
+        $carpeta = public_path('uploads/pagomovil_prueba');
+        $qr = json_decode(DB::table('gateways')->where('alias', 'binanceusdt')->value('data'), true)['qr_image'];
+        $this->assertFileExists($carpeta . '/' . $qr);
+        $this->assertStringNotContainsString('qr.png', $qr);
+
+        $this->guardarBinance($this->datosBinance());
+        $this->assertSame($qr, json_decode(DB::table('gateways')->where('alias', 'binanceusdt')->value('data'), true)['qr_image']);
+
+        $this->guardarBinance($this->datosBinance(), ['qr_image' => $this->archivo('<?php echo 1;', 'qr.png')]);
+        $this->assertSame('fail', session('AddonStatus'));
+        $this->assertFileExists($carpeta . '/' . $qr);
+
+        $this->guardarBinance($this->datosBinance(['remove_qr' => '1']));
+        $this->assertNull(json_decode(DB::table('gateways')->where('alias', 'binanceusdt')->value('data'), true)['qr_image']);
+        $this->assertFileDoesNotExist($carpeta . '/' . $qr);
     }
 }

@@ -4,11 +4,10 @@ namespace Modules\PagoMovil\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Addons\Entities\Addon;
+use Modules\Gateway\Services\ManualPayments\AdminImageStorage;
 use Modules\Gateway\Services\ManualPayments\AmountConverter;
 use Modules\PagoMovil\Entities\PagoMovil;
 
@@ -53,6 +52,7 @@ class PagoMovilController extends Controller
     public function store(Request $request)
     {
         $images = config('pagomovil.images');
+        $storage = new AdminImageStorage($images['folder']);
         $converter = new AmountConverter;
 
         try {
@@ -88,8 +88,8 @@ class PagoMovilController extends Controller
             'holder' => trim((string) ($validated['holder'] ?? '')),
             'currency_id' => (int) $validated['currency_id'],
             'status' => (string) $validated['status'],
-            'qr_image' => $this->resolveImage($request, 'qr_image', 'remove_qr', $previous->qr_image ?? null),
-            'logo_image' => $this->resolveImage($request, 'logo_image', 'remove_logo', $previous->logo_image ?? null),
+            'qr_image' => $storage->resolve($request, 'qr_image', 'remove_qr', $previous->qr_image ?? null),
+            'logo_image' => $storage->resolve($request, 'logo_image', 'remove_logo', $previous->logo_image ?? null),
         ];
 
         PagoMovil::updateOrCreate(
@@ -104,52 +104,5 @@ class PagoMovilController extends Controller
         );
 
         return back()->with(['AddonStatus' => 'success', 'AddonMessage' => __('Pago Móvil settings updated.')]);
-    }
-
-    /**
-     * Decide el nombre de archivo final de una imagen: la conserva, la reemplaza o la elimina.
-     *
-     * @param Request $request
-     * @param string $field Campo de archivo del formulario
-     * @param string $removeField Casilla de eliminación
-     * @param string|null $current Nombre de archivo actual
-     * @return string|null
-     */
-    private function resolveImage(Request $request, string $field, string $removeField, ?string $current): ?string
-    {
-        if ($request->hasFile($field)) {
-            $file = $request->file($field);
-            $name = Str::random(40) . '.' . $file->guessExtension();
-            $file->move(public_path(config('pagomovil.images.folder')), $name);
-            $this->deleteImage($current);
-
-            return $name;
-        }
-
-        if ($request->boolean($removeField)) {
-            $this->deleteImage($current);
-
-            return null;
-        }
-
-        return $current;
-    }
-
-    /**
-     * Elimina una imagen previa de la carpeta de Pago Móvil sin permitir salir de ella.
-     *
-     * @param string|null $name Nombre de archivo guardado
-     * @return void
-     */
-    private function deleteImage(?string $name): void
-    {
-        if (!$name || $name !== basename($name)) {
-            return;
-        }
-
-        $path = public_path(config('pagomovil.images.folder') . '/' . $name);
-        if (File::isFile($path)) {
-            File::delete($path);
-        }
     }
 }

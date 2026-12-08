@@ -5873,6 +5873,41 @@
         color: #626b70;
     }
 
+    .reda-pm-destinatario__logo--binance {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #1e2329;
+        background: #f0b90b;
+    }
+
+    .reda-pm-boton-pago {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 52px;
+        margin-bottom: 12px;
+        padding: 12px 20px;
+        font-size: 17px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #1e2329;
+        background: #f0b90b;
+        border-radius: 12px;
+        transition: filter .15s ease, transform .15s ease;
+
+        &:hover,
+        &:focus {
+            color: #1e2329;
+            text-decoration: none;
+            filter: brightness(.95);
+            transform: translateY(-1px);
+        }
+    }
+
     .reda-pm-datos {
         margin: 0;
 

@@ -1,0 +1,14 @@
+{
+    "name": "BinanceUsdt",
+    "alias": "binanceusdt",
+    "version": "1.0",
+    "gateway": true,
+    "offline": true,
+    "description": "Binance - USDT: pago de confirmación manual (USD) con comprobante.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

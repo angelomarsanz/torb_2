@@ -44,6 +44,18 @@ abstract class ManualPaymentView implements PaymentViewInterface
     }
 
     /**
+     * Divisa activa del medio de pago. Por defecto es la elegida por el administrador (`currency_id`);
+     * los medios con divisa fija sobrescriben este método.
+     *
+     * @param object $settings Configuración guardada del medio de pago
+     * @return \App\Models\Currency|null
+     */
+    protected static function resolveCurrency(object $settings)
+    {
+        return (new AmountConverter)->activeCurrency($settings->currency_id ?? null);
+    }
+
+    /**
      * Muestra la pantalla de pago del medio manual.
      *
      * @param string|null $key
@@ -58,7 +70,7 @@ abstract class ManualPaymentView implements PaymentViewInterface
 
         try {
             $converter = new AmountConverter;
-            $currency = $converter->activeCurrency($gateway->data->currency_id ?? null);
+            $currency = static::resolveCurrency($gateway->data);
             if (!$currency) {
                 return back()->withErrors(['error' => __('The currency of this payment method is not available.')]);
             }

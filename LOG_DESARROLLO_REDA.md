@@ -2,6 +2,14 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [8 de Diciembre, 2026] - Addon Binance - USDT (segundo pago manual)
+- **Solicitud:** Crear Binance - USDT como medio manual independiente (alias `binanceusdt`), con los lineamientos de Pago Móvil pero cobrando en USD, sin vincular la divisa Bs.
+- **Campos del administrador:** nombre para mostrar (predeterminado «Binance - USDT»), correo de Binance, ID de Binance, enlace de pago (botón «Pagar en Binance» en nueva pestaña o app) y QR opcional (sin imagen no se muestra el bloque); más el estado. La divisa es fija (`USD`, de Ajustes > Divisas) y la tasa y el redondeo son los del sistema.
+- **Decisiones de seguridad:** el enlace de pago solo admite `https://` (se valida al guardar y otra vez al mostrarlo) y se abre con `rel="noopener noreferrer"`; el QR se valida por contenido y se guarda con nombre aleatorio; las rutas exigen administrador y `payment_settings`.
+- **Reutilización sin tocar el núcleo:** nuevos puntos de extensión en Gateway (`resolveCurrency()` en el procesador y la vista; `AmountConverter::activeCurrencyByCode()`) y el servicio `AdminImageStorage`, que también usa ahora Pago Móvil. Pago Móvil conserva su comportamiento (el valor predeterminado sigue usando `currency_id`).
+- **Archivos:** `Modules/BinanceUsdt/**`, migración `2026_12_08_130000_crear_pasarela_binance_usdt.php`, `modules_statuses.json` (`BinanceUsdt` desactivado), estilos, traducciones y pruebas en `PagosManualesTest.php`. Manual, lista de archivos y manifiesto de subida actualizados.
+- **Pendiente en Vesta:** subir, `composer dump-autoload` si aplica, `artisan migrate` (crea la fila `binanceusdt`), `./compilar.sh`, `optimize:clear`, activar Binance - USDT en Addons, configurarlo y probar una reserva con comprobante, la aprobación y el rechazo. No se ejecutó nada aquí (sin `vendor`).
+
 ## [8 de Diciembre, 2026] - Pagos de confirmación manual compartidos y addon Pago Móvil
 - **Solicitud:** Incorporar Pago Móvil (Bs) como medio de pago de confirmación manual, con arquitectura reutilizable para Binance USDT y Transferencia Bancaria, y con los alias reales de cada pasarela. Los planes de negocios usarán después la misma infraestructura.
 - **Auditoría de DirectBankTransfer:** el núcleo comparaba el alias fijo `'directbanktransfer'` en `PaymentController::store()` y `update()` (estado pendiente, `paymode='Bank'`, `bank_dates`, sin acreditar la billetera, aviso al administrador). La convención `"offline": true` de `module.json` ya existía en `GatewayModule` pero nadie la usaba; ahora es la única fuente de reconocimiento (`isOfflineGateway()`).
