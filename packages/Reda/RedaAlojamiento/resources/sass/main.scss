@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos el panel, menús de usuario, perfil, pagos y adjuntos. */
+/* Estilos frontend del plugin, incluidos el panel, menús, pagos y archivos del historial. */
 
 .reda-area-usuario-pagina,
 .reda-area-usuario,
@@ -699,6 +699,21 @@
 .reda-respuesta-privada {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.reda-historial-propio-elementos {
+    .reda-viewer-trigger,
+    a {
+        max-width: 100%;
+        font-size: inherit;
+        line-height: inherit;
+        text-align: left;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        text-overflow: clip;
+    }
 }
 
 .reda-adjuntos-informacion {

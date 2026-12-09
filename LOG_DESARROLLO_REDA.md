@@ -2,6 +2,18 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [9 de Diciembre, 2026] - Ajuste de nombres de archivos del historial
+- **Prueba:** El usuario confirmó que 1,7 rem era demasiado grande y algunos nombres se desbordaban del cuadro.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` hace que los enlaces y botones de archivos hereden el tamaño y la altura de línea del historial, se alineen a la izquierda y permitan dividir nombres largos, eliminando el truncamiento de esos enlaces.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro; `subir_archivos_puntuales.sh` conserva las rutas pendientes de este ajuste.
+- **Validación:** Pendientes subida, compilación del SCSS y prueba visual en Vesta.
+
+## [9 de Diciembre, 2026] - Tamaño de enlaces del historial en frontend
+- **Confirmación:** El usuario comprobó que la navegación del visor de mediaciones del frontend funciona.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` establece 1,7 rem para los botones de imágenes y PDF y los enlaces de otros archivos dentro del historial propio. La regla no altera otros enlaces ni la apertura de archivos.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`.
+- **Validación:** Pendientes subida, compilación del SCSS y prueba visual en Vesta.
+
 ## [9 de Diciembre, 2026] - Navegación del visor en mediaciones del frontend
 - **Confirmación:** El usuario comprobó que el visor del historial administrativo funciona.
 - **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js` añade un estado temporal del navegador al visor Bootstrap 4: Atrás cierra el archivo y la X retira el estado; al cerrar se restaura la posición de la página y sus contenedores y el foco original. El observador móvil no cambia la mediación mientras el visor está activo. Se atiende también Atrás durante la apertura animada.

@@ -289,7 +289,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `reda-texto-solicitud` conserva la apariencia del campo y permite redimensionarlo verticalmente sin la regla global `height: auto !important` de `.form-control`. Las clases `reda-adjunto-*` organizan las miniaturas administrativas; `reda-historial-texto` conserva saltos y `reda-historial-compacto` limita la altura del historial hasta expandirlo.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
-  Las clases de adjuntos organizan las miniaturas del inbox en cuadrícula adaptable y `reda-respuesta-privada` conserva los saltos del texto.
+  Las clases de adjuntos organizan las miniaturas del inbox en cuadrícula adaptable y `reda-respuesta-privada` conserva los saltos del texto. En `.reda-historial-propio-elementos`, los enlaces y botones de archivos heredan el tamaño del texto, se alinean a la izquierda y dividen nombres largos en varias líneas sin desbordar ni truncar.
 
 ### `tests/Feature/AdjuntosSolicitudInformacionTest.php`
   Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora casos de autorización y aislamiento del historial propio, adjuntos iniciales, estado del botón y acceso del agente asignado a las plantillas de solicitud resueltas y filtradas. Debe ejecutarse en Vesta en SQLite en memoria.
