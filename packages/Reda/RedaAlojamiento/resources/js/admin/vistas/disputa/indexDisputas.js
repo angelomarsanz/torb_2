@@ -6,7 +6,8 @@
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
  * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con plantillas y campo de altura ajustable
  * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
- * abreviados inicialmente y situados después de las personas y la conversación.
+ * abreviados inicialmente y situados después de las personas y la conversación;
+ * abre sus imágenes y PDF en el visor conservando la posición del historial.
  */
 import {
     todosSvg,
@@ -25,6 +26,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
     let mediacionesCargadas = [];
     let mediacionSeleccionadaId = null;
     let observadorEnfoque = null;
+    let visorMediosActivo = false;
     let agentesDisponibles = [];
     let rolAdminActual = window.RedaAdminAccess?.roleId ?? window.RedaAdminUser?.roleId ?? null;
     let adminIdActual = window.RedaAdminAccess?.adminId ?? window.RedaAdminUser?.id ?? null;
@@ -679,19 +681,29 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
     };
 
     /**
-     * Inicializa y abre el visor de medios para imágenes o PDFs (Admin - Bootstrap 5).
+     * Abre imágenes o PDF y conserva el historial y la posición al cerrar o usar Atrás.
      * @param {string} url - URL del recurso.
      * @param {string} nombre - Nombre del archivo.
      * @param {boolean} esImagen - Indica si el recurso es una imagen.
+     * @param {HTMLElement} origen - Elemento desde el que se abre el visor.
      */
-    const abrirMediaViewer = (url, nombre, esImagen) => {
+    const abrirMediaViewer = (url, nombre, esImagen, origen) => {
         const fullUrl = getFullUrl(url);
         const container = $('#media-content-container');
         const title = $('#media-viewer-title');
         let modalElement = document.getElementById('modal-media-viewer-reda');
         const trans = window.RedaAlojamientoJson || {};
 
-        if (!modalElement) return;
+        if (!modalElement) {
+            console.error('No se encontró el visor de archivos de mediación.');
+            return;
+        }
+
+        const posicionPagina = { x: window.scrollX, y: window.scrollY };
+        const posicionesContenedores = $(origen).parents().map(function () {
+            return { elemento: this, arriba: this.scrollTop, izquierda: this.scrollLeft };
+        }).get();
+        visorMediosActivo = true;
 
         currentZoom = 1;
         translateX = 0;
@@ -737,6 +749,13 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 window.history.back();
             }
             container.html(''); // Destruir iframe o imagen para liberar memoria
+            posicionesContenedores.forEach(posicion => {
+                posicion.elemento.scrollTop = posicion.arriba;
+                posicion.elemento.scrollLeft = posicion.izquierda;
+            });
+            window.scrollTo(posicionPagina.x, posicionPagina.y);
+            if (origen?.isConnected) origen.focus({ preventScroll: true });
+            requestAnimationFrame(() => { visorMediosActivo = false; });
         });
         // ----------------------------------------------
 
@@ -1094,7 +1113,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
         cargarHistorialMediacion(item.id, 'soporte', 1, container.find('.reda-historial-mediacion'));
     };
 
-    /** Carga una página del historial por persona y presenta los textos y enlaces de forma segura. */
+    /** Carga una página del historial y enlaza imágenes y PDF al visor sin abandonar la mediación. */
     const cargarHistorialMediacion = async (id, persona, pagina, $historial) => {
         const trans = window.RedaAlojamientoJson || {};
         const $contenido = $historial.find('.reda-historial-elementos');
@@ -1128,8 +1147,15 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                     $('<p class="reda-historial-texto mb-2"></p>').text(evento.texto).appendTo($tarjeta);
                 }
                 (evento.archivos || []).forEach(archivo => {
-                    $('<a class="d-block text-truncate" target="_blank" rel="noopener noreferrer"></a>')
-                        .attr('href', archivo.url).text(archivo.nombre || (trans["Ver archivo"] || "Ver archivo")).appendTo($tarjeta);
+                    const nombre = archivo.nombre || (trans["Ver archivo"] || "Ver archivo");
+                    const $enlace = $('<a class="d-block text-truncate" target="_blank" rel="noopener noreferrer"></a>')
+                        .attr('href', archivo.url).text(nombre).appendTo($tarjeta);
+                    if (archivo.es_imagen || esArchivoPDF(archivo.nombre) || esArchivoPDF(archivo.url)) {
+                        $enlace.addClass('reda-viewer-trigger')
+                            .attr('data-url', archivo.url)
+                            .attr('data-nombre', nombre)
+                            .attr('data-es-imagen', archivo.es_imagen ? 'true' : 'false');
+                    }
                 });
             });
             $historial.find('.reda-historial-pagina').text(datos.pagina + ' / ' + datos.ultima_pagina);
@@ -1162,6 +1188,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
         };
 
         observadorEnfoque = new IntersectionObserver((entries) => {
+            if (visorMediosActivo) return;
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const id = $(entry.target).attr('data-id');
@@ -1502,7 +1529,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 const esImagenAttr = $this.data('es-imagen') || $this.attr('data-es-imagen');
                 const esImagen = esImagenAttr === 'true' || esImagenAttr === '1' || esImagenAttr === true || esImagenAttr === 1;
                 
-                abrirMediaViewer(url, nombre, esImagen);
+                abrirMediaViewer(url, nombre, esImagen, this);
             });
 
             inyectarPestanasEstatus();

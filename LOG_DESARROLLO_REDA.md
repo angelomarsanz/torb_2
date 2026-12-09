@@ -2,6 +2,11 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [9 de Diciembre, 2026] - Visor de archivos del historial administrativo
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` conecta los enlaces de imágenes y PDF del historial al visor existente con botón de cierre. Atrás cierra el visor; al cerrarlo se restauran el foco y las posiciones de la página y sus contenedores, y se evita que el observador móvil cambie de mediación mientras está activo. Otros formatos conservan su enlace original.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. El manifiesto anterior del campo de solicitud queda en el historial Git; la subida y compilación de su SCSS y traducción no están confirmadas.
+- **Validación:** Pendientes subida, compilación y prueba funcional en escritorio y móvil en Vesta, incluidos botón Atrás, cierre, PDF e imágenes.
+
 ## [9 de Diciembre, 2026] - Ajuste del campo de solicitud
 - **Diagnóstico:** El tema administrativo `public/backend/dist/css/custom.css` aplica `height: auto !important` a `.form-control`, lo que puede impedir tanto la altura calculada como el redimensionamiento manual. La vista carga JavaScript compilado; no consta si la prueba usó el último bundle.
 - **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` sustituye la clase del campo por una específica y ajusta la altura al seleccionar una plantilla; al escribir no restablece una ampliación manual. `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` mantiene la apariencia y permite redimensionar verticalmente.
