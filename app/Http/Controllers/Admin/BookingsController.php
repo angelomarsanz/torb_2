@@ -25,6 +25,10 @@ use App\Models\{BankDate,
     Wallet
 };
 use Modules\DirectBankTransfer\Entities\DirectBankTransfer;
+// INICIO PLUGIN REDA
+use Modules\Gateway\Entities\ManualPayment;
+use Modules\Gateway\Services\ManualPayments\PaymentRecorder;
+// FIN PLUGIN REDA
 
 class BookingsController extends Controller
 {
@@ -162,7 +166,9 @@ class BookingsController extends Controller
     public function details(Request $request)
     {
         $data['result']  = $result = Bookings::with('payment_methods')->find($request->id);
-        $data['result']['bank'] = DirectBankTransfer::first()->data;
+        // INICIO PLUGIN REDA: DirectBankTransfer puede no existir o no ser el medio de esta reserva; antes fallaba con null.
+        $data['result']['bank'] = DirectBankTransfer::first()?->data;
+        // FIN PLUGIN REDA
         $data['bank'] = PayoutSetting::where('user_id',$result->host_id)->first();
         $data['date_price'] = json_decode($result->date_with_price);
         $data['details'] = BookingDetails::pluck('value', 'field')->toArray();
@@ -313,6 +319,12 @@ class BookingsController extends Controller
             $this->addBookingPaymentInHostWallet($booking);
         }
         $booking->save();
+        // INICIO PLUGIN REDA: la aprobación o el rechazo queda registrado en la trazabilidad de pagos manuales.
+        (new PaymentRecorder)->markStatus(
+            $booking,
+            $request->req == 'decline' ? ManualPayment::STATUS_REJECTED : ManualPayment::STATUS_APPROVED
+        );
+        // FIN PLUGIN REDA
         BankDate::where('booking_id', $booking->id)->delete();
         return redirect()->back();
     }

@@ -24,6 +24,9 @@ use App\Models\{
     Country
 };
 use Modules\Gateway\Entities\GatewayModule;
+// INICIO PLUGIN REDA
+use Modules\Gateway\Services\ManualPayments\PendingPaymentGuard;
+// FIN PLUGIN REDA
 
 class BookingController extends Controller
 {
@@ -74,6 +77,13 @@ class BookingController extends Controller
         $data['booking_id']    = $request->id;
 
         $booking                  = Bookings::find($request->id);
+
+        // INICIO PLUGIN REDA: evita comprobantes duplicados si ya existe un pago manual pendiente de confirmación.
+        if ($booking && (new PendingPaymentGuard)->hasPending($booking)) {
+            Common::one_time_message('error', __('You already submitted a payment for this booking. Please wait for the administrator to confirm it.'));
+            return redirect('trips/active');
+        }
+        // FIN PLUGIN REDA
 
         $data['result']           = Properties::find($booking->property_id);
         $data['property_id']      = $booking->property_id;

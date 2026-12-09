@@ -8,5 +8,7 @@
     "Razorpay": true,
     "Paytr": true,
     "YooKassa": true,
-    "DirectBankTransfer": true
+    "DirectBankTransfer": true,
+    "PagoMovil": false,
+    "BinanceUsdt": false
 }

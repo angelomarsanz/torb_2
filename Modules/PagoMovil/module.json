@@ -1,0 +1,14 @@
+{
+    "name": "PagoMovil",
+    "alias": "pagomovil",
+    "version": "1.0",
+    "gateway": true,
+    "offline": true,
+    "description": "Pago Móvil (Venezuela, Bs): pago de confirmación manual con comprobante.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
