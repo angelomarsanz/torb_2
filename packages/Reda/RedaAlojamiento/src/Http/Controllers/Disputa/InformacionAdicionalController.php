@@ -110,7 +110,7 @@ class InformacionAdicionalController extends Controller
             ->where('s.disputa_id', $disputaId)->where('correos_informacion_mediacion.estado', 'pendiente')->count();
     }
 
-    /** Entrega al agente asignado las plantillas compatibles con los datos de la reserva. */
+    /** Entrega al agente asignado las plantillas, pasando la reserva al servicio para resolver sus variables. */
     public function plantillas(int $id, PlantillasTextoService $servicio)
     {
         $disputa = Disputa::findOrFail($id);

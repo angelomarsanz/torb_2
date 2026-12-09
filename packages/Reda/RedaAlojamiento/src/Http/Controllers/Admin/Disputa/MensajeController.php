@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class MensajeController extends Controller
 {
     /**
-     * Obtiene mensajes y respuestas compatibles con la reserva, sin marcar avisos privados.
+     * Obtiene mensajes sin marcar avisos privados y pasa la reserva al servicio de respuestas rápidas.
      */
     public function getMessages($booking_id, PlantillasTextoService $servicio)
     {

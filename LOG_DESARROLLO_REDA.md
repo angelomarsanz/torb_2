@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [7 de Diciembre, 2026] - Desfase al cargar plantillas de solicitud
+- **Evidencia:** El respaldo `documentacion-torbian-2/BD/appvac_torbDev2-20261207-1552.sql`, generación interna 14:51:46, contiene la mediación 25 y su reserva 109, datos de participantes, fechas, alojamiento, desglose y una plantilla de solicitud con variables. No se modificaron datos.
+- **Causa confirmada:** `documentacion-torbian-2/torbian.redetronic.top-1796674019335-plantillas.log` muestra HTTP 500; el log de Laravel indica que en Vesta el controlador llamó `opcionesSolicitudInformacion()` sin argumento, mientras la versión instalada del servicio exige la reserva. El controlador local ya pasa la reserva, pero no figuraba en la lista de subida anterior.
+- **Despliegue:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/InformacionAdicionalController.php` y `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php` se preparan juntos para mantener compatibles los dos usos del servicio; solo se precisó la documentación de sus funciones, sin alterar sus llamadas locales correctas.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. La restauración de pagos de la entrada anterior permanece pendiente de confirmación de despliegue.
+- **Validación:** Sintaxis PHP y formato de diferencias revisados; pendiente subir y probar la carga y selección de plantillas en Vesta.
+
 ## [7 de Diciembre, 2026] - Caja de variables en plantillas de mediación
 - **Solicitud:** Preparar nuevamente los archivos del editor para subir la caja flotante en la creación de respuestas de mediación y solicitudes de información adicional.
 - **Verificación:** `packages/Reda/RedaAlojamiento/resources/views/admin/plantillas/textos.blade.php` ya muestra el mismo selector de diez variables en los cuatro contextos. `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js` ya inserta las fichas al final, permite arrastrarlas o retirarlas y mover la caja. Se precisaron sus cabeceras; no se alteró la lógica de sustitución ni el filtrado existentes.
