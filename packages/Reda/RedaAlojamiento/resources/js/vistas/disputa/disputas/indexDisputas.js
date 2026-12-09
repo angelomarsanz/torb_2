@@ -3,6 +3,7 @@
  * Este archivo gestiona la lógica del dashboard de mediaciones, incluyendo la carga
  * paginada por estados, la renderización de la lista de casos, la línea de tiempo
  * de progreso, el visor de medios (imágenes/PDF) y el chat específico de la mediación.
+ * El visor conserva la posición del historial al cerrarse o usar el botón Atrás.
  * Reconoce los pasos guardados en español y muestra el historial privado del participante.
  * El chat de mediación permite responder solicitudes privadas vigentes.
  */
@@ -23,6 +24,7 @@ import '../../inbox/informacionAdicional';
     let mediacionesCargadas = [];
     let mediacionSeleccionadaId = null;
     let observadorEnfoque = null;
+    let visorMediosActivo = false;
 
     // Estado para el visor de medios
     let currentZoom = 1;
@@ -482,12 +484,14 @@ import '../../inbox/informacionAdicional';
     };
 
     /**
-     * Abre el visor de medios para un solo archivo.
+     * Abre el visor y conserva la posición y el foco al cerrar o usar Atrás.
+     * @param {string} url - URL del archivo.
+     * @param {string} nombre - Nombre del archivo.
+     * @param {boolean} esImagen - Indica si el archivo es una imagen.
+     * @param {HTMLElement} origen - Elemento desde el que se abre el visor.
      */
-    const abrirMediaViewer = (url, nombre, esImagen) => {
+    const abrirMediaViewer = (url, nombre, esImagen, origen) => {
         const fullUrl = getFullUrl(url);
-        const container = $('#media-content-container');
-        const title = $('#media-viewer-title');
         let modalElement = $('#modal-media-viewer-reda');
         const trans = window.RedaAlojamientoJson || {};
 
@@ -529,14 +533,48 @@ import '../../inbox/informacionAdicional';
         if ($container.length) $container.html('<div class="spinner-border text-light" role="status"></div>');
         if ($title.length) $title.text(nombre);
 
-        if (typeof modalElement.modal === 'function') {
-            console.log('REDA: Ejecutando .modal("show")');
-            modalElement.modal('show');
-        } else {
+        if (typeof modalElement.modal !== 'function') {
             console.error('REDA: Bootstrap modal logic not found.');
             window.open(fullUrl, '_blank');
             return;
         }
+
+        const posicionPagina = { x: window.scrollX, y: window.scrollY };
+        const posicionesContenedores = $(origen).parents().map(function () {
+            return { elemento: this, arriba: this.scrollTop, izquierda: this.scrollLeft };
+        }).get();
+        visorMediosActivo = true;
+        let visorCerrado = false;
+        let visorVisible = false;
+        let cierrePendiente = false;
+        const modalIdState = 'viewer_' + Date.now();
+        window.history.pushState({ modal_open: modalIdState }, '');
+        const manejarAtras = () => {
+            if (visorVisible) modalElement.modal('hide');
+            else cierrePendiente = true;
+        };
+        window.addEventListener('popstate', manejarAtras, { once: true });
+
+        modalElement.one('shown.bs.modal', () => {
+            visorVisible = true;
+            if (cierrePendiente) modalElement.modal('hide');
+        });
+        modalElement.one('hidden.bs.modal', () => {
+            visorCerrado = true;
+            window.removeEventListener('popstate', manejarAtras);
+            if (window.history.state && window.history.state.modal_open === modalIdState) {
+                window.history.back();
+            }
+            $container.empty();
+            posicionesContenedores.forEach(posicion => {
+                posicion.elemento.scrollTop = posicion.arriba;
+                posicion.elemento.scrollLeft = posicion.izquierda;
+            });
+            window.scrollTo(posicionPagina.x, posicionPagina.y);
+            if (origen?.isConnected) origen.focus({ preventScroll: true });
+            requestAnimationFrame(() => { visorMediosActivo = false; });
+        });
+        modalElement.modal('show');
 
         const esPDF = esArchivoPDF(nombre) || esArchivoPDF(fullUrl);
 
@@ -546,7 +584,7 @@ import '../../inbox/informacionAdicional';
         if (esImagen) {
             const img = new Image();
             img.onload = () => {
-                if ($container.length) {
+                if (!visorCerrado && $container.length) {
                     $container.html(`<img src="${fullUrl}" id="media-viewer-img" class="img-fluid">`);
                     
                     // Aplicamos el patrón estándar de Bootstrap 4.5 para "Oculto en móvil, Visible en Desktop"
@@ -570,7 +608,7 @@ import '../../inbox/informacionAdicional';
                 }
             };
             img.onerror = () => {
-                if ($container.length) {
+                if (!visorCerrado && $container.length) {
                     $container.html(`<p class="text-white">${trans["Error al cargar la imagen"] || "Error al cargar la imagen"}</p>`);
                 }
             };
@@ -812,6 +850,7 @@ import '../../inbox/informacionAdicional';
         };
 
         observadorEnfoque = new IntersectionObserver((entries) => {
+            if (visorMediosActivo) return;
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const id = $(entry.target).attr('data-id');
@@ -990,7 +1029,7 @@ import '../../inbox/informacionAdicional';
                 const esImagen = esImagenAttr === 'true' || esImagenAttr === '1' || esImagenAttr === true || esImagenAttr === 1;
                 
                 console.log('REDA: Trigger visor detectado:', { url, nombre, esImagen });
-                abrirMediaViewer(url, nombre, esImagen);
+                abrirMediaViewer(url, nombre, esImagen, this);
             });
 
             inyectarPestanasEstatus();
