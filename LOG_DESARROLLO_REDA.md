@@ -2,6 +2,28 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [9 de Diciembre, 2026] - Ajuste del campo de solicitud
+- **Diagnóstico:** El tema administrativo `public/backend/dist/css/custom.css` aplica `height: auto !important` a `.form-control`, lo que puede impedir tanto la altura calculada como el redimensionamiento manual. La vista carga JavaScript compilado; no consta si la prueba usó el último bundle.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` sustituye la clase del campo por una específica y ajusta la altura al seleccionar una plantilla; al escribir no restablece una ampliación manual. `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss` mantiene la apariencia y permite redimensionar verticalmente.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`; se conserva la traducción del ajuste anterior pendiente de confirmación.
+- **Validación:** Pendientes subida, compilación del JavaScript y SCSS y prueba visual en Vesta.
+
+## [9 de Diciembre, 2026] - Altura automática de solicitud
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` ajusta la altura del campo según su contenido al seleccionar una plantilla o editar el texto, incluyendo bordes y relleno según el modelo de caja. Mantiene el comportamiento de selección y envío.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro. `subir_archivos_puntuales.sh` conserva el JavaScript y la traducción pendientes del ajuste anterior junto con los documentos modificados.
+- **Validación:** Pendientes subida, compilación y prueba visual en Vesta.
+
+## [9 de Diciembre, 2026] - Corrección de etiqueta de plantillas
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` cambia la etiqueta del selector a «Si desea puede seleccionar un texto predefinido». `packages/Reda/RedaAlojamiento/resources/lang/es.json` actualiza la traducción correspondiente. No se altera la selección ni el envío.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md` y este registro; el manifiesto de `subir_archivos_puntuales.sh` ya contiene los archivos pendientes de esta corrección y del ajuste anterior.
+- **Validación:** Pendientes subida, compilación y prueba visual en Vesta.
+
+## [9 de Diciembre, 2026] - Etiqueta del selector de solicitudes
+- **Confirmación:** El usuario comprobó que las plantillas de solicitud de información adicional ya se muestran en Vesta.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js` añade al selector la etiqueta asociada «Si desea puede seleccionar una respuesta predefinida», conservando el orden, la opción vacía y el comportamiento de selección. `packages/Reda/RedaAlojamiento/resources/lang/es.json` incorpora el texto traducible.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. El manifiesto de pagos anterior queda en el historial Git; sus cambios siguen sin confirmación de despliegue y deben revisarse por separado.
+- **Validación:** Pendientes subida, compilación y prueba visual en Vesta.
+
 ## [9 de Diciembre, 2026] - Fusión de plantillas y pagos manuales
 - **Solicitud:** Integrar el ajuste local de plantillas de mediación con los commits remotos de pagos manuales, Pago Móvil y Binance USDT.
 - **Resolución:** Se conservaron los registros de ambos trabajos en `LOG_DESARROLLO_REDA.md` y `previo_cambios_realizados.md`. La lista de `subir_archivos_puntuales.sh` reúne las rutas de ambos manifiestos sin modificar la estructura del script.

@@ -1,4 +1,26 @@
-/* Estilos para el admin con Bootstrap 5.2.3, incluidos el editor de plantillas y su panel flotante. */
+/* Estilos para el admin con Bootstrap 5.2.3, incluidos el editor de plantillas y la solicitud de mediación. */
+
+.reda-texto-solicitud {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(1.5em + 1rem + 2px);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #334155;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    resize: vertical;
+    overflow-y: auto;
+
+    &:focus {
+        border-color: #206bc4;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(32, 107, 196, 0.15);
+    }
+}
 
 .reda-historial-texto {
     white-space: pre-wrap;

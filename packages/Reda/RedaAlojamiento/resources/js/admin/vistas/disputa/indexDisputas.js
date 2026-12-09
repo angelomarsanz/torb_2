@@ -4,7 +4,7 @@
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
  * gestionar mensajes, solicitudes de información y auditoría cronológica de las mediaciones.
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
- * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con selector de plantillas y plazo
+ * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con plantillas y campo de altura ajustable
  * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
  * abreviados inicialmente y situados después de las personas y la conversación.
  */
@@ -1525,7 +1525,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                 cargarMediaciones(status);
             });
 
-            /** Abre el formulario con selector vacío inicial, carga plantillas y administra adjuntos. */
+            /** Abre el formulario, ajusta el campo al seleccionar una plantilla y administra adjuntos. */
             const abrirSolicitudInformacion = (item) => {
                 const trans = window.RedaAlojamientoJson || {};
                 if (!item.id_usuario_agente_asignado || Number(item.id_usuario_agente_asignado) !== Number(adminIdActual)) {
@@ -1551,11 +1551,12 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                               <option value="ambos">${trans["Ambos"] || "Ambos"}</option>
                             </select>
                             <label class="form-label" for="reda-texto-informacion">${trans["Solicitud"] || "Solicitud"}</label>
-                            <select class="form-select" id="reda-plantilla-informacion" aria-label="${escapar(trans["Texto predefinido"] || "Texto predefinido")}" disabled>
+                            <label class="form-label d-block" for="reda-plantilla-informacion">${trans["Si desea puede seleccionar un texto predefinido"] || "Si desea puede seleccionar un texto predefinido"}</label>
+                            <select class="form-select" id="reda-plantilla-informacion" disabled>
                               <option value="" aria-label="${escapar(trans["Escribir solicitud manualmente"] || "Escribir solicitud manualmente")}"></option>
                             </select>
                             <div class="reda-estado-plantillas small my-2" role="status" aria-live="polite"></div>
-                            <textarea class="form-control mb-3" id="reda-texto-informacion" name="solicitud" maxlength="10000" required></textarea>
+                            <textarea class="reda-texto-solicitud mb-3" id="reda-texto-informacion" name="solicitud" maxlength="10000" required></textarea>
                             <label class="form-label" for="reda-horas-informacion">${trans["Plazo en horas"] || "Plazo en horas"}</label>
                             <input class="form-control mb-3" type="number" id="reda-horas-informacion" name="horas" min="1" step="1" required>
                             <label class="form-label" for="reda-archivo-informacion">${trans["Archivos complementarios (opcional)"] || "Archivos complementarios (opcional)"}</label>
@@ -1591,6 +1592,11 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                     }
                     $estadoPlantillas.empty().removeClass('text-danger');
                     $textoSolicitud.val(plantilla.texto).trigger('input');
+                    const campo = $textoSolicitud[0];
+                    campo.style.height = '0px';
+                    const estilos = window.getComputedStyle(campo);
+                    const bordes = parseFloat(estilos.borderTopWidth) + parseFloat(estilos.borderBottomWidth);
+                    campo.style.height = `${campo.scrollHeight + bordes}px`;
                 });
                 /** Consulta las opciones sin bloquear la escritura manual y permite reintentar si falla. */
                 const cargarPlantillas = async () => {
