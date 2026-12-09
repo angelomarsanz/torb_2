@@ -2,7 +2,7 @@
  * Resumen: Controlador de administración para el panel de mediaciones (Disputas).
  * Este archivo gestiona la lógica del dashboard de mediaciones para el administrador,
  * permitiendo filtrar por estados, visualizar el progreso en la línea de tiempo,
- * gestionar mensajes, solicitudes de información y auditoría cronológica de las mediaciones.
+ * gestionar mensajes, solicitudes privadas, respuestas y auditoría cronológica de las mediaciones.
  * Sincroniza el paso de asignación con las líneas de tiempo de escritorio y móvil
  * permite cambiar el paso a «En revisión», sustituir borradores con respuestas rápidas y solicitar información con plantillas y campo de altura ajustable
  * hasta cinco archivos complementarios previsualizados e historiales separados por actor,
@@ -590,7 +590,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
     };
 
     /**
-     * Renderiza burbujas con fotos y roles, escapando el mensaje y conservando sus saltos.
+     * Renderiza burbujas y contenido privado de la mediación autorizado por el servidor.
      * @param {Array} mensajes - Lista de objetos de mensaje.
      * @param {object} booking - Datos de la reserva relacionada.
      * @param {number} currentUserId - ID del usuario administrador actual.
@@ -622,6 +622,7 @@ import { crearSelectorAdjuntosInformacion } from '../../../general/selectorAdjun
                         <div class="msg-admin p-2 px-3">
                             <span class="d-block text-10 fw-700 text-uppercase mb-1 opacity-75">${nombreSender} (${roleSender})</span>
                             <p class="m-0 text-13 reda-texto-chat-admin">${$('<div>').text(m.message || '').html()}</p>
+                            ${m.informacion_privada_html || ''}
                         </div>
                         <div class="time-admin text-10 mt-1 opacity-50">
                             ${m.created_at_humans || m.created_time || ''}

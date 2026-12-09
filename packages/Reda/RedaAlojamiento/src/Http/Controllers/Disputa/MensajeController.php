@@ -34,6 +34,7 @@ class MensajeController extends Controller
      * recibe el estado de sus solicitudes vigentes y respuestas propias.
      *
      * @param int|string $booking_id Identificador de la reserva vinculada a la mediación.
+     * Filtra las solicitudes por destinatario y adjunta únicamente sus respuestas privadas.
      * @return \Illuminate\Http\JsonResponse
      */
     public function getMessages($booking_id)
@@ -68,6 +69,7 @@ class MensajeController extends Controller
             ->leftJoin('reda_mensajes_metadata', 'messages.id', '=', 'reda_mensajes_metadata.message_id')
             ->select('messages.*', 'reda_mensajes_metadata.sender_type')
             ->where('messages.property_id', $propertyId)
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function($query) use ($usuarioA, $usuarioB, $sharedBookingIds) {
                 
                 // CRITERIO A: Intercambios directos entre estos dos usuarios (Consultas o Reservas)
@@ -96,6 +98,7 @@ class MensajeController extends Controller
         // Marcar como leídos los mensajes de esta conversación que no sean del usuario actual
         Messages::where('property_id', $propertyId)
             ->whereIn('booking_id', $sharedBookingIds)
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function($q) use ($userId) {
                 // Mensajes que NO son del usuario actual (considerando metadata)
                 $q->where('sender_id', '!=', $userId)

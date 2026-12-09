@@ -14,6 +14,7 @@ use Reda\RedaAlojamiento\Models\Disputa\Disputa;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeMetadata;
 use Reda\RedaAlojamiento\Models\Disputa\MensajeDeMediacion;
 use Reda\RedaAlojamiento\Services\PlantillasTextoService;
+use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
 use Auth;
 use Validator;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 class MensajeController extends Controller
 {
     /**
-     * Obtiene mensajes sin marcar avisos privados y pasa la reserva al servicio de respuestas rápidas.
+     * Obtiene mensajes y contenido privado de la mediación autorizada sin marcar avisos privados.
      */
     public function getMessages($booking_id, PlantillasTextoService $servicio)
     {
@@ -177,6 +178,7 @@ class MensajeController extends Controller
             $message->booking_id = (int) $booking_id;
         }
 
+        app(EstadoSolicitudInformacionService::class)->adjuntarContenido($messages, null, (int) $disputaActual->id);
         $disputa = $disputas->get($booking_id);
         $plantillas = $servicio->opcionesMediacion($booking);
 

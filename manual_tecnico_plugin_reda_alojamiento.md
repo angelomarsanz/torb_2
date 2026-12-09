@@ -229,7 +229,10 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `obtener()` compone las vistas administrativas; `obtenerPropio()` selecciona solo relato, mensajes y respuestas del participante identificado por el servidor, con enlaces de descarga del usuario, sin incluir solicitudes ni archivos de soporte o de la contraparte. `paginar()` ordena y entrega diez eventos. Los adjuntos iniciales combinan los registrados en la creación y los guardados posteriormente en la columna del participante, validando su ruta y sin duplicados. El historial administrativo no reconstruye transiciones anteriores a la bitácora.
 
 ### `packages/Reda/RedaAlojamiento/src/Services/EstadoSolicitudInformacionService.php`
-  `adjuntar()` vincula en bloque los mensajes con las solicitudes vigentes del destinatario, detecta respuestas o archivos propios y calcula los segundos restantes. Se comparte entre la bandeja y el chat de mediación; no concede acceso a solicitudes ajenas ni sustituye la autorización del formulario.
+  `filtrarDestinatario()` restringe los mensajes de solicitud al destinatario mediante la tabla de vínculos aunque falten metadatos. `adjuntar()` conserva el botón solo para solicitudes vigentes y llama a `adjuntarContenido()`, que incorpora archivos de solicitud y respuestas y archivos del destinatario, incluso vencido el plazo. En administración el contenido se limita a la mediación previamente autorizada. El servicio no sustituye la autorización de descarga.
+
+### `packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/informacion_privada_chat.blade.php`
+  Vista compartida de contenido privado dentro de cada mensaje de solicitud: identifica al destinatario en administración y presenta complementos, respuestas, fechas y enlaces autorizados, con texto escapado y división de nombres largos. Los adjuntos antiguos sin respuesta vinculada se muestran separadamente.
 
 ### `packages/Reda/RedaAlojamiento/src/Models/Disputa/RespuestaInformacion.php`
   Modelo de cada respuesta privada y su vínculo a solicitud y usuario.
@@ -259,22 +262,22 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   Correo para destinatarios de solicitudes o para el agente cuando recibe respuestas; usa el enlace autenticado o la vista de alertas y no incluye el texto privado de respuesta.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/informacionAdicional.js`
-  `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y actualiza a «Agregar más información» el botón del mensaje después de responder. `prepararVigencias()` retira el botón al vencer el plazo informado por el servidor en cargas iniciales o dinámicas; el servidor vuelve a validar cada envío. `restaurarChat()` recupera el modal de mediación al cerrar el formulario o el aviso de error, sin superponer ambos formularios. `renderizarRespuestas()` presenta respuestas propias y `mostrarError()` informa errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
+  `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y actualiza el chat tras responder; si falla la actualización, advierte que la respuesta ya fue enviada y se debe reabrir la conversación. `prepararVigencias()` retira el botón al vencer el plazo informado por el servidor en cargas iniciales o dinámicas; el servidor vuelve a validar cada envío. `restaurarChat()` recupera el modal de mediación al cerrar el formulario o el aviso de error, sin superponer ambos formularios. `renderizarRespuestas()` presenta respuestas propias y `mostrarError()` informa errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js`
-  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo.
+  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo. `RedaActualizarChatInformacion()` recarga la conversación visible tras una respuesta y evita reemplazar otra si se cambió de reserva durante la petición.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/messages.blade.php`
-  Presenta «Responder solicitud» o «Agregar más información» según la respuesta propia, únicamente cuando el controlador vincula una solicitud vigente al destinatario autenticado.
+  Presenta el contenido privado escapado generado en el servidor y «Responder solicitud» o «Agregar más información» únicamente cuando la solicitud sigue vigente para el destinatario autenticado.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php`
-  `index()` y `message()` validan la reserva y utilizan `EstadoSolicitudInformacionService::adjuntar()` para asociar solicitudes vigentes y respuestas del destinatario a sus mensajes.
+  `index()` y `message()` aplican el filtro de destinatarios tanto a las consultas de conversación como a las actualizaciones de lectura y usan `EstadoSolicitudInformacionService::adjuntar()` para asociar las respuestas propias a sus mensajes.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/MensajeController.php`
-  `getMessages()` exige que el usuario participe en la reserva antes de entregar el historial y añade mediante el servicio compartido el estado de las solicitudes privadas vigentes de ese usuario.
+  `getMessages()` exige que el usuario participe en la reserva, restringe mensajes y lecturas al destinatario y añade el contenido privado propio y el estado de sus solicitudes mediante el servicio compartido.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php`
-  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Pasa la reserva a `opcionesMediacion($reserva)` para entregar al chat respuestas compatibles con marcadores resueltos, sin modificar los mensajes guardados; el controlador y el servicio deben desplegarse en versiones compatibles.
+  `getMessages()` verifica el rol y acceso a la mediación, evita mezclar solicitudes privadas de otras mediaciones y no marca como leídos los avisos destinados a participantes. Adjunta el contenido privado agrupado por destinatario de la mediación autorizada y pasa la reserva a `opcionesMediacion($reserva)` para entregar respuestas rápidas con marcadores resueltos.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/DisputaController.php`
   `obtenerDisputasPaginadas()` entrega la cantidad de correos pendientes y de solicitudes previas para habilitar «Solicitar más información», además de localizar mediaciones en el filtro de espera. Retira del listado los adjuntos que ahora se cargan en el historial autorizado.
@@ -284,6 +287,13 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
 
 ### `packages/Reda/RedaAlojamiento/resources/js/admin/vistas/disputa/indexDisputas.js`
   `abrirSolicitudInformacion()` construye el formulario con la etiqueta «Solicitud», la etiqueta «Si desea puede seleccionar un texto predefinido» vinculada al selector de plantillas con primera opción vacía y el campo editable, en ese orden, y usa el selector compartido de adjuntos; `cargarPlantillas()` consulta el contexto de solicitud con indicador de espera y reintento sin bloquear la escritura manual. Al elegir una plantilla se sustituye el borrador, que sigue editable y no se envía automáticamente; la altura del campo se adapta al texto seleccionado y puede cambiarse manualmente sin restablecerse al escribir. Seleccionar la opción vacía no borra el texto. El envío conserva el tratamiento del error 413. La acción «Solicitar más información» aparece al agente asignado cuando ya hubo una solicitud. `renderizarResumenMediacion()` coloca personas y conversación antes del historial, inicialmente abreviado con «Ver más/Ver menos». `cargarHistorialMediacion()` alterna las vistas de anfitrión, huésped y soporte, pagina diez eventos y conecta enlaces de imágenes y PDF al visor existente; otros formatos conservan el enlace original. `abrirMediaViewer()` abre el visor con cierre y navegación Atrás, restaura foco y posiciones de desplazamiento y suspende el observador móvil mientras está activo. `abrirMensajesMediacion()` carga respuestas rápidas, que sustituyen el borrador al seleccionarse sin enviarlo; `renderizarMensajes()` escapa el texto y conserva los saltos.
+  El chat también inserta el contenido privado renderizado y autorizado por el servidor, identificado por destinatario.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js`
+  `renderizarMensajes()` incorpora el contenido privado autorizado y `RedaActualizarChatInformacion()` recarga el chat después de responder sin sustituir el de otra reserva seleccionada durante la petición.
+
+### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
+  Incluye los textos de la respuesta privada, el destinatario de la solicitud y el aviso de fallo al refrescar el chat.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/admin/main.scss`
   `reda-texto-solicitud` conserva la apariencia del campo y permite redimensionarlo verticalmente sin la regla global `height: auto !important` de `.form-control`. Las clases `reda-adjunto-*` organizan las miniaturas administrativas; `reda-historial-texto` conserva saltos y `reda-historial-compacto` limita la altura del historial hasta expandirlo.
@@ -292,7 +302,7 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   Las clases de adjuntos organizan las miniaturas del inbox en cuadrícula adaptable y `reda-respuesta-privada` conserva los saltos del texto. En `.reda-historial-propio-elementos`, los enlaces y botones de archivos heredan el tamaño del texto, se alinean a la izquierda y dividen nombres largos en varias líneas sin desbordar ni truncar.
 
 ### `tests/Feature/AdjuntosSolicitudInformacionTest.php`
-  Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora casos de autorización y aislamiento del historial propio, adjuntos iniciales, estado del botón y acceso del agente asignado a las plantillas de solicitud resueltas y filtradas. Debe ejecutarse en Vesta en SQLite en memoria.
+  Verifica solicitudes, respuestas, privacidad, plazo, paginación y auditoría; incorpora aislamiento del chat para ambos destinatarios, solicitudes vencidas, contenido escapado, filtro sin metadatos y ámbito administrativo de mediación. Debe ejecutarse en Vesta en SQLite en memoria.
 
 ### `tests/Feature/RespuestasMediacionTest.php`
   Comprueba separación, orden, texto plano, sustitución de las diez variables de reserva, ausencia de datos y el valor cero en las plantillas de mediación. Debe ejecutarse en Vesta en SQLite en memoria.

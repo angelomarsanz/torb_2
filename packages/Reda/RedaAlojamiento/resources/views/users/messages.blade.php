@@ -1,4 +1,4 @@
-{{-- Presenta mensajes y acceso a solicitudes privadas vigentes y sus ampliaciones. --}}
+{{-- Presenta mensajes, contenido privado autorizado y acceso a solicitudes vigentes. --}}
 	<header class="d-flex align-items-center p-2 border-bottom">
 		@php 
 			$users = ($booking->host_id == Auth::id()) ? 'users' : 'host';
@@ -47,6 +47,7 @@
                             {{ $nombreParaMostrar }} @if($rolParaMostrar) ({{ $rolParaMostrar }}) @endif
                         </span>
                         <p class="m-0 text-13 reda-mensaje-texto">{{ $message->message }}</p>
+                        {!! $message->informacion_privada_html ?? '' !!}
                         @if ($message->solicitud_informacion_id ?? null)
                             <button type="button" class="btn btn-sm btn-outline-success mt-2 reda-abrir-informacion" data-solicitud="{{ $message->solicitud_informacion_id }}" data-vigencia-segundos="{{ $message->solicitud_vigencia_segundos }}">{{ $message->solicitud_respondida ? __('Agregar más información') : __('Responder solicitud') }}</button>
                         @endif

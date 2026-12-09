@@ -5,7 +5,7 @@
  * de progreso, el visor de medios (imágenes/PDF) y el chat específico de la mediación.
  * El visor conserva la posición del historial al cerrarse o usar el botón Atrás.
  * Reconoce los pasos guardados en español y muestra el historial privado del participante.
- * El chat de mediación permite responder solicitudes privadas vigentes.
+ * El chat presenta contenido privado autorizado y permite responder solicitudes vigentes.
  */
 import {
     todosSvg,
@@ -349,7 +349,7 @@ import '../../inbox/informacionAdicional';
     };
 
     /**
-     * Renderiza los mensajes y las acciones autorizadas de información adicional en el modal.
+     * Renderiza mensajes, contenido privado autorizado y acciones de información adicional.
      */
     const renderizarMensajes = (mensajes, booking, currentUserId) => {
         const container = $('#reda-mensajes-container');
@@ -388,6 +388,7 @@ import '../../inbox/informacionAdicional';
                         <div class="msg-reda shadow-sm p-2 px-3">
                             <span class="d-block text-10 font-weight-700 text-uppercase mb-1 opacity-75">${nombreSender} (${roleSender})</span>
                             <p class="m-0 text-13">${$('<div>').text(m.message || '').html()}</p>
+                            ${m.informacion_privada_html || ''}
                             ${accion}
                         </div>
                         <div class="time-reda text-10 mt-1 opacity-50">
@@ -405,6 +406,16 @@ import '../../inbox/informacionAdicional';
             if (container.length) {
                 container.scrollTop(container[0].scrollHeight);
             }
+        };
+
+        /** Actualiza el chat de mediación después de guardar una respuesta privada. */
+        window.RedaActualizarChatInformacion = async () => {
+            const bookingId = $('#btn-enviar-mensaje-reda').attr('data-booking-id');
+            if (!bookingId) return;
+            const datos = await obtenerMensajesMediacion(bookingId);
+            if (!datos.success) throw new Error(datos.mensaje_usuario);
+            if (String($('#btn-enviar-mensaje-reda').attr('data-booking-id')) !== String(bookingId)) return;
+            renderizarMensajes(datos.respuesta.messages, datos.respuesta.booking, datos.respuesta.current_user_id);
         };
 
         scrollToBottom();

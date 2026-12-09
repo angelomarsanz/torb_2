@@ -69,7 +69,8 @@ class RedaInboxController extends Controller
      * sidebar mensajes sin una reserva vigente, ya que no se puede abrir su contexto.
      * Los mensajes administrativos privados solo se incluyen para su destinatario;
      * incorpora el identificador de solicitud en los mensajes correspondientes.
-     * los grupales permanecen visibles para ambas partes.
+     * los grupales permanecen visibles para ambas partes. Las solicitudes se filtran
+     * por destinatario incluso si faltan metadatos; sus respuestas se vinculan por autor.
      * Implementa un ordenamiento por prioridad: las conversaciones con mensajes 
      * no leídos aparecen al inicio de la lista.
      * 
@@ -90,6 +91,7 @@ class RedaInboxController extends Controller
         // A. Mensajes vinculados a esos bookings (incluye mediaciones donde receiver_id puede ser 0)
         // B. Mensajes sin booking donde el usuario es emisor o receptor (consultas directas)
         $allMessages = Messages::with(['bookings.users', 'bookings.host', 'properties:id,name', 'sender', 'receiver'])
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function($q) use ($involvedBookingIds, $userId) {
                 $q->whereIn('booking_id', $involvedBookingIds)
                   ->orWhere('sender_id', $userId)
@@ -200,6 +202,7 @@ class RedaInboxController extends Controller
             // Marcar como leídos los mensajes en este contexto (Carga inicial)
             Messages::where('property_id', $propertyId)
                 ->whereIn('booking_id', $sharedBookingIds)
+                ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
                 ->where(function($q) use ($userId) {
                     $q->where('sender_id', '!=', $userId)
                       ->orWhereExists(function ($query) {
@@ -225,6 +228,7 @@ class RedaInboxController extends Controller
                 ->leftJoin('reda_mensajes_metadata', 'messages.id', '=', 'reda_mensajes_metadata.message_id')
                 ->select('messages.*', 'reda_mensajes_metadata.sender_type')
                 ->where('messages.property_id', $propertyId)
+                ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
                 ->where(function($query) use ($usuarioA, $usuarioB, $sharedBookingIds) {
                     // Criterio 1: Intercambios directos
                     $query->where(function($q) use ($usuarioA, $usuarioB) {
@@ -351,6 +355,7 @@ class RedaInboxController extends Controller
         // 1. Marcar como leídos todos los mensajes recibidos por el usuario actual PARA ESTA PROPIEDAD
         Messages::where('property_id', $propertyId)
             ->whereIn('booking_id', $sharedBookingIds)
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function($q) use ($userId) {
                 $q->where('sender_id', '!=', $userId)
                   ->orWhereExists(function ($query) {
@@ -374,6 +379,7 @@ class RedaInboxController extends Controller
         // 2. LÓGICA DE SANEAMIENTO (HEURÍSTICA DE FLUJO):
         $lastMessage = Messages::where('property_id', $propertyId)
             ->whereIn('booking_id', $sharedBookingIds)
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function ($q) use ($userId) {
                 $q->whereNotExists(function ($consulta) {
                     $consulta->select(DB::raw(1))
@@ -388,6 +394,7 @@ class RedaInboxController extends Controller
         if ($lastMessage) {
             Messages::where('property_id', $propertyId)
                 ->whereIn('booking_id', $sharedBookingIds)
+                ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
                 ->where(function ($q) use ($userId) {
                     $q->whereNotExists(function ($consulta) {
                         $consulta->select(DB::raw(1))
@@ -407,6 +414,7 @@ class RedaInboxController extends Controller
             ->leftJoin('reda_mensajes_metadata', 'messages.id', '=', 'reda_mensajes_metadata.message_id')
             ->select('messages.*', 'reda_mensajes_metadata.sender_type')
             ->where('messages.property_id', $propertyId)
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, (int) $userId))
             ->where(function($query) use ($usuarioA, $usuarioB, $sharedBookingIds) {
                 $query->where(function($q) use ($usuarioA, $usuarioB) {
                     $q->where(function($q2) use ($usuarioA, $usuarioB) {

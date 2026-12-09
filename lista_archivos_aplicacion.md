@@ -282,6 +282,7 @@ PLUGIN REDA ALOJAMIENTO: VISTAS (FUERA DE CARPETAS FRONTEND)
     packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/index.blade.php
     packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/modal_mediacion.blade.php
     packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/modal_detalle.blade.php
+    packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/informacion_privada_chat.blade.php
     packages/Reda/RedaAlojamiento/resources/views/disputa/disputas/show.blade.php
     packages/Reda/RedaAlojamiento/resources/views/experiencia/experiencias/calificacion_experiencia.blade.php
     packages/Reda/RedaAlojamiento/resources/views/experiencia/experiencias/cartel_calificacion_pdf.blade.php

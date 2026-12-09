@@ -1,7 +1,7 @@
 /**
  * Abre solicitudes autorizadas, muestra respuestas propias y permite enviar texto y archivos privados acumulativos.
  * El servidor comprueba de nuevo el destinatario y el plazo en cada operación.
- * Actualiza el botón al responder, controla su vigencia y devuelve al chat de mediación al cerrar.
+ * Actualiza el chat al responder, controla la vigencia y devuelve al chat de mediación al cerrar.
  */
 import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntosInformacion';
 
@@ -142,12 +142,22 @@ import { crearSelectorAdjuntosInformacion } from '../../general/selectorAdjuntos
                     window.RedaNotificaciones.esperar();
                     try {
                         const respuesta = await $.ajax({ url: APP_URL + '/reda/informacion-mediacion/' + id + '/archivos', type: 'POST', data: datos, processData: false, contentType: false });
+                        let falloActualizacion = false;
+                        if (typeof window.RedaActualizarChatInformacion === 'function') {
+                            try {
+                                await window.RedaActualizarChatInformacion();
+                            } catch (error) {
+                                console.error('No se pudo actualizar el chat después de enviar la respuesta.', error);
+                                falloActualizacion = true;
+                            }
+                        }
                         modal.modal('hide');
                         $('.reda-abrir-informacion').filter(function () {
                             return String($(this).data('solicitud')) === String(id);
                         }).text(trans["Agregar más información"] || "Agregar más información");
                         let mensaje = respuesta.mensaje_usuario;
                         if (respuesta.respuesta.correos_pendientes) mensaje += ' ' + (trans["El aviso por correo está pendiente; la alerta fue registrada."] || "El aviso por correo está pendiente; la alerta fue registrada.");
+                        if (falloActualizacion) mensaje += ' ' + (trans["No se pudo actualizar el chat. Vuelva a abrir la conversación para ver su respuesta."] || "No se pudo actualizar el chat. Vuelva a abrir la conversación para ver su respuesta.");
                         window.RedaNotificaciones.notificar(trans["Información"] || "Información", $('<div>').text(mensaje).html(), 'exito');
                     } catch (error) {
                         boton.prop('disabled', false);

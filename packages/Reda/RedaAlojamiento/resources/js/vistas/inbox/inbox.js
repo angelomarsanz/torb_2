@@ -4,7 +4,7 @@
  * la navegación optimizada para dispositivos móviles (estilo WhatsApp) y la
  * neutralización de scripts originales para evitar conflictos de eventos. Integra
  * solicitudes de información adicional desde mensajes y enlaces de correo, y avisa
- * al módulo de solicitudes al sustituir dinámicamente los mensajes.
+ * al módulo de solicitudes al sustituir dinámicamente los mensajes y actualiza el chat al responder.
  */
 import './informacionAdicional';
 "use strict";
@@ -51,6 +51,17 @@ import './informacionAdicional';
                 }
             });
         });
+    };
+
+    /** Recarga la conversación visible tras enviar información privada. */
+    window.RedaActualizarChatInformacion = async () => {
+        const id = $('.send-btn').attr('data-booking');
+        if (!id) return;
+        const datos = await apiCargarBooking(id);
+        if (!datos.success) throw new Error(datos.mensaje_usuario);
+        if (String($('.send-btn').attr('data-booking')) !== String(id)) return;
+        $('#messages').html(datos.respuesta.inbox);
+        $(document).trigger('reda:mensajes-actualizados');
     };
 
     /**

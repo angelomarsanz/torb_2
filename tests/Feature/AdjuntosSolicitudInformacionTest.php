@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Reda\RedaAlojamiento\Http\Controllers\Disputa\InformacionAdicionalController;
 use Reda\RedaAlojamiento\Models\PlantillaTexto;
 use Reda\RedaAlojamiento\Services\PlantillasTextoService;
+use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -254,6 +255,70 @@ class AdjuntosSolicitudInformacionTest extends TestCase
         Auth::guard('users')->setUser(User::findOrFail(2));
         $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
         $controlador->archivo(1);
+    }
+
+    /** Los chats solo incluyen las respuestas y adjuntos propios incluso con una solicitud compartida. */
+    public function test_contenido_privado_del_chat_se_separa_por_destinatario_y_mediacion(): void
+    {
+        $this->crearSolicitud(['archivos' => [UploadedFile::fake()->create('comun.pdf', 1, 'application/pdf')]]);
+        $controlador = new InformacionAdicionalController();
+        Auth::guard('users')->setUser(User::findOrFail(1));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => '<b>Huésped</b>'], [], [
+            'archivos' => [UploadedFile::fake()->create('huesped.pdf', 1, 'application/pdf')],
+        ]), 1);
+        $controlador->cargar(Request::create('/', 'POST', [], [], [
+            'archivos' => [UploadedFile::fake()->create('solo_archivo.pdf', 1, 'application/pdf')],
+        ]), 1);
+        Auth::guard('users')->setUser(User::findOrFail(2));
+        $controlador->cargar(Request::create('/', 'POST', ['respuesta' => 'Anfitrión'], [], [
+            'archivos' => [UploadedFile::fake()->create('anfitrion.pdf', 1, 'application/pdf')],
+        ]), 1);
+        DB::table('solicitudes_informacion_mediacion')->where('id', 1)->update(['vence_en' => now()->subMinute()]);
+
+        $servicio = new EstadoSolicitudInformacionService();
+        $mensajes = DB::table('messages')->orderBy('id')->get();
+        $servicio->adjuntar($mensajes, 1);
+        $mensajeHuesped = $mensajes->firstWhere('receiver_id', 1);
+        $mensajeAnfitrion = $mensajes->firstWhere('receiver_id', 2);
+        $html = $mensajeHuesped->informacion_privada_html;
+        $this->assertStringContainsString('&lt;b&gt;Huésped&lt;/b&gt;', $html);
+        $this->assertStringContainsString('comun.pdf', $html);
+        $this->assertStringContainsString('huesped.pdf', $html);
+        $this->assertStringContainsString('solo_archivo.pdf', $html);
+        $this->assertStringNotContainsString('Anfitrión', $html);
+        $this->assertStringNotContainsString('anfitrion.pdf', $html);
+        $this->assertFalse(property_exists($mensajeAnfitrion, 'informacion_privada_html'));
+        $this->assertFalse(property_exists($mensajeHuesped, 'solicitud_informacion_id'));
+
+        $mensajesAnfitrion = DB::table('messages')->orderBy('id')->get();
+        $servicio->adjuntar($mensajesAnfitrion, 2);
+        $htmlAnfitrion = $mensajesAnfitrion->firstWhere('receiver_id', 2)->informacion_privada_html;
+        $this->assertStringContainsString('Anfitrión', $htmlAnfitrion);
+        $this->assertStringContainsString('anfitrion.pdf', $htmlAnfitrion);
+        $this->assertStringNotContainsString('huesped.pdf', $htmlAnfitrion);
+        $this->assertStringNotContainsString('solo_archivo.pdf', $htmlAnfitrion);
+        $this->assertStringNotContainsString('Huésped', $htmlAnfitrion);
+
+        $mensajesAdmin = DB::table('messages')->orderBy('id')->get();
+        $servicio->adjuntarContenido($mensajesAdmin, null, 1);
+        $this->assertStringContainsString('huesped.pdf', $mensajesAdmin->firstWhere('receiver_id', 1)->informacion_privada_html);
+        $this->assertStringNotContainsString('anfitrion.pdf', $mensajesAdmin->firstWhere('receiver_id', 1)->informacion_privada_html);
+        $this->assertStringContainsString('anfitrion.pdf', $mensajesAdmin->firstWhere('receiver_id', 2)->informacion_privada_html);
+        $mensajesOtraDisputa = DB::table('messages')->get();
+        $servicio->adjuntarContenido($mensajesOtraDisputa, null, 999);
+        $this->assertFalse(property_exists($mensajesOtraDisputa->first(), 'informacion_privada_html'));
+    }
+
+    /** El filtro de destinatarios funciona incluso sin metadatos de administrador. */
+    public function test_filtro_del_chat_excluye_solicitudes_ajenas_sin_metadata(): void
+    {
+        $this->crearSolicitud();
+        DB::table('reda_mensajes_metadata')->delete();
+        $mensajes = \App\Models\Messages::query()
+            ->where(fn ($consulta) => EstadoSolicitudInformacionService::filtrarDestinatario($consulta, 1))
+            ->get();
+        $this->assertCount(1, $mensajes);
+        $this->assertEquals(1, $mensajes->first()->receiver_id);
     }
 
     /** Cada participante consulta solo sus propias respuestas; el agente ve el historial paginado. */
