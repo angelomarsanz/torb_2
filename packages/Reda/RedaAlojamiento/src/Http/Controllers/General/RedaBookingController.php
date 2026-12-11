@@ -5,6 +5,7 @@
  * 
  * Controlador para gestionar consultas relacionadas con las reservas 
  * desde el plugin REDA Alojamiento, incluyendo propiedades propias y detalles autorizados.
+ * El detalle de reserva entrega a cada participante el teléfono de su contraparte.
  */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
@@ -118,7 +119,7 @@ class RedaBookingController extends Controller
     }
 
     /**
-     * Obtiene una reserva autorizada y el nombre del huésped para ambos participantes.
+     * Obtiene una reserva autorizada, su estado y el teléfono de la contraparte.
      * 
      * @param Request $solicitud
      * @param int $propertyId
@@ -161,6 +162,14 @@ class RedaBookingController extends Controller
             }
 
             $desgloseHuespedes = reda_obtener_desglose_huespedes($booking);
+            $contraparte = $esAnfitrion ? $booking->users : $booking->host;
+            $telefono = trim((string) ($contraparte?->phone ?? ''));
+            $telefonoFormateado = trim((string) ($contraparte?->formatted_phone ?? ''));
+            $prefijo = preg_replace('/\D/', '', (string) ($contraparte?->carrier_code ?? ''));
+            $digitosFormateados = preg_replace('/\D/', '', $telefonoFormateado);
+            if ($digitosFormateados !== '' && ($prefijo === '' || $digitosFormateados !== $prefijo)) {
+                $telefono = $telefonoFormateado;
+            }
 
             $respuesta = [
                 'success' => true,
@@ -182,6 +191,8 @@ class RedaBookingController extends Controller
                     'ninos' => $desgloseHuespedes['ninos'],
                     'huespedes_desglose' => $desgloseHuespedes['texto'],
                     'nombre_huesped' => optional($booking->users)->full_name,
+                    'telefono_contraparte' => $telefono !== '' ? $telefono : null,
+                    'tipo_contraparte' => $esAnfitrion ? 'huesped' : 'anfitrion',
                     'noches' => $booking->total_night,
                     'codigo' => $booking->code,
                     'simbolo_moneda' => optional($booking->currency)->symbol,

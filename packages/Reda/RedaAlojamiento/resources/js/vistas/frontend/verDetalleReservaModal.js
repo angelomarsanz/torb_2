@@ -7,7 +7,7 @@
  * Funcionalidades:
  * - Escucha clics en elementos con la clase .btn-reda-ver-reserva-modal.
  * - Obtiene datos del servidor mediante AJAX.
- * - Identifica la reserva exacta y muestra el nombre del huésped a ambos participantes.
+ * - Identifica la reserva exacta y muestra estado, huésped y teléfono de la contraparte.
  * - Renderiza un modal con Bootstrap 4.5.
  */
 
@@ -40,7 +40,7 @@
     };
 
     /**
-     * Construye el modal con el nombre del huésped y el desglose de personas.
+     * Construye el modal con el estado, el huésped, las personas y el teléfono de la contraparte.
      * @param {Object} data 
      */
     const mostrarModalDetalle = (data) => {
@@ -64,9 +64,6 @@
                                 <div class="col-md-5 mb-3 mb-md-0">
                                     <div class="position-relative">
                                         <img src="${data.propiedad_foto}" class="img-fluid rounded-3 shadow-sm w-100" style="height: 250px; object-fit: cover;" alt="${data.propiedad_nombre}">
-                                        <div class="position-absolute" style="top: 10px; left: 10px;">
-                                            <span class="badge badge-${data.estado_label} p-2 shadow-sm text-uppercase">${data.estado}</span>
-                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-md-7">
@@ -126,6 +123,22 @@
             $fila.append($etiqueta, $('<span class="font-weight-bold text-right ml-2"></span>').text(data.nombre_huesped));
             $(`#${modalId} .list-group`).prepend($fila);
         }
+        const $lista = $(`#${modalId} .list-group`);
+        const $estado = $('<div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2"></div>');
+        const $etiquetaEstado = $('<span class="text-muted flex-shrink-0"></span>');
+        $etiquetaEstado.append('<i class="fas fa-info-circle fa-fw mr-2"></i>', document.createTextNode(json["Estatus"] || "Estatus"));
+        $estado.append($etiquetaEstado, $('<span class="font-weight-bold text-right ml-2"></span>').text(data.estado));
+        $lista.append($estado);
+
+        const $telefono = $('<div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 py-2"></div>');
+        const $etiquetaTelefono = $('<span class="text-muted"></span>');
+        const etiquetaTelefono = data.tipo_contraparte === 'huesped'
+            ? (json["Teléfono del huésped"] || "Teléfono del huésped")
+            : (json["Teléfono del anfitrión"] || "Teléfono del anfitrión");
+        $etiquetaTelefono.append('<i class="fas fa-phone fa-fw mr-2"></i>', document.createTextNode(etiquetaTelefono));
+        $telefono.append($etiquetaTelefono, $('<span class="font-weight-bold text-right ml-2"></span>')
+            .text(data.telefono_contraparte || json["No disponible"] || "No disponible"));
+        $lista.append($telefono);
         $(`#${modalId}`).modal('show');
     };
 

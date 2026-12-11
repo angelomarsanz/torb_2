@@ -1,6 +1,6 @@
 <?php
 
-/** Verifica propiedades propias y el acceso del anfitrión a la reserva seleccionada. */
+/** Verifica el acceso a reservas y los datos de contacto de la contraparte autorizada. */
 
 namespace Tests\Feature;
 
@@ -27,6 +27,9 @@ class DetalleReservaAnfitrionTest extends TestCase
             $tabla->increments('id');
             $tabla->string('first_name');
             $tabla->string('last_name');
+            $tabla->string('phone')->nullable();
+            $tabla->string('formatted_phone')->nullable();
+            $tabla->string('carrier_code')->nullable();
             $tabla->softDeletes();
         });
         Schema::create('properties', function (Blueprint $tabla) {
@@ -75,10 +78,10 @@ class DetalleReservaAnfitrionTest extends TestCase
             $tabla->string('symbol');
         });
         DB::table('users')->insert([
-            ['id' => 1, 'first_name' => 'Anfitrión', 'last_name' => 'Uno'],
-            ['id' => 2, 'first_name' => 'Ana', 'last_name' => 'Prueba'],
-            ['id' => 3, 'first_name' => 'Luis', 'last_name' => 'Prueba'],
-            ['id' => 4, 'first_name' => 'Otra', 'last_name' => 'Persona'],
+            ['id' => 1, 'first_name' => 'Anfitrión', 'last_name' => 'Uno', 'phone' => '11111111', 'formatted_phone' => '+5811111111', 'carrier_code' => '58'],
+            ['id' => 2, 'first_name' => 'Ana', 'last_name' => 'Prueba', 'phone' => '22222222', 'formatted_phone' => '+5822222222', 'carrier_code' => '58'],
+            ['id' => 3, 'first_name' => 'Luis', 'last_name' => 'Prueba', 'phone' => null, 'formatted_phone' => '+58', 'carrier_code' => '58'],
+            ['id' => 4, 'first_name' => 'Otra', 'last_name' => 'Persona', 'phone' => null, 'formatted_phone' => null, 'carrier_code' => null],
         ]);
         DB::table('properties')->insert([
             ['id' => 10, 'name' => 'Propiedad de prueba', 'slug' => 'propiedad-prueba', 'host_id' => 1],
@@ -94,7 +97,7 @@ class DetalleReservaAnfitrionTest extends TestCase
         ]);
     }
 
-    /** El anfitrión recibe exactamente la reserva elegida y el nombre de su huésped. */
+    /** El anfitrión recibe la reserva elegida, su estado y el teléfono del huésped. */
     public function test_el_anfitrion_consulta_la_reserva_seleccionada(): void
     {
         $this->actingAs(User::findOrFail(1));
@@ -103,6 +106,9 @@ class DetalleReservaAnfitrionTest extends TestCase
         $this->assertTrue($respuesta['success']);
         $this->assertSame('AAA', $respuesta['respuesta']['codigo']);
         $this->assertSame('Ana Prueba', $respuesta['respuesta']['nombre_huesped']);
+        $this->assertSame(__('Pending'), $respuesta['respuesta']['estado']);
+        $this->assertSame('huesped', $respuesta['respuesta']['tipo_contraparte']);
+        $this->assertSame('+5822222222', $respuesta['respuesta']['telefono_contraparte']);
     }
 
     /** No se revela la reserva a otro usuario ni asociándola con otra propiedad. */
@@ -115,7 +121,7 @@ class DetalleReservaAnfitrionTest extends TestCase
         $this->assertSame(404, (new RedaBookingController())->getBookingDetails($solicitud, 11)->getStatusCode());
     }
 
-    /** El huésped consulta su reserva y recibe el mismo nombre que el anfitrión. */
+    /** El huésped recibe el estado y el teléfono de su anfitrión, no el suyo propio. */
     public function test_el_huesped_consulta_su_propia_reserva(): void
     {
         $this->actingAs(User::findOrFail(2));
@@ -123,6 +129,27 @@ class DetalleReservaAnfitrionTest extends TestCase
         $this->assertTrue($respuesta['success']);
         $this->assertSame('AAA', $respuesta['respuesta']['codigo']);
         $this->assertSame('Ana Prueba', $respuesta['respuesta']['nombre_huesped']);
+        $this->assertSame(__('Pending'), $respuesta['respuesta']['estado']);
+        $this->assertSame('anfitrion', $respuesta['respuesta']['tipo_contraparte']);
+        $this->assertSame('+5811111111', $respuesta['respuesta']['telefono_contraparte']);
+    }
+
+    /** Un prefijo aislado no se presenta como número de teléfono. */
+    public function test_el_prefijo_sin_numero_no_se_muestra_como_telefono(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+        $respuesta = (new RedaBookingController())->getBookingDetails(Request::create('/', 'GET', ['reserva_id' => 22]), 10)->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertNull($respuesta['respuesta']['telefono_contraparte']);
+    }
+
+    /** Se conserva el número nacional cuando no existe un formato internacional útil. */
+    public function test_usa_el_numero_nacional_si_no_hay_formato_completo(): void
+    {
+        DB::table('users')->where('id', 3)->update(['phone' => '33333333']);
+        $this->actingAs(User::findOrFail(1));
+        $respuesta = (new RedaBookingController())->getBookingDetails(Request::create('/', 'GET', ['reserva_id' => 22]), 10)->getData(true);
+        $this->assertSame('33333333', $respuesta['respuesta']['telefono_contraparte']);
     }
 
     /** La lista de propiedades propias no incluye las de otro usuario. */

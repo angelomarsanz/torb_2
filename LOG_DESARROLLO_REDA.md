@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [11 de Diciembre, 2026] - Estatus y teléfono en detalles de reserva
+- **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261211-1853.sql`, generado internamente a las 17:53:30. Contiene dos reservas pendientes con participantes y propiedades existentes; se detectaron usuarios sin número con un prefijo aislado. No se modificaron datos ni se requieren migraciones.
+- **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` entrega el teléfono del otro participante únicamente tras autorizar la consulta. Prefiere el formato internacional y no considera un prefijo aislado como teléfono.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/verDetalleReservaModal.js` muestra una fila de estatus y una fila con teléfono del anfitrión o huésped; si falta el dato indica «No disponible». `packages/Reda/RedaAlojamiento/resources/lang/es.json` añade ambas etiquetas.
+- **Pruebas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre acceso autorizado, ambas perspectivas, estado y número faltante o sin formato. Pendientes pruebas funcionales en Vesta.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP, JavaScript y JSON y formato de diferencias revisados; pendientes subida y compilación en Vesta.
+
 ## [9 de Diciembre, 2026] - Contenido privado de información adicional en el chat
 - **Evidencia:** El respaldo `documentacion-torbian-2/BD/appvac_torbDev2-20261209-1023.sql`, generado a las 09:23:15, contiene solicitudes, mensajes individuales, destinatarios y una respuesta con su adjunto. No se modificaron datos ni respaldo.
 - **Servidor:** `packages/Reda/RedaAlojamiento/src/Services/EstadoSolicitudInformacionService.php` filtra los mensajes de solicitud por destinatario y agrupa respuestas y adjuntos por solicitud y autor. `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php` y `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/MensajeController.php` aplican el filtro al consultar y marcar mensajes. `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php` agrega contenido únicamente de la mediación autorizada.
