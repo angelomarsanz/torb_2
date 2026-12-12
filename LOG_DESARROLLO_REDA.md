@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [12 de Diciembre, 2026] - Diseño de resultados de búsqueda
+- **Interfaz:** `resources/views/search/view.blade.php` identifica las secciones para ordenarlas en móvil y carga `public/js/map-search.js`, que genera tarjetas con las clases del home manteniendo favoritos, datos de búsqueda y marcadores. `packages/Reda/RedaAlojamiento/resources/sass/main.scss` adapta filtros desplazables, mapa redondeado y tarjetas de proporción uniforme; `resources/lang/es.json` añade la indicación del mapa y la lista.
+- **Control:** Actualizado `manual_tecnico_plugin_reda_alojamiento.md`. `subir_archivos_puntuales.sh` actualizado con los archivos de este ajuste (vista, `map-search.js`, SCSS, `es.json`, log, manual, inventario y registro previo); también se actualizaron `lista_archivos_aplicacion.md` y `previo_cambios_realizados.md`. Tras subir, ejecutar `./compilar.sh` en Vesta para generar el CSS.
+- **Validación:** En un navegador con datos simulados se verificaron dos columnas en escritorio, orden y desplazamiento en móvil, apertura de un desplegable, proporción de las imágenes, generación de tarjetas, parámetros de búsqueda, marcadores y estado vacío. Sintaxis JavaScript y JSON válidas. Pendientes compilación del SCSS y pruebas funcionales con Google Maps y datos reales en Vesta.
+
+---
+
 ## [11 de Diciembre, 2026] - Estatus y teléfono en detalles de reserva
 - **Respaldo:** Revisado `documentacion-torbian-2/BD/appvac_torbDev2-20261211-1853.sql`, generado internamente a las 17:53:30. Contiene dos reservas pendientes con participantes y propiedades existentes; se detectaron usuarios sin número con un prefijo aislado. No se modificaron datos ni se requieren migraciones.
 - **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` entrega el teléfono del otro participante únicamente tras autorizar la consulta. Prefiere el formato internacional y no considera un prefijo aislado como teléfono.

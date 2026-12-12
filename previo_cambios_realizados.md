@@ -1,5 +1,10 @@
 # Registro previo de cambios en curso
 
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Rediseño de la página de resultados `/search` con el diseño del home.
+- **Avance:** Modificados `resources/views/search/view.blade.php`, `public/js/map-search.js`, `packages/Reda/RedaAlojamiento/resources/sass/main.scss` y `resources/lang/es.json`.
+- **Cierre:** Actualizados `LOG_DESARROLLO_REDA.md`, `manual_tecnico_plugin_reda_alojamiento.md`, `lista_archivos_aplicacion.md` y el manifiesto `subir_archivos_puntuales.sh`. Pendientes subida, compilación del SCSS (`./compilar.sh`) y prueba en Vesta.
+
 - **Fecha:** 11 de diciembre de 2026.
 - **Tarea:** Añadir el estado y teléfono de la contraparte al modal «Ver reserva», para anfitrión y huésped.
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261211-1853.sql`, generado internamente a las 17:53:30. Hay dos reservas pendientes, sin relaciones huérfanas ni participantes eliminados; sus participantes tienen teléfono. Existen usuarios sin teléfono cuyo formato contiene solo el prefijo.

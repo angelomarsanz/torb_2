@@ -242,35 +242,33 @@
                                 var price       = properties[key].property_price.price;
                                 var symbolWithPrice = moneyFormat(moneySymbol, price);
                                 var color = properties[key].book_mark ? '#1dbf73' : '';
-                                var colDiv ='col-md-6 col-lg-4 p-2';
-                                var divCol = $('#listCol').hasClass('col-md-7');
                                 if (user_id != "") {
                                     var div =  '<a class="btn btn-sm book_mark_change" data-status="'+properties[key].book_mark +'" data-id="'+properties[key].id+'" style="color:'+ color +'">'
                                     +'<span style="font-size: 22px;">'
                                     +'<i class="fas fa-heart pl-2"></i></span></a>'
                                 } else {
-                                    var div = '<a class="btn btn-sm book_mark_change" data-id="'+properties[key].id+'" style="color: #">'
+                                    var div = '<a class="btn btn-sm book_mark_change" data-id="'+properties[key].id+'" style="color:var(--primary-color)">'
                                             +'<span style="font-size: 22px;">'
                                             +'<i class="fas fa-heart pl-2"></i></span></a>';
                                 }
 
-                                if (divCol == false) {
-                                    room_div += '<div class="col-md-6 col-lg-3 p-2 px-4 mt-4">'
-                                                +'<div class="card h-100">'
+                                    room_div += '<div class="reda-resultado-tarjeta">'
+                                                +'<div class="card h-100 card-shadow card-1">'
                                                     +'<div class="grid">'
                                                         +'<a href="'+APP_URL+'/properties/'+properties[key].slug+'?checkin='+checkin+'&checkout='+checkout+'&guests='+guest+'" target="_blank">'
                                                         +'<figure class="effect-milo">'
-                                                            +'<img src="'+properties[key].cover_photo+'" class="room-image-container200 rounded " alt="'+properties[key].name+'"/>'
+                                                            +'<img src="'+properties[key].cover_photo+'" class="room-image-container200" alt="'+properties[key].name+'"/>'
                                                             +'<figcaption>'
                                                             +'</figcaption>'
                                                         +'</figure>'
                                                         +'</a>'
+                                                        +div
                                                     +'</div>'
                                                     +'<div class="card-body p-0 pl-1 pr-1">'
                                                         +'<div class="d-flex">'
                                                             +'<div>'
-                                                                +'<div class="pl-2 pr-1">'
-                                                                    +'<a href="'+APP_URL+'/users/show/'+properties[key].host_id+'"><img src="'+properties[key].users.profile_src+'" class="img-60x60 rounded-circle" alt="profile-image"></a>'
+                                                                +'<div class="profile-img pl-2 pr-1">'
+                                                                    +'<a href="'+APP_URL+'/users/show/'+properties[key].host_id+'"><img src="'+properties[key].users.profile_src+'" alt="profile-image"></a>'
                                                                 +'</div>'
                                                             +'</div>'
 
@@ -289,9 +287,6 @@
                                                                         +'<span><i class="fa fa-star text-14 secondary-text-color"></i>'+' '+ avg_rating
                                                                         +' '+ '('+reviews_count+')</span>'
                                                                     +'</div>'
-                                    +'<div>'
-                                    +div
-                                        +'</div>'
                                         +'</div>'
                                                                 
                                                                 +'<div>'
@@ -318,7 +313,7 @@
 
                                                                 +'<li class="list-inline-item px-4 border rounded-3 mt-1 bg-light">'
                                                                     +'<div class="vtooltip"> <i class="fas fa-bath"></i> '+' '+properties[key].bathrooms+''
-                                                                        +'<span class="vtooltiptext  text-14 p-2">'+properties[key].bathrooms+ bedroomsText +'</span>'
+                                                                        +'<span class="vtooltiptext  text-14 p-2">'+properties[key].bathrooms+' '+bathroomsText +'</span>'
                                                                     +'</div>'
                                                                     +'</li>'
                                                                 +'</ul>'
@@ -328,78 +323,6 @@
                                                     +'</div>'
                                                     +'</div>'
                                                 +'</div>';
-                                } else {
-                                    room_div +='<div class="col-sm-6 col-md-12 col-lg-12  p-0 mb-4">'
-                                                +'<div class=" row  border p-2 rounded-3">'
-                                                    +'<div class="col-lg-5 p-2">'
-                                                        +'<div class="img-event">'
-                                                            +'<a href="'+APP_URL+'/properties/'+properties[key].slug+'?checkin='+checkin+'&checkout='+checkout+'&guests='+guest+'" target="_blank">'
-                                                                +'<img class="room-image-container200 rounded" src="'+properties[key].cover_photo+'" alt="'+properties[key].name+'">'
-                                                            +'</a>'
-                                                        +'</div>'
-                                                    +'</div>'
-
-                                                    +'<div class="col-lg-7 p-2">'
-                                                        +'<div class="row justify-content-between">'
-                                                            +'<div class="col-sm-12 pl-0">'
-                                                                +'<a href="'+APP_URL+'/properties/'+properties[key].slug+'?checkin='+checkin+'&checkout='+checkout+'&guests='+guest+'" target="_blank">'
-                                                                    +'<p class="mb-0 text-18 text-color font-weight-700 text-color-hover text">' +properties[key].name+'</p>'
-                                                                +'</a>'
-                                                            +'</div>'
-                                                        +'</div>'
-
-                                                        +'<p class="text-14 mt-3 text-muted">'
-                                                            +'<i class="fas fa-map-marker-alt"></i>'
-                                                            +' ' + properties[key].property_address.address_line_1
-                                                        +'</p>'
-
-                                                        +'<div class="review-0 p-3">'
-                                                            +'<div class="d-flex justify-content-between">'
-                                                               
-                                                                    +'<div class="d-flex align-items-center">'
-                                                                    +'<div class="d-flex">'
-                                                                        +'<span><i class="fa fa-star text-14 secondary-text-color"></i>'+' '+ avg_rating
-                                                                        +' '+ '('+reviews_count+')</span>'
-                                                                    +'</div>'
-                                    +'<div>'
-                                    +div
-                                        +'</div>'
-                                        +'</div>'
-
-                                                                
-                                                                +'<div>'
-                                                                    +'<span class="font-weight-700 text-18">'+symbolWithPrice+'</span> /' + nightText
-                                                                +'</div>'
-                                                            +'</div>'
-                                                        +'</div>'
-
-                                                        +'<ul class="list-inline mt-2 pb-3">'
-                                                            +'<li class="list-inline-item border rounded-3 p-1 mt-4 px-3">'
-                                                                +'<p class="text-center mb-0">'
-                                                                    +'<i class="fas fa-user-friends text-20 d-none d-sm-inline-block text-muted"></i> '
-                                                                    +properties[key].accommodates
-                                                                    +'<span class=" text-14 font-weight-700">'+guestText+'</span>'
-                                                                +'</p>'
-                                                            +'</li>'
-                                                            +'<li class="list-inline-item  border rounded-3 mt-4 p-1  px-3">'
-                                                                +'<p  class="text-center mb-0" >'
-                                                                    +'<i class="fas fa-bed d-none d-sm-inline-block text-20 text-muted"></i> '
-                                                                    +properties[key].bedrooms
-                                                                    +'<span class=" text-14 font-weight-700"> '+bedroomsText+'</span>'
-                                                                +'</p>'
-                                                            +'</li>'
-                                                            +'<li class="list-inline-item  border rounded-3 mt-4 p-1  px-3">'
-                                                                +'<p  class="text-center mb-0">'
-                                                                    +'<i class="fas fa-bath text-20  d-none d-sm-inline-block  text-muted"></i> '
-                                                                    +properties[key].bathrooms
-                                                                    +'<span class="text-14 font-weight-700"> '+bathroomsText+'</span>'
-                                                                +'</p>'
-                                                            +'</li>'
-                                                        +'</ul>'
-                                                    +'</div>'
-                                                +'</div>'
-                                            +'</div>'
-                            }
                         }
                     }
 

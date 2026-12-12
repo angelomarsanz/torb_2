@@ -1,5 +1,22 @@
 # Documentación de Archivos del Plugin RedaAlojamiento
 
+## Presentación de resultados de búsqueda
+
+### `resources/views/search/view.blade.php`
+    Identifica las secciones para ordenar los filtros, el mapa y la lista en móvil, muestra una indicación traducida y carga el JavaScript de búsqueda sin minificar.
+
+### `public/js/map-search.js`
+    Genera una única variante de tarjeta con las clases visuales del home, conserva las acciones de favoritos y los enlaces con las fechas y huéspedes y mantiene la búsqueda, los marcadores y la paginación existentes.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss`
+    Adapta exclusivamente los resultados de búsqueda: dos columnas junto al mapa en escritorio, filtros desplazables, mapa y una columna de tarjetas en móvil, imágenes de proporción uniforme y mapa redondeado.
+
+### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
+    Incluye la indicación para explorar los resultados mediante el mapa o la lista.
+
+### `subir_archivos_puntuales.sh`
+    Su lista de rutas contiene únicamente los archivos de este ajuste (vista, `map-search.js`, SCSS, `es.json` y los archivos de documentación y control). El SCSS debe compilarse en Vesta con `./compilar.sh`.
+
 ## Documentación y manifiesto de subida
 
 Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto los archivos de documentación y control modificados fuera de `documentacion-torbian-2`, además de los archivos de aplicación correspondientes; se excluye el contenido de esa carpeta. `subir_archivos_puntuales.sh` contiene exclusivamente las rutas seleccionadas para la subida y no se ejecuta durante el desarrollo local.

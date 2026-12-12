@@ -6,17 +6,17 @@
 
 @endpush
 @section('main')
-    <div class="container-fluid bg-white main-panel border-0 p-0 mt-70">
-        <div class="row">
+    <div class="container-fluid bg-white main-panel border-0 p-0 mt-70 reda-resultados">
+        <div class="row reda-resultados-distribucion">
             <!-- Filter section start-->
             <div class="col-md-7  hidden-pod filter-h" id="listCol">
-                <div class="row mt-4">
+                <div class="row mt-4 reda-resultados-titulo">
                     <h2 class="p-2">{{ __('Results for') }} <strong class="text-24">{{ $location }}</strong></h2>
                 </div>
 
-                <div class="d-flex justify-content-between">
+                <div class="d-flex justify-content-between reda-resultados-filtros">
                     <div>
-                        <ul class="list-inline  pl-4">
+                        <ul class="list-inline pl-4" tabindex="0" aria-label="{{ __('More Filters') }}">
                             <li class="list-inline-item mt-4">
                                 <div class="dropdown">
                                     <button class="btn text-16 border border-r-25 px-4 dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -197,13 +197,13 @@
                     </div>
                 </div>
                 <!-- No result found section start -->
-                <div class="row mt-4">
+                <div class="row mt-4 reda-resultados-carga">
                     <div id="loader" class="display-off loader-img position-center">
                         <img src="{{ asset('public/front/img/green-loader.gif') }}" alt="loader">
                     </div>
                 </div>
 
-                <div class="row mt-3">
+                <div class="row mt-3 reda-resultados-lista">
                     <div id="properties_show" class="row w-100">
                         <div class="text-center justify-content-center w-100 position-center">
                             <!-- not found image -->
@@ -213,7 +213,7 @@
                 <!-- No result found section end -->
 
                 <!-- Pagination start -->
-                <div class="row mt-4 mb-5">
+                <div class="row mt-4 mb-5 reda-resultados-paginacion">
                     <div id="pagination">
                         <ul class="pager ml-4 pagination" id="pager">
                         <!--Pagination -->
@@ -228,6 +228,7 @@
             <!--Map section start -->
             <div class="col-md-5 p-0" id="mapCol">
                 <div class="map-close" id="closeMap"><i class="fas fa-times text-24 py-3 px-4 text-center"></i></div>
+                <p class="reda-resultados-indicacion">{{ __('Explora los alojamientos en el mapa o consulta la lista a continuación.') }}</p>
                 <div id="map_view" class="map-view"></div>
             </div>
             <!--Map section end -->
@@ -444,7 +445,7 @@
         const BaseURL = "{{ url('/') }}";
        
     </script>
-    <script type="text/javascript" src="{{ asset('public/js/map-search.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('public/js/map-search.js') }}?v={{ time() }}"></script>
     <script type="text/javascript" src="{{ asset('public/js/front.min.js') }}"></script>
     
 @endsection
