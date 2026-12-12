@@ -9,6 +9,45 @@ Este archivo sirve como memoria técnica para que Gemini pueda recordar los avan
 - **Pruebas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre acceso autorizado, ambas perspectivas, estado y número faltante o sin formato. Pendientes pruebas funcionales en Vesta.
 - **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP, JavaScript y JSON y formato de diferencias revisados; pendientes subida y compilación en Vesta.
 
+---
+
+## [10 de Diciembre, 2026] - Acceso directo a cámara en el perfil
+- **Problema:** el usuario informó que Chrome en Android solo ofrecía la galería en el selector anterior.
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` incorpora una opción independiente con `capture="user"` para solicitar la cámara frontal y conserva la selección de archivo; ambas comparten vista previa y envían únicamente la selección activa con el nombre original. `resources/sass/main.scss` y `resources/lang/es.json` adaptan la presentación y los textos.
+- **Control:** actualizados manual y registro previo; las rutas modificadas ya están en el manifiesto, que no se modificó ni ejecutó.
+- **Validación:** VS Code no informó errores en JS, SCSS ni JSON y `git diff --check` pasó. Pendiente compilar y probar cámara, selección, cancelación y envío en Vesta con Android.
+
+---
+
+## [10 de Diciembre, 2026] - Selector de fotografía del perfil
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` reutiliza el campo de archivo y formulario originales, presenta un selector como el de KYC con nombre y miniatura y muestra errores si falta la foto o la extensión no está admitida por el controlador. El selector nativo permite tomar una foto cuando el dispositivo y navegador lo ofrecen.
+- **Estilos y textos:** `resources/sass/main.scss` reutiliza los estilos `reda-kyc-archivo` y adapta el formulario; `resources/lang/es.json` añade los mensajes. No se modificaron el controlador ni la ruta.
+- **Control:** actualizados manual y registro previo; el manifiesto requiere agregar manualmente el JS y el JSON sin retirar las rutas actuales.
+- **Validación:** VS Code no informó errores en JS, SCSS ni JSON y `git diff --check` pasó. Pendiente compilar y probar selección, cámara, errores y subida en Vesta.
+
+---
+
+## [10 de Diciembre, 2026] - Imagen móvil del encabezado de usuario
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` usa `public/front/img/encabezado-fondo-dashboard-rumi-mobile.webp` en pantallas menores de 768 px; escritorio y tablet conservan la imagen anterior.
+- **Control:** actualizados el manual y el registro previo. La lista de subida ya incluye los archivos modificados y no se cambió.
+- **Validación:** VS Code no informó errores en SCSS y `git diff --check` pasó. Pendiente comprobar el resultado visual en Vesta después de compilar el plugin y verificar que la imagen móvil esté disponible en el servidor.
+
+---
+
+## [10 de Diciembre, 2026] - Posición móvil del encabezado de usuario
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` muestra una zona más a la izquierda de la imagen del encabezado en pantallas menores de 768 px, sin cambiar la posición en escritorio.
+- **Control:** actualizados el manual y el registro previo. El SCSS y la documentación deben agregarse manualmente a la lista de subida, conservando lo que corresponda de la lista actual.
+- **Validación:** VS Code no informó errores en SCSS y `git diff --check` pasó. Pendiente comprobar el resultado visual en Vesta después de compilar el plugin.
+
+---
+
+## [10 de Diciembre, 2026] - Imagen de fondo del encabezado de usuario
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` utiliza la imagen ya existente en `public/front/img/encabezado-fondo-dashboard-rumi.webp` en el encabezado compartido del dashboard y las cuatro páginas del perfil; el texto oscuro y una transición clara favorecen la legibilidad.
+- **Control:** actualizado el manual y el registro previo. No se modificaron ni ejecutaron los scripts de subida; agregar el SCSS a la lista sin eliminar rutas pendientes.
+- **Validación:** VS Code no informó errores en SCSS y `git diff --check` no detectó problemas de formato. Pendiente compilar y comprobar el resultado en Vesta en escritorio y móvil.
+
+---
+
 ## [9 de Diciembre, 2026] - Contenido privado de información adicional en el chat
 - **Evidencia:** El respaldo `documentacion-torbian-2/BD/appvac_torbDev2-20261209-1023.sql`, generado a las 09:23:15, contiene solicitudes, mensajes individuales, destinatarios y una respuesta con su adjunto. No se modificaron datos ni respaldo.
 - **Servidor:** `packages/Reda/RedaAlojamiento/src/Services/EstadoSolicitudInformacionService.php` filtra los mensajes de solicitud por destinatario y agrupa respuestas y adjuntos por solicitud y autor. `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php` y `packages/Reda/RedaAlojamiento/src/Http/Controllers/Disputa/MensajeController.php` aplican el filtro al consultar y marcar mensajes. `packages/Reda/RedaAlojamiento/src/Http/Controllers/Admin/Disputa/MensajeController.php` agrega contenido únicamente de la mediación autorizada.

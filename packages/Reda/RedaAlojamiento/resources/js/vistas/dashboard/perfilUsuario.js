@@ -1,6 +1,7 @@
 /**
  * Prepara las cuatro pantallas del perfil sin sustituir formularios, validaciones
- * ni enlaces. Comparte el encabezado, las pestañas y la navegación móvil reutilizable.
+ * ni enlaces. Comparte el encabezado, las pestañas y la navegación móvil reutilizable;
+ * presenta opciones de archivo y cámara con vista previa y comprobación de formato.
  */
 
 import { agregarBarraMovilUsuario } from '../../general/navegacionUsuario.js';
@@ -86,9 +87,82 @@ const organizarEncabezadoPerfil = (navegacion) => {
     navegacion.before(encabezado);
 };
 
-/**
- * Aplica las tarjetas a los controles existentes de fotos, verificación y contraseña.
- */
+/** Adapta el selector de fotografía y envía el archivo elegido con el nombre original. */
+const organizarSelectorFotoPerfil = (formulario) => {
+    const campo = formulario.find('#profile_image');
+    const columna = campo.parent();
+    const nombreCampo = campo.attr('name');
+    if (!campo.length || !nombreCampo || !formulario.find('#up_button').length) {
+        console.error('No se pudo preparar el selector de fotografía del perfil.');
+        return;
+    }
+
+    const selector = $('<div class="reda-kyc-archivo reda-area-usuario__selector-foto"></div>');
+    const etiqueta = $('<label class="reda-kyc-archivo__selector" for="profile_image"></label>');
+    const vista = $('<span class="reda-kyc-archivo__vista"><i class="fa fa-camera" aria-hidden="true"></i></span>');
+    const nombre = $('<span class="reda-kyc-archivo__nombre" aria-live="polite"></span>')
+        .text(textoPerfil('Elegir archivo'));
+    const camara = $('<input type="file" id="reda-perfil-foto-camara" class="reda-kyc-archivo__input" accept="image/*" capture="user">');
+    const etiquetaCamara = $('<label class="reda-kyc-archivo__selector" for="reda-perfil-foto-camara"></label>')
+        .append('<span class="reda-kyc-archivo__vista"><i class="fa fa-camera" aria-hidden="true"></i></span>')
+        .append($('<span class="reda-kyc-archivo__nombre"></span>').text(textoPerfil('Tomar foto')));
+    const ayuda = $('<small id="reda-perfil-foto-ayuda" class="reda-area-usuario__foto-ayuda"></small>')
+        .text(textoPerfil('Formatos admitidos: JPG, JPEG, PNG y GIF.'));
+    const error = $('<div id="reda-perfil-foto-error" class="reda-area-usuario__foto-error" role="alert"></div>');
+
+    campo.removeClass('form-control').addClass('reda-kyc-archivo__input');
+    campo.add(camara).attr('aria-describedby', 'reda-perfil-foto-ayuda reda-perfil-foto-error');
+    etiqueta.append(vista, nombre);
+    selector.append(campo, etiqueta, camara, etiquetaCamara, ayuda, error);
+    columna.removeClass('col-md-6').addClass('col-md-12').append(selector);
+    formulario.find('#up_button').parent().removeClass('col-md-3').addClass('col-md-12 p-0');
+
+    let urlVista = null;
+    let campoActivo = campo;
+    campo.add(camara).on('change', function () {
+        const archivo = this.files && this.files[0];
+        if (!archivo && this !== campoActivo[0]) return;
+
+        if (archivo && this !== campoActivo[0]) {
+            campoActivo.val('').removeAttr('name');
+            campoActivo = $(this).attr('name', nombreCampo);
+        }
+        if (urlVista) URL.revokeObjectURL(urlVista);
+        urlVista = null;
+        error.text('');
+        campo.add(camara).removeAttr('aria-invalid');
+        vista.empty();
+        if (!archivo) {
+            vista.append('<i class="fa fa-camera" aria-hidden="true"></i>');
+            nombre.text(textoPerfil('Elegir archivo'));
+            return;
+        }
+        nombre.text(archivo.name);
+        if (archivo.type.startsWith('image/')) {
+            urlVista = URL.createObjectURL(archivo);
+            vista.append($('<img alt="">').attr('src', urlVista));
+        } else {
+            vista.append('<i class="fa fa-camera" aria-hidden="true"></i>');
+        }
+    });
+
+    formulario.on('submit', function (evento) {
+        const archivo = campoActivo[0].files && campoActivo[0].files[0];
+        if (!archivo || !/\.(jpg|jpeg|png|gif)$/.test(archivo.name)) {
+            evento.preventDefault();
+            evento.stopPropagation();
+            error.text(textoPerfil(archivo
+                ? 'Elige una imagen JPG, JPEG, PNG o GIF con extensión en minúsculas.'
+                : 'Selecciona una fotografía antes de subirla.'));
+            campoActivo.attr('aria-invalid', 'true').trigger('focus');
+        }
+    });
+    window.addEventListener('pagehide', (evento) => {
+        if (!evento.persisted && urlVista) URL.revokeObjectURL(urlVista);
+    });
+};
+
+/** Aplica las tarjetas a los controles existentes de fotos, verificación y contraseña. */
 const organizarSeccionesPerfil = (navegacion) => {
     const panel = navegacion.closest('.main-panel');
     const fotos = panel.find('#ajax_upload');
@@ -98,6 +172,7 @@ const organizarSeccionesPerfil = (navegacion) => {
     if (fotos.length) {
         fotos.closest('.row.border').addClass('reda-area-usuario__tarjeta reda-area-usuario__fotos');
         fotos.find('#up_button').addClass('reda-area-usuario__boton');
+        organizarSelectorFotoPerfil(fotos);
     }
     if (verificaciones.length) {
         panel.addClass('reda-area-usuario--verificaciones');

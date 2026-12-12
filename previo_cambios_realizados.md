@@ -6,3 +6,41 @@
 - **Avance:** Modificados `src/Http/Controllers/General/RedaBookingController.php`, `resources/js/vistas/frontend/verDetalleReservaModal.js` y `resources/lang/es.json`: estado visible y teléfono de la contraparte, con alternativa si no está disponible. Sin cambios de datos ni migraciones.
 - **Pruebas preparadas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre anfitrión, huésped, estado, teléfono faltante o solo con prefijo y rechazo de terceros. Pendientes documentación y comprobaciones estáticas.
 - **Cierre:** Actualizados `LOG_DESARROLLO_REDA.md`, `manual_tecnico_plugin_reda_alojamiento.md` y el manifiesto `subir_archivos_puntuales.sh`. Sintaxis revisada; pendientes subida, compilación y prueba en Vesta.
+
+- **Fecha:** 10 de diciembre de 2026.
+- **Tarea:** ofrecer una opción directa para tomar la foto del perfil en Chrome para Android.
+- **Avance:** `perfilUsuario.js` incorpora un campo de cámara con `capture="user"` y conserva el campo de archivo; se mantiene una única selección bajo el nombre original. Actualizados `main.scss`, `es.json`, manual y log; el manifiesto ya contiene las rutas.
+- **Verificación:** VS Code no informó errores en JS, SCSS ni JSON y `git diff --check` pasó. Pendiente compilar y probar cámara, selección, cancelación y envío en Vesta con Android.
+
+- **Fecha:** 10 de diciembre de 2026.
+- **Tarea:** modernizar el selector de fotografía de `/users/profile/media` con el estilo del formulario manual de KYC.
+- **Avance:** `perfilUsuario.js` conserva el formulario y campo existentes, presenta selector y vista previa y comprueba la extensión admitida antes del envío; `main.scss` reutiliza los estilos KYC y `es.json` aporta mensajes. Actualizados manual y log.
+- **Subida:** agregar manualmente `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js` y `packages/Reda/RedaAlojamiento/resources/lang/es.json` a las rutas existentes.
+- **Verificación:** VS Code no informó errores en JS, SCSS ni JSON y `git diff --check` pasó. Pendiente compilar y probar selección, cámara, errores y subida en Vesta.
+
+- **Fecha:** 10 de diciembre de 2026.
+- **Tarea:** usar una imagen independiente para el encabezado de usuario en móvil, conservando la imagen anterior en tablet y escritorio.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` selecciona `public/front/img/encabezado-fondo-dashboard-rumi-mobile.webp` por debajo de 768 px; actualizados el manual y el log. La lista de subida ya contiene los archivos modificados.
+- **Verificación:** VS Code no informó errores en SCSS y `git diff --check` pasó. Pendiente compilar y comprobar ambas imágenes en Vesta y verificar la disponibilidad de la imagen móvil.
+
+- **Fecha:** 10 de diciembre de 2026.
+- **Tarea:** mostrar más zona izquierda de la imagen del encabezado compartido en móvil.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` ajusta la posición móvil sin modificar escritorio; actualizados el manual y el log.
+- **Verificación:** VS Code no informó errores en SCSS y `git diff --check` pasó. Pendiente agregar manualmente el SCSS y la documentación al manifiesto, compilar y comprobar visualmente en Vesta.
+
+- **Fecha:** 10 de diciembre de 2026.
+- **Tarea:** usar la imagen existente `public/front/img/encabezado-fondo-dashboard-rumi.webp` en el encabezado común del dashboard y las cuatro pantallas del perfil.
+- **Avance:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss` aplica la imagen con una transición clara y texto oscuro. Actualizados manual y log; no se modificaron los scripts de subida.
+- **Verificación:** VS Code no informó errores de SCSS y `git diff --check` pasó. Pendiente agregar el SCSS al manifiesto sin retirar rutas anteriores, compilar y verificar las cinco páginas en Vesta en escritorio y móvil.
+
+- **Fecha:** 9 de diciembre de 2026.
+- **Tarea:** Revisar y asegurar la privacidad en el chat de solicitudes de información adicional, respuestas y adjuntos.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261209-0642.sql`, generado internamente a las 05:42:01, contiene las tablas de solicitudes, destinatarios, respuestas y adjuntos, pero están vacías. Se necesita un respaldo actualizado con casos reales para verificar las relaciones y la privacidad.
+- **Revisión preliminar:** Las solicitudes se crean por destinatario; las respuestas se consultan por autor y sus archivos se autorizan por separado. Actualmente las respuestas se muestran en el formulario y el historial, no como mensajes individuales en el chat. La revisión completa y cualquier cambio quedan pendientes.
+- **Documentación:** Actualizados `LOG_DESARROLLO_REDA.md` y la lista de `subir_archivos_puntuales.sh`; ningún cambio en código de aplicación ni datos.
+- **Respaldo posterior:** `documentacion-torbian-2/BD/appvac_torbDev2-20261209-1003.sql`, generación interna 09:03:13, contiene una solicitud, un destinatario y un adjunto de solicitud, pero ninguna respuesta ni adjunto de respuesta. El usuario confirmó que quiere las respuestas y adjuntos dentro del chat para el autor y el personal autorizado. Pedir respaldo posterior con una respuesta y su adjunto.
+- **Respaldo vigente revisado:** `documentacion-torbian-2/BD/appvac_torbDev2-20261209-1023.sql`, generación interna 09:23:15. Hay dos solicitudes de una misma mediación, cada una con su mensaje para el mismo destinatario; la segunda tiene una respuesta de ese destinatario, un adjunto de solicitud y un adjunto de respuesta vinculado a ella. Los mensajes de solicitud tienen metadatos de administrador. No hay respuestas del otro participante; se cubrirá ese caso con pruebas específicas.
+- **Implementación en curso:** `src/Services/EstadoSolicitudInformacionService.php` agrupa solicitudes, respuestas y adjuntos por destinatario; `resources/views/disputa/disputas/informacion_privada_chat.blade.php` renderiza los datos escapados; el controlador del chat administrativo y las tres vistas de chat incorporan ese contenido. Pendientes: reforzar filtros de mensajes, actualización tras responder, pruebas, documentación y revisión estática.
+- **Avance:** Reforzados los filtros de consultas y lecturas del inbox y chat frontend con la tabla de destinatarios, independientemente de los metadatos; añadido refresco tras responder, traducciones y pruebas focalizadas en `tests/Feature/AdjuntosSolicitudInformacionTest.php`. Inventariada la vista nueva. Faltan validación estática, manual, log y manifiesto definitivo.
+- **Estado final:** Implementación y documentación listas; sintaxis PHP, JavaScript y JSON comprobadas. Quedan pendientes subida, compilación y pruebas funcionales en Vesta, en especial solicitud dirigida a ambos, archivos, vencimiento y acceso directo por el otro usuario. No se requieren migraciones.
+- **Precaución:** Los cambios previos de pagos manuales siguen sin confirmación de despliegue; consultar `LOG_DESARROLLO_REDA.md`.

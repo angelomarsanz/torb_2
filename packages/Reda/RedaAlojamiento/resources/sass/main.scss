@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos el panel, menús, pagos y archivos del historial. */
+/* Estilos frontend del plugin, incluidos encabezados, selector de foto, panel, menús, pagos y archivos del historial. */
 
 .reda-area-usuario-pagina,
 .reda-area-usuario,
@@ -33,18 +33,11 @@
     padding: 18px 28px;
     min-height: 126px;
     border-radius: var(--reda-usuario-radio);
-    background: linear-gradient(110deg, var(--reda-usuario-color-oscuro), var(--reda-usuario-color-oscuro)),
-        var(--reda-usuario-color);
-    color: #fff;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .86) 0%, rgba(255, 255, 255, .72) 45%, rgba(255, 255, 255, 0) 80%),
+        url('../../front/img/encabezado-fondo-dashboard-rumi.webp') right center / cover no-repeat,
+        #f3f5f4;
+    color: var(--reda-usuario-texto);
     box-shadow: var(--reda-usuario-sombra);
-}
-
-@supports (color: color-mix(in srgb, black, white)) {
-    .reda-area-usuario__encabezado {
-        background: linear-gradient(110deg,
-            var(--reda-usuario-color-oscuro),
-            color-mix(in srgb, var(--reda-usuario-color) 40%, black));
-    }
 }
 
 .reda-area-usuario__avatar {
@@ -433,9 +426,33 @@
         border-radius: 12px;
     }
 
-    #profile_image {
-        width: 100%;
-        min-height: 44px;
+    .reda-area-usuario__selector-foto {
+        position: relative;
+        margin-bottom: 16px;
+
+        label + input + label {
+            margin-top: 10px;
+        }
+    }
+
+    .reda-area-usuario__foto-ayuda,
+    .reda-area-usuario__foto-error {
+        display: block;
+        margin-top: 6px;
+        font-size: 1.3rem;
+        line-height: 1.4;
+    }
+
+    .reda-area-usuario__foto-ayuda {
+        color: var(--reda-usuario-texto-secundario);
+    }
+
+    .reda-area-usuario__foto-error {
+        color: #b42318;
+    }
+
+    .reda-kyc-archivo__input[aria-invalid="true"] + .reda-kyc-archivo__selector {
+        border-color: #b42318;
     }
 }
 
@@ -536,6 +553,9 @@
         gap: 16px;
         min-height: 110px;
         padding: 16px;
+        background-image: linear-gradient(90deg, rgba(255, 255, 255, .86) 0%, rgba(255, 255, 255, .72) 45%, rgba(255, 255, 255, 0) 80%),
+            url('../../front/img/encabezado-fondo-dashboard-rumi-mobile.webp');
+        background-position: left top, center;
     }
 
     .reda-area-usuario__avatar {
