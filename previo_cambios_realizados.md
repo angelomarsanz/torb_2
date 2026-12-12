@@ -1,4 +1,21 @@
 # Registro previo de cambios en curso
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Aplicar el diseño del área de usuario a `/properties`.
+- **Avance:** nuevo `alojamientosUsuario.js`, estilos en `main.scss`, traducciones, carga en `main_footer.blade.php` y compilación en `webpack.mix.js`; actualizados manual y manifiesto. JavaScript comprobado con estructura simulada, incluidos filtro y estado vacío; pendiente compilar y probar en Vesta.
+
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Corregir visibilidad inicial del panel de reserva en Inbox móvil.
+- **Avance:** la vista oculta por defecto el panel móvil con Bootstrap; `inbox.js` sincroniza su visibilidad con la apertura, el regreso y la carga. El manifiesto incluye ahora la vista. Probados los estados con Bootstrap en una estructura simulada; pendientes subida, compilación y prueba en Vesta.
+
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Mostrar los datos de reserva solo dentro de la conversación abierta en Inbox móvil.
+- **Avance:** `main.scss` condiciona la tarjeta al estado del chat; `inbox.js` evita mostrar datos anteriores durante la carga y descarta respuestas de selecciones anteriores. La lista de subida ya incluye ambos archivos.
+- **Validación:** selector probado con estructura simulada en cinco tamaños; pendientes compilación y prueba funcional en Vesta.
+
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Diseño del área de usuario en `/inbox`.
+- **Avance:** Modificados `navegacionUsuario.js`, `inbox.js`, `main.scss` y `es.json`; documentación actualizada. Pendiente compilar y probar en Vesta.
+- **Corrección posterior:** el selector de `inbox.js` parte del título para evitar el panel lateral; `messages.blade.php` deja de cargar el script de Enter antes de jQuery y conserva el manejador delegado de Reda. Pendiente subir, compilar y verificar en Vesta.
 
 - **Fecha:** 12 de diciembre de 2026.
 - **Tarea:** Rediseño de la página de resultados `/search` con el diseño del home.

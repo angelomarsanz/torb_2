@@ -35,3 +35,30 @@ export const agregarBarraMovilUsuario = (pagina, inicioEnPanel = false) => {
     barra.append(mas);
     pagina.append(barra);
 };
+
+/**
+ * Añade el encabezado común del área de usuario (avatar, título y subtítulo) usando
+ * el avatar original de la cabecera y el enlace existente de fotografías.
+ * @param {jQuery} contenedor Elemento donde se antepone el encabezado.
+ * @param {string} titulo Título ya traducido.
+ * @param {string} subtitulo Subtítulo ya traducido.
+ */
+export const agregarEncabezadoArea = (contenedor, titulo, subtitulo) => {
+    const texto = (clave) => (window.RedaAlojamientoJson || {})[clave] || clave;
+    const imagen = $('.header_area .head_avatar').first();
+    const enlacePerfil = $('.mobile-side a[href$="/users/profile"]').first();
+    if (!imagen.length || !enlacePerfil.length) {
+        console.error('No se pudo preparar el encabezado del área de usuario: faltan el avatar o el enlace del perfil.');
+        return;
+    }
+    const avatar = $('<div class="reda-area-usuario__avatar"></div>');
+    const fotos = $('<a class="reda-area-usuario__cambiar-foto"></a>')
+        .attr({ href: `${enlacePerfil.attr('href').replace(/\/+$/, '')}/media`, 'aria-label': texto('Cambiar fotografía') })
+        .append('<i class="fas fa-camera" aria-hidden="true"></i>');
+    avatar.append(imagen.clone().removeClass('head_avatar'), fotos);
+    const presentacion = $('<div class="reda-area-usuario__presentacion"></div>').append(
+        $('<h1></h1>').text(titulo),
+        $('<p></p>').text(subtitulo)
+    );
+    contenedor.prepend($('<section class="reda-area-usuario__encabezado"></section>').append(avatar, presentacion));
+};

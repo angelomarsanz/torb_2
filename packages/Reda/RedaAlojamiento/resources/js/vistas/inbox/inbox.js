@@ -5,8 +5,11 @@
  * neutralización de scripts originales para evitar conflictos de eventos. Integra
  * solicitudes de información adicional desde mensajes y enlaces de correo, y avisa
  * al módulo de solicitudes al sustituir dinámicamente los mensajes y actualiza el chat al responder.
+ * Aplica además el diseño compartido del área de usuario y mantiene sincronizados
+ * los datos y la visibilidad de la reserva al cambiar de conversación en móvil.
  */
 import './informacionAdicional';
+import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
 "use strict";
 
 (function($) {
@@ -24,6 +27,7 @@ import './informacionAdicional';
     var list = [];
     var open = null;
     var isSending = false;
+    let solicitudConversacion = 0;
 
     /**
      * Realiza una petición AJAX para cargar el detalle completo de un booking y sus mensajes en el Inbox.
@@ -168,6 +172,16 @@ import './informacionAdicional';
     }
 
     /**
+     * Sincroniza los detalles de la reserva con el chat móvil y su estado de carga.
+     * En escritorio Bootstrap conserva el panel visible.
+     */
+    const actualizarVisibilidadReserva = () => {
+        const reserva = $('#booking');
+        const chatAbierto = $('.reda-inbox-wrapper').hasClass('chat-active');
+        reserva.toggleClass('d-none', !chatAbierto || reserva.hasClass('reda-inbox-reserva-cargando'));
+    };
+
+    /**
      * Gestiona el evento de clic en un elemento de la lista de conversaciones.
      * Ajusta clases activas y maneja la visibilidad en móviles.
      * @param {HTMLElement} l - El elemento de la lista clickeado.
@@ -183,6 +197,7 @@ import './informacionAdicional';
             // WhatsApp Style: Mostrar el chat en móvil solo si es clic manual
             if (isManual && window.innerWidth < 768) {
                 $('.reda-inbox-wrapper').addClass('chat-active');
+                actualizarVisibilidadReserva();
             }
             
             const wrap = document.querySelector(".message-wrap-reda");
@@ -194,6 +209,7 @@ import './informacionAdicional';
     // Botón de regresar en móvil (WhatsApp Style)
     $(document).on('click', '.btn-back-to-list', function() {
         $('.reda-inbox-wrapper').removeClass('chat-active');
+        actualizarVisibilidadReserva();
     });
 
     $(document).on('click', '.open a', function(e) {
@@ -207,6 +223,8 @@ import './informacionAdicional';
         e.stopImmediatePropagation(); // Evita ejecución de scripts originales (vRent)
         
         var id = $(this).data('id');
+        const solicitudActual = ++solicitudConversacion;
+        const $bookingContainer = $('#booking');
         console.log('REDA Inbox: Cargando conversation ID:', id);
 
         // Evitar recarga redundante si la conversación ya es la activa y coincide en el DOM
@@ -214,17 +232,26 @@ import './informacionAdicional';
         const currentBookingInDom = activeSendBtn.attr('data-booking') || activeSendBtn.data('booking');
         if (String(currentBookingInDom) === String(id) && $(this).hasClass('active') && $('#messages .message-wrap-reda').length) {
             console.log('REDA Inbox: La conversación ID ' + id + ' ya está activa en pantalla.');
+            $bookingContainer.removeClass('reda-inbox-reserva-cargando');
+            if (window.RedaNotificaciones && typeof window.RedaNotificaciones.ocultar === 'function') {
+                window.RedaNotificaciones.ocultar();
+            }
             if (window.innerWidth < 768) {
                 $('.reda-inbox-wrapper').addClass('chat-active');
             }
+            actualizarVisibilidadReserva();
             return;
         }
 
+        $bookingContainer.addClass('reda-inbox-reserva-cargando');
+        actualizarVisibilidadReserva();
         if (window.RedaNotificaciones && typeof window.RedaNotificaciones.esperar === 'function') {
             window.RedaNotificaciones.esperar();
         }
         
         const data = await apiCargarBooking(id);
+
+        if (solicitudActual !== solicitudConversacion) return;
 
         if (window.RedaNotificaciones && typeof window.RedaNotificaciones.ocultar === 'function') {
             window.RedaNotificaciones.ocultar();
@@ -237,8 +264,9 @@ import './informacionAdicional';
             $(document).trigger('reda:mensajes-actualizados');
             
             // Inyectamos el contenido de la reserva y marcamos si permite mediación
-            const $bookingContainer = $('#booking');
             $bookingContainer.empty().html(data.respuesta.booking);
+            $bookingContainer.removeClass('reda-inbox-reserva-cargando');
+            actualizarVisibilidadReserva();
             
             // Guardamos el flag para que mensajes.js lo use sin parpadeos
             $bookingContainer.attr('data-permite-mediacion', data.respuesta.permite_mediacion ? 'true' : 'false');
@@ -457,7 +485,30 @@ import './informacionAdicional';
         setTimeout(limpiarBackdropsResiduales, 100);
     });
 
+    /**
+     * Sustituye visualmente el título original del Inbox por el encabezado común del área
+     * de usuario y marca la página para aplicar el diseño compartido.
+     */
+    const aplicarDiseñoInbox = () => {
+        const textoInbox = (clave) => (window.RedaAlojamientoJson || {})[clave] || clave;
+        const tituloOriginal = $('.main-panel .list-bacground').first();
+        const panel = tituloOriginal.closest('.main-panel');
+        const pagina = tituloOriginal.closest('.margin-top-85');
+        const contenedor = tituloOriginal.closest('.container-fluid');
+        if (!tituloOriginal.length || !panel.length || !pagina.length || !contenedor.length) {
+            console.error('No se pudo aplicar el diseño del Inbox: falta el contenedor original.');
+            return;
+        }
+        pagina.addClass('reda-area-usuario-pagina reda-inbox-pagina');
+        panel.addClass('reda-area-usuario');
+        tituloOriginal.parent().addClass('reda-inbox-titulo-original');
+        agregarEncabezadoArea(contenedor,
+            textoInbox('Mensajes'), textoInbox('Conversa con anfitriones y huéspedes sobre tus reservas'));
+    };
+
     $(document).ready(function() {
+        aplicarDiseñoInbox();
+
         // 1. Reubicar modales y overlay directamente en <body> para evitar rupturas de stacking context en Bootstrap
         $('#modalAdvertenciaPrivacidadReda, #modalAdvertenciaMensajeReda, #reda-chat-zoom-overlay').appendTo('body');
 

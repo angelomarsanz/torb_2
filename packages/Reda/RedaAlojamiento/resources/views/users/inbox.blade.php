@@ -4,6 +4,7 @@ Define la estructura de la interfaz de mensajería, incluyendo el sidebar con
 avatares duales (propiedad y participantes) y el contenedor para los mensajes
 enriquecidos y detalles de la reserva. Tolera mensajes sin reserva relacionada
 o con relaciones de participantes ausentes para evitar errores de renderizado.
+En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat.
 --}}
 @extends('template')
 @section('main')
@@ -85,7 +86,7 @@ o con relaciones de participantes ausentes para evitar errores de renderizado.
 								</div>
 							</div>
 
-							<div class="col-md-3 card p-0 " id="booking" data-permite-mediacion="{{ $permite_mediacion ? 'true' : 'false' }}">
+							<div class="col-md-3 card p-0 d-none d-md-flex" id="booking" data-permite-mediacion="{{ $permite_mediacion ? 'true' : 'false' }}">
 								@include('users.booking')
 							</div>
 						</div>

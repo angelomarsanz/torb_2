@@ -1,4 +1,4 @@
-{{-- Presenta mensajes, contenido privado autorizado y acceso a solicitudes vigentes. --}}
+{{-- Presenta mensajes, contenido privado autorizado y solicitudes vigentes; inbox.js gestiona el envío. --}}
 	<header class="d-flex align-items-center p-2 border-bottom">
 		@php 
 			$users = ($booking->host_id == Auth::id()) ? 'users' : 'host';
@@ -93,4 +93,3 @@
             role: "{{ ($booking->host_id == Auth::id()) ? __('anfitrión') : __('turista') }}"
         };
     </script>
-	<script src="{{ asset('public/js/inboxEnterEvent.min.js') }}"></script>

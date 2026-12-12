@@ -328,6 +328,8 @@
     "No fue posible consultar las fechas disponibles. Inténtelo de nuevo.": "No fue posible consultar las fechas disponibles. Inténtelo de nuevo.",
     "Reservar": "Reservar",
     "Alojamientos": "Alojamientos",
+    "Mis alojamientos": "Mis alojamientos",
+    "Administra tus alojamientos y sus calendarios": "Administra tus alojamientos y sus calendarios",
     "Comercios": "Comercios",
     "Mensajes": "Mensajes",
     "Notificaciones": "Notificaciones",
@@ -1548,5 +1550,6 @@
     "It must start with https://. The guest sees it as the \"Pay on Binance\" button.": "Debe comenzar con https://. El huésped lo ve como el botón \"Pagar en Binance\".",
     "Optional. JPG, PNG or WEBP. Maximum 2 MB. If there is no image, the QR block is not shown.": "Opcional. JPG, PNG o WEBP. Máximo 2 MB. Si no hay imagen, no se muestra el bloque del QR.",
     "The :code currency is not active in Settings > Currencies. The payment method will not work until it is.": "La divisa :code no está activa en Ajustes > Divisas. El medio de pago no funcionará hasta que lo esté.",
-    "This payment method is always charged in USD, using the rate configured in Settings > Currencies.": "Este medio de pago siempre se cobra en USD, con la tasa configurada en Ajustes > Divisas."
+    "This payment method is always charged in USD, using the rate configured in Settings > Currencies.": "Este medio de pago siempre se cobra en USD, con la tasa configurada en Ajustes > Divisas.",
+    "Conversa con anfitriones y huéspedes sobre tus reservas": "Conversa con anfitriones y huéspedes sobre tus reservas"
 }

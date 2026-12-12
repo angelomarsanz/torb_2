@@ -2,6 +2,34 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [12 de Diciembre, 2026] - Diseño de alojamientos del usuario
+- **Interfaz:** `alojamientosUsuario.js` reutiliza el encabezado y la barra móvil del área de usuario y aplica clases a las tarjetas originales de `/properties`; `main.scss` adapta sus imágenes, filtro y acciones a escritorio y móvil. Se conservan el formulario, el cambio de estado, los enlaces y la paginación originales.
+- **Integración:** traducciones en `es.json`, carga condicional en `main_footer.blade.php` y compilación en `webpack.mix.js`. Se agregaron los archivos nuevos a `subir_archivos_puntuales.sh` sin retirar rutas anteriores.
+- **Validación:** en una estructura simulada se comprobó la ejecución del JavaScript real, el encabezado, la opción activa, la preservación de controles y del evento del filtro, y el estado vacío. JSON, manifiesto y diferencias revisados. Pendientes compilación y prueba real en Vesta de filtros, estado, edición, paginación y presentación.
+
+---
+
+## [12 de Diciembre, 2026] - Ajuste de visibilidad inicial de reserva en Inbox
+- **Diagnóstico:** el respaldo de hoy contiene una reserva con mensajes para el caso indicado; el controlador carga sus datos al iniciar, aunque en móvil se muestra primero la lista. El usuario informó que el ajuste visual anterior no ocultó la tarjeta en su dispositivo; no se pudo comprobar la versión desplegada.
+- **Interfaz:** `resources/views/users/inbox.blade.php` oculta inicialmente el panel en móvil con clases Bootstrap y mantiene su presentación en escritorio. `actualizarVisibilidadReserva()` en `inbox.js` lo muestra solo al abrir el chat y completar su carga y lo vuelve a ocultar al regresar. Se retiró el selector `:has()` previo del panel en `main.scss`.
+- **Control:** se agregó la vista al manifiesto existente; no se ejecutó la subida. Probada la función real con jQuery y Bootstrap del proyecto en una estructura simulada a 360, 390, 768, 1024 y 1440 px; pendientes despliegue y prueba real en Vesta.
+
+---
+
+## [12 de Diciembre, 2026] - Datos de reserva en Inbox móvil
+- **Interfaz:** `resources/sass/main.scss` oculta la tarjeta de reserva mientras se muestra la lista móvil y la presenta debajo de la conversación abierta; conserva la disposición de escritorio. `resources/js/vistas/inbox/inbox.js` oculta temporalmente los datos de la reserva anterior y descarta respuestas antiguas cuando se cambia de conversación.
+- **Validación:** selector CSS comprobado con estructura simulada a 360, 390, 768, 1024 y 1440 px, incluyendo lista, chat, carga y regreso. Pendiente compilar y probar conversaciones, reservas y errores reales en Vesta.
+
+---
+
+## [12 de Diciembre, 2026] - Diseño del área de usuario en /inbox
+- **Tarea:** Aplicar a `/inbox` el encabezado con imagen, bordes suaves y colores del área de usuario, conservando la mensajería personalizada.
+- **Cambios:** `resources/js/general/navegacionUsuario.js` exporta `agregarEncabezadoArea()`; `resources/js/vistas/inbox/inbox.js` añade `aplicarDiseñoInbox()`; `resources/sass/main.scss` estiliza conversaciones, burbujas, pie de mensaje, insignias y panel de reserva con las variables `--reda-usuario-*`; `resources/lang/es.json` incorpora el subtítulo.
+- **Corrección posterior:** el selector inicial podía elegir el `.main-panel` del menú lateral; `aplicarDiseñoInbox()` localiza ahora el panel a partir del título. `resources/views/users/messages.blade.php` deja de cargar antes de jQuery el script original de Enter, ya gestionado por el controlador delegado de `inbox.js`. Pendiente verificar ambos ajustes en Vesta.
+- **Estado:** Pendiente compilar y probar en Vesta (escritorio y móvil, envío, solicitudes de información, avisos y modal de reserva).
+
+---
+
 ## [12 de Diciembre, 2026] - Diseño de resultados de búsqueda
 - **Interfaz:** `resources/views/search/view.blade.php` identifica las secciones para ordenarlas en móvil y carga `public/js/map-search.js`, que genera tarjetas con las clases del home manteniendo favoritos, datos de búsqueda y marcadores. `packages/Reda/RedaAlojamiento/resources/sass/main.scss` adapta filtros desplazables, mapa redondeado y tarjetas de proporción uniforme; `resources/lang/es.json` añade la indicación del mapa y la lista.
 - **Control:** Actualizado `manual_tecnico_plugin_reda_alojamiento.md`. `subir_archivos_puntuales.sh` actualizado con los archivos de este ajuste (vista, `map-search.js`, SCSS, `es.json`, log, manual, inventario y registro previo); también se actualizaron `lista_archivos_aplicacion.md` y `previo_cambios_realizados.md`. Tras subir, ejecutar `./compilar.sh` en Vesta para generar el CSS.

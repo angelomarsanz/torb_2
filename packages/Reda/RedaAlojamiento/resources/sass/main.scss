@@ -654,6 +654,134 @@
     }
 }
 
+.reda-alojamientos-usuario {
+    .reda-area-usuario__encabezado {
+        margin: 24px 0 18px;
+    }
+
+    &__filtro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 0 !important;
+        border: 1px solid var(--reda-usuario-borde) !important;
+        border-radius: var(--reda-usuario-radio) !important;
+        background: var(--reda-usuario-superficie);
+        box-shadow: var(--reda-usuario-sombra);
+
+        > span {
+            padding: 0 !important;
+        }
+
+        .float-right {
+            float: none !important;
+        }
+
+        #listing_select {
+            min-height: 44px;
+            min-width: 135px;
+            margin-top: 0 !important;
+            border: 1px solid var(--reda-usuario-borde);
+            border-radius: 10px;
+            color: var(--reda-usuario-texto);
+        }
+
+        #listing_select:focus {
+            border-color: var(--reda-usuario-color-oscuro);
+            outline: 2px solid var(--reda-usuario-color-suave);
+            outline-offset: 1px;
+        }
+    }
+
+    &__tarjeta {
+        margin: 0 !important;
+        padding: 12px !important;
+        overflow: hidden;
+    }
+
+    &__imagen {
+        min-width: 0;
+
+        a {
+            display: block;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: 200px;
+            border-radius: 12px !important;
+            object-fit: cover;
+        }
+    }
+
+    &__datos {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        .list-inline-item {
+            border-color: var(--reda-usuario-borde) !important;
+            border-radius: 10px !important;
+        }
+    }
+
+    &__acciones {
+        min-width: 0;
+        border-left: 1px solid var(--reda-usuario-borde);
+
+        a {
+            color: var(--reda-usuario-color-oscuro);
+        }
+
+        a:hover {
+            color: var(--reda-usuario-color);
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .reda-alojamientos-usuario {
+        .reda-area-usuario__encabezado {
+            margin: 14px 0;
+        }
+
+        &__filtro {
+            flex-wrap: wrap;
+            padding: 16px !important;
+        }
+
+        &__filtro .float-right,
+        &__filtro .float-right > .d-flex,
+        &__filtro #listing-form {
+            width: 100%;
+        }
+
+        &__filtro .float-right > .d-flex {
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        &__tarjeta {
+            padding: 10px !important;
+        }
+
+        &__imagen img {
+            height: 190px;
+        }
+
+        &__datos .list-inline-item {
+            margin-top: 8px !important;
+        }
+
+        &__acciones {
+            border-top: 1px solid var(--reda-usuario-borde);
+            border-left: 0;
+        }
+    }
+}
+
 .reda-perfil-usuario {
     .reda-perfil-usuario__tarjeta {
         margin: 18px 0 32px !important;
@@ -6274,3 +6402,95 @@
     }
 }
 
+
+/* --- INBOX CON EL DISEÑO COMPARTIDO DEL ÁREA DE USUARIO --- */
+.reda-inbox-pagina {
+    .reda-inbox-titulo-original { display: none; }
+
+    .reda-area-usuario__encabezado { margin: 24px 0 20px; }
+
+    .reda-inbox-wrapper {
+        display: flex;
+        overflow: hidden;
+        border: 1px solid var(--reda-usuario-borde);
+        border-radius: var(--reda-usuario-radio);
+        background: var(--reda-usuario-superficie);
+        box-shadow: var(--reda-usuario-sombra);
+
+        sidebar .list-wrap .list {
+            margin: 6px 8px;
+            border: 0 !important;
+            border-radius: 14px !important;
+
+            &:hover { background: var(--reda-usuario-color-suave) !important; }
+            &.active {
+                background: var(--reda-usuario-color-suave) !important;
+                box-shadow: inset 3px 0 0 var(--reda-usuario-color-oscuro);
+            }
+            img { border-radius: 50%; }
+            .info p.text-success { color: var(--reda-usuario-color-oscuro) !important; }
+        }
+
+        .reda-unread-badge {
+            background: var(--reda-usuario-color-oscuro) !important;
+            color: #fff !important;
+        }
+
+        .content-inbox {
+            header {
+                background: var(--reda-usuario-color-suave) !important;
+                border-bottom: 1px solid var(--reda-usuario-borde);
+            }
+
+            .message-wrap-reda,
+            .message-wrap { background-color: #f6f8f7 !important; }
+
+            .message-list-reda.me .msg-bubble-container .msg-reda,
+            .message-list .me .msg {
+                background-color: var(--reda-usuario-color-suave) !important;
+                border: 1px solid var(--reda-usuario-borde);
+            }
+
+            .message-list-reda.me .msg-bubble-container .msg-reda:before { display: none; }
+            .message-list-reda .msg-bubble-container .msg-reda {
+                border-radius: 16px;
+                box-shadow: none;
+                &:before { display: none; }
+            }
+
+            .message-footer {
+                background: var(--reda-usuario-superficie) !important;
+                border-top: 1px solid var(--reda-usuario-borde) !important;
+
+                .cht_msg {
+                    border-radius: 24px !important;
+                    border-color: var(--reda-usuario-borde) !important;
+                    &:focus {
+                        border-color: var(--reda-usuario-color) !important;
+                        box-shadow: 0 0 0 3px var(--reda-usuario-color-suave) !important;
+                    }
+                }
+                .send-btn {
+                    background: var(--reda-usuario-color-oscuro) !important;
+                    color: #fff !important;
+                    &:hover { background: var(--reda-usuario-color) !important; color: #fff !important; }
+                }
+            }
+        }
+    }
+
+    #booking.card {
+        border: 1px solid var(--reda-usuario-borde) !important;
+        border-radius: var(--reda-usuario-radio) !important;
+        box-shadow: var(--reda-usuario-sombra);
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .reda-inbox-pagina {
+        .reda-area-usuario__encabezado { margin: 14px 0 14px; }
+        &:has(.reda-inbox-wrapper.chat-active) .reda-area-usuario__encabezado { display: none; }
+        #booking.card { margin-top: 16px; }
+    }
+}

@@ -24,10 +24,13 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
 ## Presentación del panel y perfil del usuario
 
 ### `packages/Reda/RedaAlojamiento/resources/js/general/navegacionUsuario.js`
-    `agregarBarraMovilUsuario()` construye la barra inferior con los enlaces existentes y el modal original; permite identificar el panel como página actual sin alterar el comportamiento del perfil.
+    `agregarBarraMovilUsuario()` construye la barra inferior con los enlaces existentes y el modal original; permite identificar el panel como página actual sin alterar el comportamiento del perfil. `agregarEncabezadoArea()` antepone el encabezado común (avatar, título y subtítulo) reutilizando el avatar original y la ruta de fotografías; lo usa el Inbox.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/panelUsuario.js`
     `textoPanel()` obtiene traducciones; `agregarEncabezadoPanel()` reutiliza el avatar y la ruta de fotografías; `organizarResumenPanel()` presenta los contadores y accesos existentes; `organizarActividadPanel()` adapta reservas y transacciones y enlaza sus listados; `agregarAccesoAlojamientos()` reutiliza la ruta de publicación. La barra móvil usa el módulo compartido y las reservas y transacciones conservan sus datos y acciones originales.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js`
+    `organizarAlojamientosUsuario()` adapta el listado original de `/properties`, añade el encabezado y la barra móvil compartidos y aplica clases a las tarjetas existentes sin sustituir el filtro, estados, enlaces ni paginación.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js`
     `identificarMenusUsuario()` marca el menú lateral original y el modal móvil del usuario autenticado para que compartan la identidad visual. Señala en el móvil el enlace correspondiente a la ruta actual y abre sus grupos superiores cuando procede; conserva los enlaces, contadores y controles de los submenús. `menuLateralUsuario()` sigue inyectando las opciones y coordinando sus eventos y contadores.
@@ -39,7 +42,10 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; el encabezado del panel y perfil usa la imagen `public/front/img/encabezado-fondo-dashboard-rumi.webp` en escritorio y tablet, y `public/front/img/encabezado-fondo-dashboard-rumi-mobile.webp` en móvil, con texto oscuro y una transición clara para facilitar su lectura. En móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-panel-usuario*` adapta el resumen, acceso a alojamientos y listados del dashboard a escritorio y móvil. Se adaptan los campos existentes de perfil y contraseña, la carga de fotos con un selector que reutiliza los estilos `reda-kyc-archivo`, y las tarjetas de verificación, incluida la tarjeta KYC inyectada. `reda-menu-lateral-usuario` y `reda-menu-movil-usuario` uniforman los menús compartidos, sus estados y contadores sin afectar el menú de visitantes; en escritorio las opciones activas originales y del plugin, incluidos submenús, comparten borde, fondo, color y peso de texto. La barra inferior se usa en el panel y las páginas del perfil. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
-    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, y el del panel en `dashboard`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
+    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard` y el de alojamientos en `properties`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Alojamientos del usuario
+    Estiliza el filtro y las tarjetas del listado con las variables del área de usuario y adapta la imagen y acciones a pantallas móviles sin alterar los controles originales.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
     Incluye los textos del panel, el encabezado, la navegación, el selector de fotografía y la indicación para deslizar las pestañas del perfil.
@@ -282,10 +288,16 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y actualiza el chat tras responder; si falla la actualización, advierte que la respuesta ya fue enviada y se debe reabrir la conversación. `prepararVigencias()` retira el botón al vencer el plazo informado por el servidor en cargas iniciales o dinámicas; el servidor vuelve a validar cada envío. `restaurarChat()` recupera el modal de mediación al cerrar el formulario o el aviso de error, sin superponer ambos formularios. `renderizarRespuestas()` presenta respuestas propias y `mostrarError()` informa errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js`
-  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo. `RedaActualizarChatInformacion()` recarga la conversación visible tras una respuesta y evita reemplazar otra si se cambió de reserva durante la petición.
+  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo. `RedaActualizarChatInformacion()` recarga la conversación visible tras una respuesta y evita reemplazar otra si se cambió de reserva durante la petición. `aplicarDiseñoInbox()` localiza el panel a partir del título de Inbox, lo oculta, marca la página con las clases del área de usuario y añade el encabezado común. `actualizarVisibilidadReserva()` sincroniza la tarjeta con la apertura y carga del chat móvil; el controlador delegado descarta respuestas de selecciones anteriores y el de Enter conserva el envío al cambiar de conversación.
+
+### `packages/Reda/RedaAlojamiento/resources/views/users/inbox.blade.php`
+  Presenta las conversaciones, mensajes y detalles de reserva sin sustituir sus acciones; el panel de reserva comienza oculto en móvil y se conserva visible en escritorio con las clases de Bootstrap.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/messages.blade.php`
-  Presenta el contenido privado escapado generado en el servidor y «Responder solicitud» o «Agregar más información» únicamente cuando la solicitud sigue vigente para el destinatario autenticado.
+  Presenta el contenido privado escapado generado en el servidor y «Responder solicitud» o «Agregar más información» únicamente cuando la solicitud sigue vigente para el destinatario autenticado. El envío con Enter lo gestiona `inbox.js`, sin cargar anticipadamente el script original dependiente de jQuery.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Inbox
+  Aplica el diseño del área de usuario al Inbox y separa la tarjeta de reserva del chat en móvil; su visibilidad la coordinan la vista y `inbox.js`.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php`
   `index()` y `message()` aplican el filtro de destinatarios tanto a las consultas de conversación como a las actualizaciones de lectura y usan `EstadoSolicitudInformacionService::adjuntar()` para asociar las respuestas propias a sus mensajes.
