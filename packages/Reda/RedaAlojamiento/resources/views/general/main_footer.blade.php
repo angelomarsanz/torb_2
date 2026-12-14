@@ -1,4 +1,4 @@
-{{-- Inyecta recursos del área de usuario, alojamientos, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
+{{-- Inyecta recursos del área de usuario, alojamientos, reservaciones, viajes, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -69,6 +69,14 @@
 
 @if(request()->is('properties'))
     <script src="{{ asset('public/js/reda/vistas/dashboard/alojamientosUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('my-bookings'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/reservacionesUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('trips/active'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/viajesUsuario.min.js') }}?v={{ time() }}"></script>
 @endif
 
 {{-- Verificación de identidad (KYC): solo en la pantalla "Verificaciones" del usuario --}}

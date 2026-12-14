@@ -77,6 +77,10 @@ if (buildAlojamiento) {
         'public/js/reda/vistas/dashboard/panelUsuario.min.js');
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js',
         'public/js/reda/vistas/dashboard/alojamientosUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js',
+        'public/js/reda/vistas/dashboard/reservacionesUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js',
+        'public/js/reda/vistas/dashboard/viajesUsuario.min.js');
 
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/createExperiencias.js',
         'public/js/reda/vistas/experiencia/createExperiencias.min.js');

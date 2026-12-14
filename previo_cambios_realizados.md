@@ -1,4 +1,24 @@
 # Registro previo de cambios en curso
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Corregir la activación del diseño del índice de negocios.
+- **Avance:** `indexExperiencias.js` localiza la barra del listado en lugar del enlace de creación inyectado en el menú. Documentación actualizada; pendiente subir, compilar y verificar en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Aplicar el diseño del área de usuario al índice de negocios.
+- **Avance:** actualizados `indexExperiencias.js`, `main.scss`, traducciones, manual y manifiesto. Scripts y eliminación simulados; pendiente compilar y probar en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Aplicar el diseño del área de usuario a `/trips/active`.
+- **Avance:** nuevo `viajesUsuario.js`, estilos compartidos, traducciones, carga y compilación integradas; manual y manifiesto actualizados. Scripts comprobados en página simulada; pendiente compilar y probar en Vesta.
+
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Evitar que el estado vacío de `/my-bookings` bloquee el filtro.
+- **Avance:** `main.scss` devuelve el estado vacío al flujo normal en la página de reservaciones; documentación actualizada. Pendiente compilar y verificar en Vesta.
+
+- **Fecha:** 12 de diciembre de 2026.
+- **Tarea:** Aplicar el diseño del área de usuario a `/my-bookings`.
+- **Avance:** nuevo `reservacionesUsuario.js`, estilos compartidos, traducciones, carga y compilación integradas; manual y manifiesto actualizados. Scripts comprobados con estructura simulada, incluido «Ver reserva»; pendiente compilar y probar en Vesta.
+
 - **Fecha:** 12 de diciembre de 2026.
 - **Tarea:** Aplicar el diseño del área de usuario a `/properties`.
 - **Avance:** nuevo `alojamientosUsuario.js`, estilos en `main.scss`, traducciones, carga en `main_footer.blade.php` y compilación en `webpack.mix.js`; actualizados manual y manifiesto. JavaScript comprobado con estructura simulada, incluidos filtro y estado vacío; pendiente compilar y probar en Vesta.

@@ -7,6 +7,9 @@
 ARCHIVOS_PHP_PUNTUALES=(
     "packages/Reda/RedaAlojamiento/resources/js/general/navegacionUsuario.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/indexExperiencias.js"
     "packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js"
     "packages/Reda/RedaAlojamiento/resources/views/users/inbox.blade.php"

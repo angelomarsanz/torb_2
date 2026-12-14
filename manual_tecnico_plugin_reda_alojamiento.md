@@ -32,6 +32,15 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js`
     `organizarAlojamientosUsuario()` adapta el listado original de `/properties`, añade el encabezado y la barra móvil compartidos y aplica clases a las tarjetas existentes sin sustituir el filtro, estados, enlaces ni paginación.
 
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js`
+    `organizarReservacionesUsuario()` adapta `/my-bookings` con el encabezado, navegación móvil y tarjetas compartidas, conservando el filtro, la paginación y las acciones originales y de Reda, incluido «Ver reserva».
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js`
+    `organizarViajesUsuario()` adapta `/trips/active` con el encabezado, navegación móvil y tarjetas compartidas, conservando el filtro, la paginación, los enlaces y las acciones de Reda.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/indexExperiencias.js`
+    `organizarNegociosUsuario()` identifica la barra de creación dentro del panel del índice, evitando los enlaces del menú; añade el encabezado y navegación móvil compartidos y aplica clases a las tarjetas existentes. El controlador de eliminación conserva la confirmación y sus acciones originales.
+
 ### `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js`
     `identificarMenusUsuario()` marca el menú lateral original y el modal móvil del usuario autenticado para que compartan la identidad visual. Señala en el móvil el enlace correspondiente a la ruta actual y abre sus grupos superiores cuando procede; conserva los enlaces, contadores y controles de los submenús. `menuLateralUsuario()` sigue inyectando las opciones y coordinando sus eventos y contadores.
 
@@ -42,10 +51,13 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; el encabezado del panel y perfil usa la imagen `public/front/img/encabezado-fondo-dashboard-rumi.webp` en escritorio y tablet, y `public/front/img/encabezado-fondo-dashboard-rumi-mobile.webp` en móvil, con texto oscuro y una transición clara para facilitar su lectura. En móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-panel-usuario*` adapta el resumen, acceso a alojamientos y listados del dashboard a escritorio y móvil. Se adaptan los campos existentes de perfil y contraseña, la carga de fotos con un selector que reutiliza los estilos `reda-kyc-archivo`, y las tarjetas de verificación, incluida la tarjeta KYC inyectada. `reda-menu-lateral-usuario` y `reda-menu-movil-usuario` uniforman los menús compartidos, sus estados y contadores sin afectar el menú de visitantes; en escritorio las opciones activas originales y del plugin, incluidos submenús, comparten borde, fondo, color y peso de texto. La barra inferior se usa en el panel y las páginas del perfil. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
-    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard` y el de alojamientos en `properties`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
+    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard`, el de alojamientos en `properties`, el de reservaciones en `my-bookings` y el de viajes en `trips/active`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Alojamientos del usuario
-    Estiliza el filtro y las tarjetas del listado con las variables del área de usuario y adapta la imagen y acciones a pantallas móviles sin alterar los controles originales.
+    Estiliza los filtros y tarjetas de alojamientos, reservaciones y viajes con las variables del área de usuario; adapta imágenes, estados y acciones a móvil sin alterar los controles originales. En reservaciones y viajes mantiene el estado vacío en el flujo de la página para que no cubra el filtro.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Negocios del usuario
+    Estiliza el encabezado, la acción de creación y las tarjetas de negocios, adaptando fotografías y acciones a escritorio y móvil con las variables del área de usuario.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
     Incluye los textos del panel, el encabezado, la navegación, el selector de fotografía y la indicación para deslizar las pestañas del perfil.

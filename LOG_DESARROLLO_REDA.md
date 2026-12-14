@@ -2,6 +2,40 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [13 de Diciembre, 2026] - Corrección del diseño del índice de negocios
+- **Causa:** el selector elegía el primer enlace de creación en todo el documento; el menú de Reda inserta antes otro enlace a la misma ruta y el diseño no encontraba la barra del listado.
+- **Corrección:** `indexExperiencias.js` identifica el enlace de creación dentro de la barra del panel y conserva los enlaces y acciones del menú.
+- **Control:** manual y registro previo actualizados; el JavaScript ya está en la lista de subida. En páginas simuladas se comprobó el menú inyectado antes del listado, con y sin negocios, y la eliminación simulada. Pendientes compilación y prueba real en Vesta.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño del índice de negocios
+- **Interfaz:** `indexExperiencias.js` reutiliza el encabezado y navegación móvil del área de usuario y aplica clases a las tarjetas originales de negocios; `main.scss` adapta fotografías, categorías y acciones para escritorio y móvil. Se conservan creación, edición, eliminación y paginación.
+- **Integración:** textos en `es.json`, documentación y lista de subida actualizadas sin retirar rutas anteriores.
+- **Validación:** en una página simulada se comprobó el encabezado, los enlaces, la eliminación con respuesta simulada y el estado vacío. Pendientes compilación y prueba real en Vesta de diseño, paginación y acciones.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de Mis viajes
+- **Interfaz:** `viajesUsuario.js` añade el encabezado y navegación móvil compartidos a `/trips/active` y adapta las tarjetas existentes; `main.scss` reutiliza los estilos de reservaciones y mantiene accesible el filtro en el estado vacío. Se conservan las acciones originales, el filtro de consultas y las acciones dinámicas de Reda.
+- **Integración:** textos en `es.json`, carga condicional en `main_footer.blade.php`, compilación en `webpack.mix.js` y lista de subida actualizada sin retirar rutas anteriores.
+- **Validación:** en una página simulada se ejecutaron los scripts reales y se comprobaron el filtro, la conservación de enlaces, la inserción de una acción de Reda y el estado vacío. Pendientes compilación y prueba real en Vesta de filtro, reservas, pagos y visualización.
+
+---
+
+## [12 de Diciembre, 2026] - Filtro de reservaciones con estado vacío
+- **Corrección:** el estado vacío original usa `.position-center` con posición absoluta, lo que podía cubrir el filtro. `main.scss` lo devuelve al flujo normal únicamente en el listado rediseñado de reservaciones.
+- **Control:** manual y registro previo actualizados; el SCSS y la documentación ya están en el manifiesto. En una estructura simulada con los estilos originales se verificó el clic en el filtro a 360, 390, 768, 1024 y 1440 px, y que otras secciones conservan la posición original. Pendiente compilar y probar en Vesta.
+
+---
+
+## [12 de Diciembre, 2026] - Diseño de reservaciones del anfitrión
+- **Interfaz:** `reservacionesUsuario.js` incorpora el encabezado y navegación móvil compartidos a `/my-bookings` y aplica las tarjetas del área de usuario. `main.scss` adapta filtro, imagen y estado a escritorio y móvil; se conservan las acciones originales y la inserción de «Ver reserva» de Reda.
+- **Integración:** textos en `es.json`, carga condicional en `main_footer.blade.php`, compilación en `webpack.mix.js` y lista de subida actualizada sin retirar rutas anteriores.
+- **Validación:** en una estructura simulada se ejecutaron los scripts reales y se comprobaron el filtro, las tarjetas, el estado vacío y la inserción de «Ver reserva» con los identificadores de dos reservas. Pendientes compilación y prueba real en Vesta de filtro, estados, paginación y acciones.
+
+---
+
 ## [12 de Diciembre, 2026] - Diseño de alojamientos del usuario
 - **Interfaz:** `alojamientosUsuario.js` reutiliza el encabezado y la barra móvil del área de usuario y aplica clases a las tarjetas originales de `/properties`; `main.scss` adapta sus imágenes, filtro y acciones a escritorio y móvil. Se conservan el formulario, el cambio de estado, los enlaces y la paginación originales.
 - **Integración:** traducciones en `es.json`, carga condicional en `main_footer.blade.php` y compilación en `webpack.mix.js`. Se agregaron los archivos nuevos a `subir_archivos_puntuales.sh` sin retirar rutas anteriores.
