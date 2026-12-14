@@ -2,6 +2,25 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [14 de Diciembre, 2026] - Nombre configurable en textos visibles
+- **Interfaz:** se reutiliza `siteName()` para el texto de testimonios del inicio, los mensajes de WhatsApp, la bienvenida móvil y el consentimiento KYC; el cartel QR usa el logo configurado y los mensajes técnicos usan un texto genérico con sus claves históricas cuando corresponde.
+- **Correos:** las vistas de correo revisadas ya usan `siteName()` y no contienen el nombre anterior. No se modificaron datos ni plantillas almacenadas en la base de datos; en el respaldo aparecen referencias en contenido y otras tablas que deben revisarse por separado.
+- **Respaldo del 14/12 09:43:** hay una mención en el contenido de «Sobre nosotros», otra en el título SEO del inicio y menciones en dos testimonios; las 68 plantillas de correo examinadas no contienen el nombre anterior. La página estática admite `SITE_NAME`; SEO y testimonios no se modificaron automáticamente.
+- **Validación:** en navegador se probaron la bienvenida y el consentimiento con nombres diferentes y caracteres especiales; JSON y diferencias revisados. Pendientes compilación y pruebas reales en Vesta. No se modificó la lista de subida.
+
+---
+
+## [14 de Diciembre, 2026] - Diseño del menú móvil de visitantes
+- **Interfaz:** `menuLateralUsuario.js` identifica a los visitantes, añade una bienvenida y señala la página actual; `main.scss` reutiliza las variables y estilos del menú móvil autenticado para registro, acceso y publicación. Se conservan las rutas y controles existentes.
+- **Validación:** en la página real de acceso sin sesión se probó temporalmente la función y se verificaron los enlaces, la ausencia de duplicados y la apertura y cierre. Con estilos de prueba basados en el CSS existente se revisaron 360, 390 y 768 px sin desbordamiento. Pendientes compilación y prueba del CSS final en Vesta; la lista de subida no se modificó.
+
+---
+
+## [14 de Diciembre, 2026] - Logo del encabezado en móvil sin deformación
+- **Interfaz:** `packages/Reda/RedaAlojamiento/resources/sass/main.scss`: en los `@media` móviles, el logo de `.navbar-brand` usaba `max-width` con la altura fija de `.img-130x32` (32px) y se deformaba; ahora usa `height: auto` y `object-fit: contain`. Pendiente compilar (`./compilar.sh`) y probar en Vesta.
+
+---
+
 ## [14 de Diciembre, 2026] - KYC: nombres y fecha de nacimiento bloqueados en el perfil del usuario verificado
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261214-0943.sql` (del día). Usuarios verificados: 1, 2, 13, 36 y 37 (3 manual, 2 Didit); los cinco tienen `user_details.date_of_birth` (`Y-m-d` sin ceros). No se consultan ni modifican datos por código.
 - **Solicitud:** con la identidad verificada (manual o Didit) el usuario no debe poder editar nombres, apellidos ni fecha de nacimiento en `/users/profile`; el administrador sí, desde el panel.

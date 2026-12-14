@@ -29,7 +29,7 @@ const saveOpcionTipoNegocio = (url, formData) => {
                         respuestaServidor = {};
                     }
 
-                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                     resolve({
@@ -71,7 +71,7 @@ const destroyOpcionTipoNegocio = (clave) => {
                         respuestaServidor = {};
                     }
 
-                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                     resolve({

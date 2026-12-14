@@ -5,10 +5,43 @@
  * Implementa la lógica de submenús colapsables para Alojamientos y Reseñas, e integra el 
  * contador dinámico de mediaciones activas. Identifica los menús compartidos para
  * aplicar su diseño y señalar la página actual también en el panel móvil.
+ * Adapta por separado el menú móvil de visitantes sin modificar sus enlaces.
  */
 import { mediacionSvg } from '../iconos';
 import { obtenerConteoMediaciones } from './obtenerConteoMediaciones.js';
 import { obtenerConteoViajes } from './obtenerConteoViajes.js';
+
+/** Presenta el menú móvil de visitantes y señala el enlace de la página actual. */
+const identificarMenuVisitante = ($) => {
+    const modal = $('#left_modal');
+    const menu = modal.find('.mobile-side');
+    const cabecera = modal.find('.modal-header');
+    if (!menu.length || !cabecera.length) {
+        console.error('No se pudo preparar el menú móvil de visitantes: faltan elementos originales.');
+        return;
+    }
+
+    modal.addClass('reda-menu-movil-visitante');
+    if (!cabecera.find('.reda-menu-visitante__bienvenida').length) {
+        const traducciones = window.RedaAlojamientoJson || {};
+        const bienvenida = $('<div class="reda-menu-visitante__bienvenida"></div>');
+        const mensaje = traducciones['Bienvenido a :nombre'] || 'Bienvenido a :nombre';
+        bienvenida.append(
+            $('<span class="reda-menu-visitante__icono" aria-hidden="true"><i class="far fa-user"></i></span>'),
+            $('<span></span>').text(mensaje.replace(':nombre', () => window.RedaNombreSitio))
+        );
+        cabecera.prepend(bienvenida);
+    }
+
+    const rutaActual = window.location.pathname.replace(/\/+$/, '') || '/';
+    menu.find('a[href]').each(function () {
+        const destino = new URL(this.href, window.location.href);
+        const rutaDestino = destino.pathname.replace(/\/+$/, '') || '/';
+        if (destino.origin === window.location.origin && rutaDestino === rutaActual) {
+            $(this).attr('aria-current', 'page');
+        }
+    });
+};
 
 /**
  * Marca los menús originales y muestra la ubicación actual en el menú móvil.
@@ -79,7 +112,10 @@ export const menuLateralUsuario = () =>
         // 0. VERIFICACIÓN DE LOGIN Y DUPLICADOS
         // Si no existe el link de logout, el usuario no ha iniciado sesión
         const isLoggedIn = $('a[href*="/logout"]').length > 0;
-        if (!isLoggedIn) return;
+        if (!isLoggedIn) {
+            if (window.AuthCheck === false) identificarMenuVisitante($);
+            return;
+        }
 
         // Traducciones
         const textoNegocios = window.RedaAlojamientoJson["Negocios"] || "Negocios";

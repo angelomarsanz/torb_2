@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos resultados, panel, mediaciones, calificaciones de negocios, reseñas, favoritos, publicación, alojamientos, reservaciones, viajes y pasos de negocios. */
+/* Estilos frontend del plugin, incluidos menús de visitantes y usuarios, resultados, panel, mediaciones, calificaciones, alojamientos y negocios. */
 
 .reda-resultados {
     #properties_show {
@@ -156,7 +156,8 @@
 .reda-area-usuario-pagina,
 .reda-area-usuario,
 .reda-menu-lateral-usuario,
-#left_modal.reda-menu-movil-usuario {
+#left_modal.reda-menu-movil-usuario,
+#left_modal.reda-menu-movil-visitante {
     --reda-usuario-color: var(--primary-color);
     --reda-usuario-color-oscuro: #222325;
     --reda-usuario-color-suave: #f3f5f4;
@@ -173,7 +174,8 @@
     .reda-area-usuario-pagina,
     .reda-area-usuario,
     .reda-menu-lateral-usuario,
-    #left_modal.reda-menu-movil-usuario {
+    #left_modal.reda-menu-movil-usuario,
+    #left_modal.reda-menu-movil-visitante {
         --reda-usuario-color-oscuro: color-mix(in srgb, var(--reda-usuario-color) 45%, black);
         --reda-usuario-color-suave: color-mix(in srgb, var(--reda-usuario-color) 10%, white);
     }
@@ -3251,6 +3253,8 @@
         flex: 0 0 auto;
         img {
             max-width: 90px;
+            height: auto !important;
+            object-fit: contain;
         }
     }
 
@@ -3287,6 +3291,8 @@
         margin-right: 0 !important;
         img {
             max-width: 85px;
+            height: auto !important;
+            object-fit: contain;
         }
     }
     .reda-menu-principal {
@@ -5092,7 +5098,8 @@
         }
     }
 
-    #left_modal.reda-menu-movil-usuario {
+    #left_modal.reda-menu-movil-usuario,
+    #left_modal.reda-menu-movil-visitante {
         .modal-dialog {
             width: 320px;
             max-width: 90vw;
@@ -5201,6 +5208,61 @@
             color: #fff !important;
         }
     }
+
+#left_modal.reda-menu-movil-visitante {
+    .modal-header {
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .modal-header .close {
+        margin: 0;
+        padding: 8px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .reda-menu-visitante__bienvenida {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+
+    .reda-menu-visitante__icono {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 255, 255, .6);
+        border-radius: 50%;
+    }
+
+    .mobile-side > a {
+        margin-top: 12px !important;
+    }
+
+    .mobile-side > a > button {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 12px !important;
+        border: 1px solid var(--reda-usuario-color-oscuro) !important;
+        border-radius: 10px;
+        background: var(--reda-usuario-superficie) !important;
+        color: var(--reda-usuario-color-oscuro) !important;
+        white-space: normal;
+    }
+
+    .mobile-side > a > button:hover,
+    .mobile-side > a > button:focus-visible {
+        background: var(--reda-usuario-color-oscuro) !important;
+        color: #fff !important;
+    }
+}
 
 /* --- FORZAR VISIBILIDAD DE ICONOS EN NAVBAR (RESTURACIÓN) --- */
 #reda-menu-principal, .reda-menu-principal {

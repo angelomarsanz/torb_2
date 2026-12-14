@@ -78,7 +78,7 @@
                             @if(!empty($emailNegocio) || !empty($whatsappNegocio) || !empty($instagramNegocio))
                                 @if(!empty($whatsappNegocio))
                                     @php
-                                        $mensajeWhatsApp = __('Hola, vi su negocio ":titulo" en Torbian y me gustaría obtener más información.', ['titulo' => $experiencia->titulo]);
+                                        $mensajeWhatsApp = __('Hola, vi su negocio ":titulo" en :nombre y me gustaría obtener más información.', ['titulo' => $experiencia->titulo, 'nombre' => siteName()]);
                                         $urlWhatsApp = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsappNegocio) . "?text=" . urlencode($mensajeWhatsApp);
                                     @endphp
                                     <a href="{{ $urlWhatsApp }}" target="_blank" class="contacto-item-link">
@@ -235,7 +235,7 @@
                             @if(!empty($emailNegocio) || !empty($whatsappNegocio) || !empty($instagramNegocio))
                                 @if(!empty($whatsappNegocio))
                                     @php
-                                        $mensajeWhatsApp = __('Hola, vi su negocio ":titulo" en Torbian y me gustaría obtener más información.', ['titulo' => $experiencia->titulo]);
+                                        $mensajeWhatsApp = __('Hola, vi su negocio ":titulo" en :nombre y me gustaría obtener más información.', ['titulo' => $experiencia->titulo, 'nombre' => siteName()]);
                                         $urlWhatsApp = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsappNegocio) . "?text=" . urlencode($mensajeWhatsApp);
                                     @endphp
                                     <a href="{{ $urlWhatsApp }}" target="_blank" class="contacto-item-link">

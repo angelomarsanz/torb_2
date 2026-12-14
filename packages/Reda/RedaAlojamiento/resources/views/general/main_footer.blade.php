@@ -1,4 +1,4 @@
-{{-- Inyecta recursos del área de usuario, calificaciones de negocios, reseñas, favoritos, publicación, alojamientos, reservaciones, viajes, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
+{{-- Inyecta el nombre del sitio y recursos del área de usuario, negocios, pagos y funcionalidades generales. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -6,6 +6,7 @@
     window.dateRangeBtn = window.dateRangeBtn || null;
 
     window.AuthCheck = {{ Auth::check() ? 'true' : 'false' }};
+    window.RedaNombreSitio = @json(siteName());
     @if (request()->routeIs('property.single') && isset($result))
     window.RedaPropiedadEsPropia = @json(Auth::check() && (string) $result->host_id === (string) Auth::id());
     @endif

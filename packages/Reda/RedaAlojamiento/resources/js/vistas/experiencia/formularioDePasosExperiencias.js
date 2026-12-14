@@ -207,7 +207,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {
@@ -240,7 +240,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {
@@ -272,7 +272,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {
@@ -304,7 +304,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {
@@ -339,7 +339,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {
@@ -374,7 +374,7 @@ $(function() {
                                 }
                                 console.log('respuestaServidor', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 let respuesta = {

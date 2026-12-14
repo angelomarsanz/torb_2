@@ -23,7 +23,7 @@ export const eliminarExperiencia = (idExperiencia) => {
                     }
                     console.log('respuestaServidor', respuestaServidor);
 
-                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamiento?.general?.error_en_el_servidor_de_Torbian || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                     // 2. Construimos la respuesta usando los datos reales del servidor si existen

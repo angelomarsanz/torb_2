@@ -114,7 +114,7 @@
                                 }
                                 console.log('Error detallado del servidor:', respuestaServidor);
 
-                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                                const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                                 const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                                 // 2. Construimos un objeto de respuesta amigable siguiendo GEMINI.md

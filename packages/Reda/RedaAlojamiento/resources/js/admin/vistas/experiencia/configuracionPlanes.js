@@ -20,7 +20,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiCargarPlanes",
@@ -42,7 +42,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiGetPlan",
@@ -65,7 +65,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiStorePlan",
@@ -88,7 +88,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiUpdatePlan",
@@ -112,7 +112,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiDestroyPlan",
@@ -135,7 +135,7 @@
                     success: (data) => resolve(data),
                     error: (x) => {
                         let res = {}; try { res = JSON.parse(x.responseText); } catch (e) {}
-                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor de Torbian";
+                        const msgBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || "Error en el servidor";
                         resolve({
                             success: false,
                             message: "Error apiStoreConfigGenerales",

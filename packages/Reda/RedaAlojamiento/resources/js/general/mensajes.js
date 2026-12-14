@@ -34,7 +34,7 @@ export const verificarDisputaReda = (bookingId) => {
                     let respuestaServidor = {};
                     try { respuestaServidor = JSON.parse(x.responseText); } catch (e) { respuestaServidor = {}; }
                     
-                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
                     
                     resolve({
@@ -103,7 +103,7 @@ export const guardarMediacionReda = (formData) => {
                         respuestaServidor = {}; 
                     }
                     
-                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br /><small class="text-muted">${respuestaServidor.message}</small>` : '';
                     
                     resolve({

@@ -1,3 +1,4 @@
+{{-- Cartel QR con el logo configurado del sitio y la información del negocio. --}}
 @use('Misterspelik\LaravelPdf\Facades\Pdf')
 <!DOCTYPE html>
 <html lang="es">
@@ -26,12 +27,12 @@
             position: relative;
         }
         
-        /* Cabecera con Logo de Torbian (Destacado) */
+        /* Cabecera con el logo del sitio */
         .pdf-cartel-header {
             margin-bottom: 60px;
             text-align: center;
         }
-        .pdf-cartel-logo-torbian {
+        .pdf-cartel-logo-sitio {
             width: 220px;
             height: auto;
             display: block;
@@ -46,7 +47,7 @@
         .pdf-cartel-title {
             font-size: 56px;
             font-weight: 900;
-            color: #FF385C; /* Color Torbian Red */
+            color: #FF385C;
             margin-bottom: 15px;
             letter-spacing: -2px;
         }
@@ -145,15 +146,20 @@
             }
         }
 
-        // Ruta del logo de Torbian
-        $pathLogoTorbian = public_path('front/images/logos/1755989952_logo.png');
+        $nombreLogoSitio = settings('logo');
+        $rutaLogoSitio = public_path('front/images/logos/' . ($nombreLogoSitio ?: 'logo.png'));
+        if (!is_file($rutaLogoSitio)) {
+            $rutaLogoSitio = public_path('front/images/logos/logo.png');
+        }
         @endphp
 
 
     <div class="pdf-cartel-container">
         <div class="pdf-cartel-header">
-            @if(file_exists($pathLogoTorbian))
-                <img src="{{ $pathLogoTorbian }}" class="pdf-cartel-logo-torbian">
+            @if(is_file($rutaLogoSitio))
+                <img src="{{ $rutaLogoSitio }}" class="pdf-cartel-logo-sitio" alt="{{ siteName() }}">
+            @else
+                {{ siteName() }}
             @endif
         </div>
 

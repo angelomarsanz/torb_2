@@ -90,7 +90,7 @@
                                 respuestaServidor = {};
                             }
 
-                            const mensajeErrorBase = trans["Error en el servidor"] || "Error en el servidor de Torbian";
+                            const mensajeErrorBase = trans["Error en el servidor"] || "Error en el servidor";
                             const detalleError = respuestaServidor.message ? `<br>${respuestaServidor.message}` : '';
 
                             const respuesta = {

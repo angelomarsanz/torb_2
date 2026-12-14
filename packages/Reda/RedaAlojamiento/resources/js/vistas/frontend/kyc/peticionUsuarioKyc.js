@@ -64,7 +64,7 @@ export const peticionUsuarioKyc = ({ url, tipo = 'GET', datos = null, mensajeFal
                     }
 
                     const codigo = x.status !== 0 ? x.status : 504;
-                    const mensajeErrorBase = t('Error en el servidor de Torbian');
+                    const mensajeErrorBase = t('Error en el servidor');
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                     resolve({

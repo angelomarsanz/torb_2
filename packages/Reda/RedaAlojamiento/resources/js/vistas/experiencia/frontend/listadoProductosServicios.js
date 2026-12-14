@@ -121,7 +121,7 @@ import { toggleFavoritoComercio } from './toggleFavoritoComercio.js';
                             respuestaServidor = {};
                         }
 
-                        const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                        const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                         const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                         let respuesta = {
@@ -439,7 +439,7 @@ import { toggleFavoritoComercio } from './toggleFavoritoComercio.js';
                             respuestaServidor = {};
                         }
 
-                        const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                        const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                         const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                         let respuesta = {

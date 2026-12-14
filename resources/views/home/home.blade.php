@@ -222,7 +222,7 @@
                 <div class="container">
                     <div class="row">
                         <div class="recommandedhead section-intro text-center mt-70">
-                            <p class="animated fadeIn text-color font-weight-700 m-0">{{ __('Say about Us') }}</p>
+                            <p class="animated fadeIn text-color font-weight-700 m-0">{{ __('Say about Us', ['nombre' => siteName()]) }}</p>
                             <p class="mt-2">{{ __('People Say The Nicest Things') }}</p>
                         </div>
                     </div>

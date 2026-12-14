@@ -38,7 +38,7 @@ export const obtenerConteoNoLeidos = (mostrarLoader = true) => {
                         respuestaServidor = {};
                     }
 
-                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                     
                     let respuesta = {
                         'success': false,

@@ -1,5 +1,10 @@
 # Documentación de Archivos del Plugin RedaAlojamiento
 
+## Logo del encabezado en móvil
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Logo del encabezado
+    En las vistas móviles, el logo de `.navbar-brand` limita su ancho y calcula la altura automáticamente (`height: auto`, `object-fit: contain`) para conservar sus proporciones.
+
 ## Presentación de resultados de búsqueda
 
 ### `resources/views/search/view.blade.php`
@@ -63,7 +68,7 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     Inicializa la presentación compartida y mantiene las validaciones, carga de imágenes, productos y servicios, horarios, ubicación y selección de planes existentes. El desplazamiento del paso activo se realiza en el menú, sin desplazar toda la página.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/general/menus/menuLateralUsuario.js`
-    `identificarMenusUsuario()` marca el menú lateral original y el modal móvil del usuario autenticado para que compartan la identidad visual. Señala en el móvil el enlace correspondiente a la ruta actual y abre sus grupos superiores cuando procede; conserva los enlaces, contadores y controles de los submenús. `menuLateralUsuario()` sigue inyectando las opciones y coordinando sus eventos y contadores.
+    `identificarMenusUsuario()` marca el menú lateral original y el modal móvil del usuario autenticado para que compartan la identidad visual. Señala en el móvil el enlace correspondiente a la ruta actual y abre sus grupos superiores cuando procede; conserva los enlaces, contadores y controles de los submenús. `identificarMenuVisitante()` adapta el modal de visitantes, añade una bienvenida traducida con el nombre configurado y señala la ruta actual sin sustituir sus enlaces. `menuLateralUsuario()` elige la presentación según la sesión y sigue inyectando las opciones y coordinando sus eventos y contadores.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/perfilUsuario.js`
     `organizarNavegacionPerfil()` adapta las pestañas originales en las cuatro pantallas del perfil: añade iconos, identifica la pestaña activa, incorpora una indicación traducida para deslizar y procura que la opción activa quede visible en móvil. `organizarEncabezadoPerfil()` reutiliza el avatar y el enlace a Fotos para mostrar el mismo encabezado en las cuatro pantallas. `organizarSeccionesPerfil()` aplica clases a los controles existentes de fotos, verificación y contraseña y asocia las etiquetas de contraseña; `organizarSelectorFotoPerfil()` muestra selectores independientes para archivo y cámara, solicita la cámara frontal mediante `capture="user"`, mantiene una sola selección bajo el nombre original del formulario, muestra vista previa y valida el formato admitido antes de enviar. El acceso a cámara depende del dispositivo y navegador. `organizarPerfilUsuario()` adapta el formulario original de datos personales. La barra móvil se crea con `agregarBarraMovilUsuario()`; `textoPerfil()` obtiene traducciones con respaldo en español. No sustituye formularios, identificadores, rutas ni el mecanismo de carga de fotografías; conserva la tarjeta KYC y sus acciones. Si faltan elementos necesarios registra el problema en la consola.
@@ -72,7 +77,7 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     Las clases `reda-area-usuario*` definen variables y elementos reutilizables para encabezados, navegación, tarjetas y botones; el encabezado del panel y perfil usa la imagen `public/front/img/encabezado-fondo-dashboard-rumi.webp` en escritorio y tablet, y `public/front/img/encabezado-fondo-dashboard-rumi-mobile.webp` en móvil, con texto oscuro y una transición clara para facilitar su lectura. En móvil las pestañas forman una fila desplazable con ajuste de posición, barra e indicación de deslizamiento. `reda-panel-usuario*` adapta el resumen, acceso a alojamientos y listados del dashboard a escritorio y móvil. Se adaptan los campos existentes de perfil y contraseña, la carga de fotos con un selector que reutiliza los estilos `reda-kyc-archivo`, y las tarjetas de verificación, incluida la tarjeta KYC inyectada. `reda-menu-lateral-usuario` y `reda-menu-movil-usuario` uniforman los menús compartidos, sus estados y contadores sin afectar el menú de visitantes; en escritorio las opciones activas originales y del plugin, incluidos submenús, comparten borde, fondo, color y peso de texto. La barra inferior se usa en el panel y las páginas del perfil. Se utiliza `--primary-color` y, cuando el navegador admite `color-mix`, se generan variantes claras y oscuras; en navegadores sin soporte se usan tonos neutros. La variable global actual es `#1dbf73` en `public/css/style.css`, no una opción dinámica del administrador.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php`
-    Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard`, el de alojamientos en `properties`, el de favoritos en `user/favourite`, el de reseñas en `users/reviews` y `users/reviews_by_you`, el de calificaciones de negocios en `reda/negocios/mis-calificaciones/qr` y `reda/negocios/mis-calificaciones/listado`, el de publicación en `property/create` y los pasos `listing/{id}/{step}`, el de reservaciones en `my-bookings` y el de viajes en `trips/active`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
+    Expone `siteName()` como `window.RedaNombreSitio` y carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard`, el de alojamientos en `properties`, el de favoritos en `user/favourite`, el de reseñas en `users/reviews` y `users/reviews_by_you`, el de calificaciones de negocios en `reda/negocios/mis-calificaciones/qr` y `reda/negocios/mis-calificaciones/listado`, el de publicación en `property/create` y los pasos `listing/{id}/{step}`, el de reservaciones en `my-bookings` y el de viajes en `trips/active`; únicamente la primera pantalla del perfil contiene el formulario de datos personales.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Alojamientos del usuario
     Estiliza los filtros y tarjetas de alojamientos, reservaciones y viajes con las variables del área de usuario; adapta imágenes, estados y acciones a móvil sin alterar los controles originales. En reservaciones y viajes mantiene el estado vacío en el flujo de la página para que no cubra el filtro.
@@ -92,6 +97,9 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Mediaciones del usuario
     `reda-mediaciones-usuario*` adapta pestañas desplazables, tarjetas dinámicas, cronograma, panel lateral y modal del chat con las variables compartidas; en móvil organiza las imágenes y detalles dentro de cada tarjeta.
 
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Menú móvil de visitantes
+    `reda-menu-movil-visitante` comparte las variables, panel, enlaces y estados del menú de usuario y adapta la bienvenida y los botones de publicación sin modificar el menú autenticado.
+
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Publicación de alojamientos
     Las clases `reda-publicacion*` presentan la creación y los pasos existentes con tarjetas, campos, acciones y navegación adaptables. En móvil la lista de pasos se desplaza horizontalmente y el calendario puede desplazarse sin ensanchar la página; se utilizan las variables del área de usuario. Los estilos secundarios de navegación se limitan a enlaces para no alterar botones de eliminación.
 
@@ -99,10 +107,54 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     `reda-negocio-pasos` adapta el menú y los formularios del plugin a los componentes `reda-publicacion*`, con selectores, logo y planes acordes a las variables compartidas. El menú es horizontal en móvil y tablet; se conservan las tarjetas, tablas y acciones propias de productos y servicios.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json`
-    Incluye los textos del panel, el encabezado, calificaciones de negocios, reseñas, favoritos, los pasos del negocio, la publicación de alojamientos, la navegación, el selector de fotografía y la indicación para deslizar las pestañas del perfil.
+    Incluye las plantillas con `:nombre` para bienvenida, consentimiento KYC y contacto por WhatsApp; conserva una clave de error antigua con un texto genérico por compatibilidad. También contiene textos del panel, calificaciones, reseñas y navegación.
 
 ### `webpack.mix.js`
     Incorpora los scripts del panel, el perfil, las calificaciones de negocios, las reseñas, los favoritos y la publicación de alojamientos a la compilación del plugin.
+
+## Nombre configurable del sitio
+
+### `packages/Reda/RedaAlojamiento/resources/views/experiencia/experiencias/frontend/listado_productos_servicios.blade.php`
+    Construye los mensajes de WhatsApp con el título del negocio y el nombre configurado mediante `siteName()`.
+
+### `packages/Reda/RedaAlojamiento/resources/views/experiencia/experiencias/cartel_calificacion_pdf.blade.php`
+    El cartel usa el logo configurado del sitio; si no existe usa el logo predeterminado y, si tampoco está disponible, muestra el nombre configurado.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/kyc/formularioManualKyc.js`
+    `abrirFormularioManualKyc()` incorpora el nombre configurado al consentimiento y escapa el texto antes de insertarlo.
+
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/kyc/peticionUsuarioKyc.js`
+    Las respuestas de error usan un mensaje de servidor genérico cuando no hay detalle.
+
+### `packages/Reda/RedaAlojamiento/resources/lang/es/messages.php`
+    Mantiene la clave histórica de error con un texto genérico para llamadas existentes.
+
+### Mensajes de error JavaScript existentes
+    Los siguientes archivos conservan sus peticiones y claves de traducción; cuando falta una traducción muestran «Error en el servidor», sin un nombre de marca fijo:
+
+    - `resources/js/general/mensajes.js`
+    - `resources/js/general/iniciarChat.js`
+    - `resources/js/general/ajax/obtenerConteoNoLeidos.js`
+    - `resources/js/general/utilidades/listadoInfinito.js`
+    - `resources/js/vistas/experiencia/formularioDePasosExperiencias.js`
+    - `resources/js/vistas/experiencia/listadoCalificaciones.js`
+    - `resources/js/vistas/experiencia/eliminarExperiencia.js`
+    - `resources/js/vistas/experiencia/detalleCalificaciones.js`
+    - `resources/js/vistas/experiencia/frontend/listadoProductosServicios.js`
+    - `resources/js/vistas/experiencia/frontend/calificacionExperienciaFrontend.js`
+    - `resources/js/vistas/experiencia/frontend/toggleFavoritoComercio.js`
+    - `resources/js/vistas/experiencia/frontend/listadoExperiencias.js`
+    - `resources/js/admin/vistas/disputa/configuracionDisputas.js`
+    - `resources/js/admin/vistas/disputa/indexDisputas.js`
+    - `resources/js/admin/vistas/experiencia/opcionesTipoDeNegocios.js`
+    - `resources/js/admin/vistas/experiencia/configuracionPlanes.js`
+    - `resources/js/admin/vistas/kyc/peticionAdminKyc.js`
+    - `resources/js/admin/general/soporte_tecnico/showSoporteTecnico.js`
+
+    Las rutas de esta lista son relativas a `packages/Reda/RedaAlojamiento`.
+
+### `resources/views/home/home.blade.php` y `resources/lang/es.json`
+    El texto de testimonios recibe el nombre configurado mediante el parámetro traducible `:nombre`.
 
 ## Presentación de pagos del usuario
 

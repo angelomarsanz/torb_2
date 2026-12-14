@@ -37,7 +37,7 @@ export const peticionAdminKyc = (url, datos, mensajeFallback) => {
                         respuestaServidor = {};
                     }
 
-                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor de Torbian';
+                    const mensajeErrorBase = window.RedaAlojamientoJson["Error en el servidor de Torbian"] || 'Error en el servidor';
                     const detalleError = respuestaServidor.message ? `<br />${respuestaServidor.message}` : '';
 
                     resolve({
