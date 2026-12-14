@@ -6,6 +6,7 @@
  * El visor conserva la posición del historial al cerrarse o usar el botón Atrás.
  * Reconoce los pasos guardados en español y muestra el historial privado del participante.
  * El chat presenta contenido privado autorizado y permite responder solicitudes vigentes.
+ * La presentación reutiliza el encabezado y la navegación del área de usuario.
  */
 import {
     todosSvg,
@@ -16,6 +17,7 @@ import {
     cerradosSvg
 } from '../../../general/iconos';
 import '../../inbox/informacionAdicional';
+import { agregarBarraMovilUsuario, agregarEncabezadoArea } from '../../../general/navegacionUsuario';
 
 (function($) {
     "use strict";
@@ -1025,8 +1027,33 @@ import '../../inbox/informacionAdicional';
         });
     };
 
+    /** Adapta el panel principal sin sustituir el listado, sus controles ni sus eventos. */
+    const organizarInterfazMediaciones = () => {
+        const listado = $(containerId);
+        const contenido = listado.closest('.container-fluid');
+        const panel = contenido.parent('.main-panel');
+        const pagina = panel.closest('.margin-top-85');
+        const barra = contenido.find('.list-bacground').first();
+        const titulo = barra.find('span').first().text().trim();
+        const subtitulo = $('#reda-timeline-container > p').first().text().trim();
+        if (!listado.length || !contenido.length || !panel.length || !pagina.length || !barra.length || !titulo) {
+            console.error('No se pudo preparar el diseño de mediaciones: faltan elementos originales.');
+            return;
+        }
+
+        pagina.addClass('reda-area-usuario-pagina');
+        panel.addClass('reda-area-usuario reda-mediaciones-usuario');
+        $('#modal-mensajes-mediacion-reda').addClass('reda-area-usuario reda-mediaciones-usuario__modal');
+        agregarEncabezadoArea(contenido, titulo, subtitulo);
+        if (contenido.children('.reda-area-usuario__encabezado').length) {
+            barra.addClass('reda-mediaciones-usuario__titulo-original');
+        }
+        agregarBarraMovilUsuario(pagina);
+    };
+
     $(function() {
         if ($(containerId).length) {
+            organizarInterfazMediaciones();
             
             // 1. VISOR DE MEDIOS - REGISTRO TEMPRANO (Prioridad Alta)
             $(document).on('click', '.reda-viewer-trigger', function(e) {

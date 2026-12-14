@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [13 de Diciembre, 2026] - Diseño de mediaciones del usuario
+- **Interfaz:** `indexDisputas.js` reutiliza el encabezado y la barra móvil del área de usuario; `main.scss` adapta pestañas, tarjetas, cronograma, panel lateral y chat sin sustituir sus controles.
+- **Validación:** se probó temporalmente la función de presentación en la estructura real de Vesta y se comprobó el filtrado por estado con las peticiones existentes. La comprobación visual con el SCSS compilado y las acciones reales de chat, historial y archivos quedan pendientes en Vesta.
+- **Integración:** sin cambios en rutas ni vistas; el JavaScript existente debe agregarse manualmente a la lista de subida. Durante la prueba se observó que, tras filtrar sin resultados y regresar, la selección automática puede no restablecerse; es comportamiento previo no modificado.
+
+---
+
 ## [13 de Diciembre, 2026] - Corrección del diseño de calificaciones de negocios
 - **Causa:** el script seleccionaba el primer `.main-panel` de la página, que corresponde al menú lateral y no contiene el listado.
 - **Corrección:** se identifica el panel en la columna principal sin modificar el menú. Manual actualizado; no se modificó la lista de subida.

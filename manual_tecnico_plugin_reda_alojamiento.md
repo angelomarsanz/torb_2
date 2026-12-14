@@ -53,6 +53,9 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazCalificacionesNegocio.js`
     `organizarCalificacionesNegocio()` identifica el panel principal dentro de la columna de contenido, sin confundirlo con el panel del menú lateral; adapta las páginas de material QR y resumen de calificaciones con el encabezado, tarjetas y barra móvil comunes, permite abrir el buscador con teclado y mantiene descargas, filtros, enlaces y paginación existentes. `agregarNavegacionCalificaciones()` reutiliza los enlaces del menú para navegar entre ambas páginas e identifica la actual.
 
+### `packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js`
+    `organizarInterfazMediaciones()` incorpora el encabezado y la barra móvil compartidos al panel de mediaciones sin reemplazar sus controles. El script conserva la carga por estados, selección, cronograma, chat, historial y visor de archivos.
+
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazPasosNegocio.js`
     `organizarInterfazPasosNegocio()` adapta el menú y las secciones existentes de los ocho pasos del negocio con el encabezado, tarjetas y navegación móvil compartidos; identifica y desplaza el paso activo dentro del menú. `asociarEtiquetasDescripcion()` vincula las etiquetas de nombre, descripción y categoría con sus campos sin modificar sus valores ni eventos.
 
@@ -85,6 +88,9 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Calificaciones de negocios
     `reda-calificaciones-negocio*` adapta el material QR, tabla y tarjetas de calificaciones, búsqueda y modales con las variables del área de usuario; conserva las imágenes, estrellas y controles de las vistas.
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Mediaciones del usuario
+    `reda-mediaciones-usuario*` adapta pestañas desplazables, tarjetas dinámicas, cronograma, panel lateral y modal del chat con las variables compartidas; en móvil organiza las imágenes y detalles dentro de cada tarjeta.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Publicación de alojamientos
     Las clases `reda-publicacion*` presentan la creación y los pasos existentes con tarjetas, campos, acciones y navegación adaptables. En móvil la lista de pasos se desplaza horizontalmente y el calendario puede desplazarse sin ensanchar la página; se utilizan las variables del área de usuario. Los estilos secundarios de navegación se limitan a enlaces para no alterar botones de eliminación.

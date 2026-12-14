@@ -1,5 +1,9 @@
 # Registro previo de cambios en curso
 - **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar la página de mediaciones al diseño del área de usuario.
+- **Avance:** se actualizó `indexDisputas.js` para reutilizar encabezado y barra móvil y `main.scss` para presentar pestañas, tarjetas, cronograma y chat; se verificaron la estructura real y filtros en Vesta. Pendientes compilación y prueba visual y funcional completa. La lista de subida no se modificó.
+
+- **Fecha:** 13 de diciembre de 2026.
 - **Tarea:** Corregir la selección del panel en las páginas de calificaciones de negocios.
 - **Avance:** el script selecciona el panel de la columna principal en lugar del menú lateral. Probado temporalmente en las dos páginas de Vesta; pendiente subir y compilar. La lista de subida no se modificó.
 

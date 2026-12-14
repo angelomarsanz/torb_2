@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos resultados, panel, calificaciones de negocios, reseñas, favoritos, publicación, alojamientos, reservaciones, viajes y pasos de negocios. */
+/* Estilos frontend del plugin, incluidos resultados, panel, mediaciones, calificaciones de negocios, reseñas, favoritos, publicación, alojamientos, reservaciones, viajes y pasos de negocios. */
 
 .reda-resultados {
     #properties_show {
@@ -1458,6 +1458,156 @@
 
     .reda-calificaciones-negocio__modal .modal-footer {
         gap: 8px;
+    }
+}
+
+.reda-mediaciones-usuario {
+    .reda-area-usuario__encabezado {
+        margin: 24px 0 18px;
+    }
+
+    &__titulo-original {
+        display: none;
+    }
+
+    #disputas-tabs-header {
+        min-width: 0;
+    }
+
+    .reda-tabs-nav {
+        gap: 8px;
+        margin: 0;
+        padding: 10px !important;
+        overflow-x: auto;
+        border: 1px solid var(--reda-usuario-borde) !important;
+        border-radius: var(--reda-usuario-radio);
+        background: var(--reda-usuario-superficie);
+        box-shadow: var(--reda-usuario-sombra);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .reda-tabs-nav .disputa-tab-item {
+        flex: 0 0 auto;
+        min-width: 105px;
+        min-height: 60px;
+        margin: 0 !important;
+        border: 0;
+        border-radius: 12px;
+        color: var(--reda-usuario-texto);
+        opacity: 1;
+    }
+
+    .reda-tabs-nav .disputa-tab-item.active {
+        background: var(--reda-usuario-color-oscuro);
+        color: #fff;
+    }
+
+    .reda-tabs-nav .disputa-tab-item.active .status-icon,
+    .reda-tabs-nav .disputa-tab-item.active .status-icon svg {
+        color: #fff;
+    }
+
+    .reda-tabs-nav .disputa-tab-item:not(.active):hover {
+        background: var(--reda-usuario-color-suave);
+    }
+
+    .reda-tabs-nav .disputa-tab-item.active .status-counter {
+        background: #fff;
+        color: var(--reda-usuario-color-oscuro);
+    }
+
+    #disputas-list-container > .row {
+        margin-top: 0 !important;
+    }
+
+    .card-mediacion {
+        overflow: hidden;
+        border: 1px solid var(--reda-usuario-borde) !important;
+        border-radius: var(--reda-usuario-radio) !important;
+        background: var(--reda-usuario-superficie);
+        box-shadow: var(--reda-usuario-sombra);
+    }
+
+    .card-mediacion.active-mediacion,
+    .card-mediacion.shadow-sm-hover:hover {
+        border-color: var(--reda-usuario-color-oscuro) !important;
+        box-shadow: 0 0 0 2px var(--reda-usuario-color-suave), var(--reda-usuario-sombra) !important;
+        transform: none;
+    }
+
+    .card-mediacion .row > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .card-mediacion .img-container {
+        min-height: 180px;
+    }
+
+    .card-mediacion .img-container img {
+        min-height: 180px;
+        object-fit: cover;
+    }
+
+    #disputas-info-lateral > .card {
+        border: 1px solid var(--reda-usuario-borde) !important;
+        border-radius: var(--reda-usuario-radio) !important;
+        background: var(--reda-usuario-superficie) !important;
+        box-shadow: var(--reda-usuario-sombra) !important;
+    }
+
+    .mobile-detail-toggle {
+        min-height: 48px;
+        height: auto;
+        color: var(--reda-usuario-color-oscuro);
+    }
+
+    .timeline-item.active .timeline-icon,
+    .timeline-nav-btn:hover {
+        border-color: var(--reda-usuario-color-oscuro);
+        background: var(--reda-usuario-color-oscuro);
+        color: #fff;
+    }
+
+    .timeline-item.active .timeline-text,
+    .timeline-item.completed .timeline-icon {
+        color: var(--reda-usuario-color-oscuro);
+    }
+
+    .timeline-item.completed .timeline-icon {
+        border-color: var(--reda-usuario-color-oscuro);
+        background: var(--reda-usuario-color-suave);
+    }
+
+    .timeline-item.completed::after {
+        background: var(--reda-usuario-color-oscuro);
+    }
+}
+
+.reda-mediaciones-usuario__modal .modal-content {
+    border-radius: var(--reda-usuario-radio);
+    overflow: hidden;
+}
+
+@media (max-width: 767.98px) {
+    .reda-mediaciones-usuario {
+        .reda-area-usuario__encabezado {
+            margin: 14px 0;
+        }
+
+        .card-mediacion .img-container,
+        .card-mediacion .img-container img {
+            height: 190px !important;
+            min-height: 0;
+        }
+
+        .card-mediacion .row > .col-md-4:not(:first-child) {
+            padding: 16px !important;
+        }
+
+        .mobile-detail-content {
+            padding: 16px !important;
+        }
     }
 }
 

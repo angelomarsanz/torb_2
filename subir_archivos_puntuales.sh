@@ -5,6 +5,7 @@
 # Pueden ser del proyecto original o de los módulos REDA.
 # Para no subir archivos, escribir la palabra "Ninguno".
 ARCHIVOS_PHP_PUNTUALES=(
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazCalificacionesNegocio.js"
     "packages/Reda/RedaAlojamiento/resources/js/general/navegacionUsuario.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js"
