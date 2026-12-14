@@ -5,11 +5,17 @@
 # Pueden ser del proyecto original o de los módulos REDA.
 # Para no subir archivos, escribir la palabra "Ninguno".
 ARCHIVOS_PHP_PUNTUALES=(
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazCalificacionesNegocio.js"
     "packages/Reda/RedaAlojamiento/resources/js/general/navegacionUsuario.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/favoritosUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/resenasUsuario.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/publicacionAlojamiento.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/indexExperiencias.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/formularioDePasosExperiencias.js"
+    "packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazPasosNegocio.js"
     "packages/Reda/RedaAlojamiento/resources/views/general/main_footer.blade.php"
     "packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js"
     "packages/Reda/RedaAlojamiento/resources/views/users/inbox.blade.php"

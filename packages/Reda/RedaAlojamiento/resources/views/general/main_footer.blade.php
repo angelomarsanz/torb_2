@@ -1,4 +1,4 @@
-{{-- Inyecta recursos del área de usuario, alojamientos, reservaciones, viajes, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
+{{-- Inyecta recursos del área de usuario, calificaciones de negocios, reseñas, favoritos, publicación, alojamientos, reservaciones, viajes, pagos, contexto de propiedad y errores seguros de comprobantes. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -69,6 +69,22 @@
 
 @if(request()->is('properties'))
     <script src="{{ asset('public/js/reda/vistas/dashboard/alojamientosUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('user/favourite'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/favoritosUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('users/reviews', 'users/reviews_by_you'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/resenasUsuario.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('reda/negocios/mis-calificaciones/qr', 'reda/negocios/mis-calificaciones/listado'))
+    <script src="{{ asset('public/js/reda/vistas/experiencia/interfazCalificacionesNegocio.min.js') }}?v={{ time() }}"></script>
+@endif
+
+@if(request()->is('property/create', 'listing/*/basics', 'listing/*/description', 'listing/*/details', 'listing/*/location', 'listing/*/amenities', 'listing/*/photos', 'listing/*/pricing', 'listing/*/booking', 'listing/*/calendar'))
+    <script src="{{ asset('public/js/reda/vistas/dashboard/publicacionAlojamiento.min.js') }}?v={{ time() }}"></script>
 @endif
 
 @if(request()->is('my-bookings'))

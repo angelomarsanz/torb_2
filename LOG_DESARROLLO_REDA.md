@@ -2,6 +2,48 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [13 de Diciembre, 2026] - Corrección del diseño de calificaciones de negocios
+- **Causa:** el script seleccionaba el primer `.main-panel` de la página, que corresponde al menú lateral y no contiene el listado.
+- **Corrección:** se identifica el panel en la columna principal sin modificar el menú. Manual actualizado; no se modificó la lista de subida.
+- **Validación:** se probó temporalmente el script corregido en ambas páginas de Vesta con la sesión compartida, sin desplegarlo: encabezado, navegación, tarjetas, QR y búsqueda por teclado; revisión de desbordamiento a 360, 390, 768, 1024 y 1440 px. Pendientes subir y compilar la corrección.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de calificaciones de negocios
+- **Interfaz:** `interfazCalificacionesNegocio.js` y `main.scss` adaptan las páginas de material QR y listado de calificaciones con encabezado, navegación, tarjetas, tabla y modal compartiendo el estilo del área de usuario; el buscador admite teclado.
+- **Integración:** carga condicional, entrada de compilación, traducciones y manual actualizados; se mantienen las vistas, controladores, descargas, filtros y paginación existentes. La lista de subida no se modificó.
+- **Validación:** en estructuras simuladas se comprobó la generación del QR con un sustituto de la biblioteca, la apertura del buscador con teclado, sugerencias simuladas, selección de categoría y conservación de enlaces. Pendientes compilación, comprobación visual responsive y pruebas reales en Vesta.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de reseñas del usuario
+- **Interfaz:** `resenasUsuario.js` y `main.scss` adaptan las reseñas recibidas y realizadas con encabezado, navegación entre vistas, tarjetas, pestañas y modal compartiendo el estilo del área de usuario. Se mantienen reseñas ocultas, enlaces, acciones y paginaciones existentes.
+- **Integración:** carga condicional, entrada de compilación, traducciones, manual y lista de subida actualizados sin modificar vistas ni controladores originales.
+- **Validación:** en estructuras simuladas se revisaron ambas vistas a 360, 390, 768, 1024 y 1440 px, pestañas, estado vacío, enlaces y modal con respuestas simuladas. El script original registra dos peticiones por clic en detalles y no se modificó. Pendientes compilación y prueba real en Vesta.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de favoritos
+- **Interfaz:** `favoritosUsuario.js` y `main.scss` adaptan la lista de alojamientos favoritos con el encabezado y las tarjetas compartidas; el corazón conserva el control original y admite teclado con estado accesible sincronizado.
+- **Integración:** carga condicional, entrada de compilación, traducciones, manual y lista de subida actualizados; no se modificaron la vista, el controlador ni la paginación originales. Los favoritos de negocios continúan en su flujo independiente.
+- **Validación:** en estructuras simuladas se revisaron las tarjetas en varias anchuras y el estado vacío a 360 px; con el script original y respuestas simuladas se comprobaron la confirmación, los cambios de estado, el teclado y los enlaces. Pendientes compilación y prueba real en Vesta.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de los pasos del negocio
+- **Interfaz:** `interfazPasosNegocio.js` reutiliza el encabezado, tarjetas y navegación móvil del área de usuario en los ocho pasos del plugin; el menú conserva sus enlaces y desplaza únicamente su lista para mostrar el paso activo. `main.scss` adapta campos, selector de categoría, logo y planes con las variables compartidas.
+- **Integración:** el script existente `formularioDePasosExperiencias.js` inicializa la presentación y conserva sus validaciones y acciones; se actualizaron traducciones, manual y lista de subida. No se modificaron vistas ni controladores.
+- **Validación:** en estructuras simuladas se revisó descripción a 360, 390, 768, 1024 y 1440 px, validación, selector de categoría y evento de logo; se comprobaron también la selección de plan y la selección en lote de productos. Pendientes compilación y prueba real en Vesta de todos los pasos y cargas.
+
+---
+
+## [13 de Diciembre, 2026] - Diseño de publicación de alojamientos
+- **Interfaz:** `publicacionAlojamiento.js` y `main.scss` adaptan la creación y los pasos originales del alojamiento; reutilizan el encabezado, variables y navegación móvil del área de usuario. Los pasos se desplazan horizontalmente en móvil y se conservan los formularios, enlaces y eventos existentes.
+- **Integración:** carga condicional en el pie del plugin, compilación en `webpack.mix.js`, traducciones JSON, manual y lista de subida actualizados. No se modificaron vistas originales, controladores ni rutas.
+- **Validación:** en estructuras simuladas se probaron creación y datos básicos a 360, 390, 768, 1024 y 1440 px, junto con la navegación y el formulario de fotos en móvil. Pendientes compilación y pruebas reales de creación, mapas, fotos y todos los pasos en Vesta.
+
+---
+
 ## [13 de Diciembre, 2026] - Corrección del diseño del índice de negocios
 - **Causa:** el selector elegía el primer enlace de creación en todo el documento; el menú de Reda inserta antes otro enlace a la misma ruta y el diseño no encontraba la barra del listado.
 - **Corrección:** `indexExperiencias.js` identifica el enlace de creación dentro de la barra del panel y conserva los enlaces y acciones del menú.

@@ -1,5 +1,29 @@
 # Registro previo de cambios en curso
 - **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Corregir la selección del panel en las páginas de calificaciones de negocios.
+- **Avance:** el script selecciona el panel de la columna principal en lugar del menú lateral. Probado temporalmente en las dos páginas de Vesta; pendiente subir y compilar. La lista de subida no se modificó.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar las páginas de material QR y calificaciones de negocios al área de usuario.
+- **Avance:** nuevo `interfazCalificacionesNegocio.js`, estilos, traducciones, integración y manual actualizados. Probados controles en estructuras simuladas; pendientes compilación y pruebas visuales y funcionales en Vesta. La lista de subida no se modificó.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar las reseñas recibidas y realizadas al diseño del área de usuario.
+- **Avance:** nuevo `resenasUsuario.js`, estilos, traducciones, integración, manual y lista de subida actualizados. Se probaron vistas, pestañas, estado vacío y modal en estructuras simuladas; pendiente compilar y verificar en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar `/user/favourite` al diseño del área de usuario.
+- **Avance:** nuevo `favoritosUsuario.js`, estilos, traducciones, integración, manual y lista de subida actualizados. Se probaron tarjetas, estado vacío y control original con respuestas simuladas; pendiente compilar y verificar en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar al nuevo diseño los pasos de creación y edición del negocio del plugin.
+- **Avance:** nuevo `interfazPasosNegocio.js`, integración en el script existente, estilos compartidos, traducciones, manual y lista de subida actualizados. Se probaron estructuras simuladas; pendiente compilar y verificar en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
+- **Tarea:** Adaptar la creación y los pasos de publicación de alojamientos al diseño del área de usuario.
+- **Avance:** nuevo `publicacionAlojamiento.js`, estilos, traducciones, integración, manual y lista de subida actualizados. Validación simulada realizada; pendiente compilar y probar el flujo completo en Vesta.
+
+- **Fecha:** 13 de diciembre de 2026.
 - **Tarea:** Corregir la activación del diseño del índice de negocios.
 - **Avance:** `indexExperiencias.js` localiza la barra del listado en lugar del enlace de creación inyectado en el menú. Documentación actualizada; pendiente subir, compilar y verificar en Vesta.
 

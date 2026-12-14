@@ -1,17 +1,16 @@
+/**
+ * Gestiona los formularios, validaciones y acciones de los pasos del negocio
+ * y aplica la presentación compartida del área de usuario.
+ */
 "use strict";
+
+import { organizarInterfazPasosNegocio } from './interfazPasosNegocio.js';
 
 $(function() {
     const container = $('.formulario-de-pasos-experiencias');
     if (container.length) {
+        organizarInterfazPasosNegocio();
         const currentStep = container.data('step');
-
-        // Auto-scroll para el menú horizontal en móviles
-        const activeStep = document.querySelector('.stepper-menu-container li.is-active');
-        if (activeStep && window.innerWidth < 768) {
-            setTimeout(() => {
-                activeStep.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            }, 300);
-        }
 
         switch (currentStep) {
             case 'descripcion':

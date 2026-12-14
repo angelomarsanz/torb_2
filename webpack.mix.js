@@ -77,6 +77,12 @@ if (buildAlojamiento) {
         'public/js/reda/vistas/dashboard/panelUsuario.min.js');
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/alojamientosUsuario.js',
         'public/js/reda/vistas/dashboard/alojamientosUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/favoritosUsuario.js',
+        'public/js/reda/vistas/dashboard/favoritosUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/resenasUsuario.js',
+        'public/js/reda/vistas/dashboard/resenasUsuario.min.js');
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/publicacionAlojamiento.js',
+        'public/js/reda/vistas/dashboard/publicacionAlojamiento.min.js');
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js',
         'public/js/reda/vistas/dashboard/reservacionesUsuario.min.js');
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js',
@@ -99,6 +105,9 @@ if (buildAlojamiento) {
 
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/listadoCalificaciones.js',
         'public/js/reda/vistas/experiencia/listadoCalificaciones.min.js');
+
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/interfazCalificacionesNegocio.js',
+        'public/js/reda/vistas/experiencia/interfazCalificacionesNegocio.min.js');
 
     // Js Disputas
     mix.js('packages/Reda/RedaAlojamiento/resources/js/vistas/disputa/disputas/indexDisputas.js',
