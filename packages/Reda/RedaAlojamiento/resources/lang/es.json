@@ -1577,5 +1577,6 @@
     "Optional. JPG, PNG or WEBP. Maximum 2 MB. If there is no image, the QR block is not shown.": "Opcional. JPG, PNG o WEBP. Máximo 2 MB. Si no hay imagen, no se muestra el bloque del QR.",
     "The :code currency is not active in Settings > Currencies. The payment method will not work until it is.": "La divisa :code no está activa en Ajustes > Divisas. El medio de pago no funcionará hasta que lo esté.",
     "This payment method is always charged in USD, using the rate configured in Settings > Currencies.": "Este medio de pago siempre se cobra en USD, con la tasa configurada en Ajustes > Divisas.",
-    "Conversa con anfitriones y huéspedes sobre tus reservas": "Conversa con anfitriones y huéspedes sobre tus reservas"
+    "Conversa con anfitriones y huéspedes sobre tus reservas": "Conversa con anfitriones y huéspedes sobre tus reservas",
+    "Tu identidad está verificada, por eso tu nombre, apellidos y fecha de nacimiento no se pueden modificar. Si alguno es incorrecto, contacta a soporte.": "Tu identidad está verificada, por eso tu nombre, apellidos y fecha de nacimiento no se pueden modificar. Si alguno es incorrecto, contacta a soporte."
 }

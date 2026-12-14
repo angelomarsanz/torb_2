@@ -2,6 +2,9 @@
  * Prepara las cuatro pantallas del perfil sin sustituir formularios, validaciones
  * ni enlaces. Comparte el encabezado, las pestañas y la navegación móvil reutilizable;
  * presenta opciones de archivo y cámara con vista previa y comprobación de formato.
+ * En el formulario de datos personales bloquea nombres, apellidos y fecha de nacimiento cuando la identidad
+ * está verificada (window.RedaDatosIdentidadBloqueados, definido por el servidor). El servidor hace cumplir
+ * el bloqueo de todos modos; aquí solo se evita que el usuario intente editarlos.
  */
 
 import { agregarBarraMovilUsuario } from '../../general/navegacionUsuario.js';
@@ -188,6 +191,47 @@ const organizarSeccionesPerfil = (navegacion) => {
 };
 
 /**
+ * Bloquea los controles de identidad del formulario cuando el usuario tiene la identidad verificada y
+ * muestra el motivo. Los campos de texto quedan de solo lectura (se siguen enviando); los selectores de la
+ * fecha se deshabilitan y el servidor restituye su valor guardado.
+ *
+ * @param {jQuery} formulario Formulario original #profile_update.
+ * @param {jQuery} titulo     Encabezado de la tarjeta, tras el cual se coloca el aviso.
+ */
+const bloquearDatosIdentidad = (formulario, titulo) => {
+    const bloqueados = Array.isArray(window.RedaDatosIdentidadBloqueados) ? window.RedaDatosIdentidadBloqueados : [];
+    const bloqueaNombres = bloqueados.includes('nombres');
+    const bloqueaFecha = bloqueados.includes('fecha_nacimiento');
+    if (!bloqueaNombres && !bloqueaFecha) return;
+
+    /** Marca el control y agrega el candado a la etiqueta de su grupo (una vez por grupo). */
+    const marcar = (campos) => {
+        campos.addClass('reda-campo-bloqueado').attr('aria-describedby', 'reda-aviso-identidad');
+        campos.closest('.form-group').each(function () {
+            $(this).find('label').first().append(
+                $('<i class="fas fa-lock reda-campo-bloqueado__icono" aria-hidden="true"></i>')
+            );
+        });
+    };
+
+    if (bloqueaNombres) {
+        marcar(formulario.find('#first_name, #last_name').prop('readonly', true).attr('aria-readonly', 'true'));
+    }
+    if (bloqueaFecha) {
+        marcar(formulario.find('#user_birthday_month, #user_birthday_day, #user_birthday_year').prop('disabled', true));
+    }
+
+    const aviso = $('<div class="reda-perfil-usuario__aviso-identidad" id="reda-aviso-identidad" role="note"></div>');
+    aviso.append(
+        $('<span aria-hidden="true"><i class="fas fa-shield-alt"></i></span>'),
+        $('<p></p>').text(textoPerfil(
+            'Tu identidad está verificada, por eso tu nombre, apellidos y fecha de nacimiento no se pueden modificar. Si alguno es incorrecto, contacta a soporte.'
+        ))
+    );
+    titulo.after(aviso);
+};
+
+/**
  * Aplica la tarjeta y las asociaciones de etiquetas al formulario original.
  */
 const organizarPerfilUsuario = () => {
@@ -219,6 +263,7 @@ const organizarPerfilUsuario = () => {
     formulario.find('select[name="details[gender]"]').attr('id', 'user_gender');
     formulario.find('label[for="user_birthdate"]').attr('for', 'user_birthday_month');
     formulario.find('#save_btn').addClass('reda-area-usuario__boton');
+    bloquearDatosIdentidad(formulario, titulo);
 };
 
 $(function () {

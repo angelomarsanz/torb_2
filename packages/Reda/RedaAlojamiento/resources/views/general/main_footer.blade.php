@@ -59,6 +59,15 @@
     <script src="{{ asset('public/js/reda/vistas/dashboard/pagosUsuario.min.js') }}?v={{ time() }}"></script>
 @endif
 
+@if(request()->is('users/profile'))
+    {{-- Campos del perfil que bloquea la verificación de identidad; el servidor los hace cumplir de todos modos --}}
+    <script>
+        window.RedaDatosIdentidadBloqueados = @json(Auth::check()
+            ? app(\Reda\RedaAlojamiento\Services\Kyc\DatosIdentidadKyc::class)->camposBloqueados((int) Auth::id())
+            : []);
+    </script>
+@endif
+
 @if(request()->is('users/profile', 'users/profile/media', 'users/edit-verification', 'users/security'))
     <script src="{{ asset('public/js/reda/vistas/dashboard/perfilUsuario.min.js') }}?v={{ time() }}"></script>
 @endif

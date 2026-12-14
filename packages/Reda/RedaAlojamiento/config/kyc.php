@@ -28,6 +28,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Datos de identidad del perfil
+    |--------------------------------------------------------------------------
+    | Si es true, el usuario con la identidad verificada (manual o Didit) no puede modificar en su perfil
+    | (users/profile) el nombre, el apellido ni la fecha de nacimiento. El administrador sí puede, desde el panel.
+    */
+    'bloquear_datos_identidad' => env('KYC_BLOQUEAR_DATOS_IDENTIDAD', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Edición de publicaciones existentes (decisión D1)
     |--------------------------------------------------------------------------
     | Siempre se bloquea crear, completar borradores y volver a activar publicaciones.

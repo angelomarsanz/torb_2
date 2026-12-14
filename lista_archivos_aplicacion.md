@@ -98,6 +98,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Events/VerificacionKycEliminada.php
     packages/Reda/RedaAlojamiento/src/Exceptions/KycNoVerificadoException.php
     packages/Reda/RedaAlojamiento/src/Http/Middleware/EnsureKycVerified.php
+    packages/Reda/RedaAlojamiento/src/Http/Middleware/ProtegerDatosIdentidadKyc.php
     packages/Reda/RedaAlojamiento/src/Observers/BloqueoKycObserver.php
     packages/Reda/RedaAlojamiento/src/Policies/KycPolicy.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/AplicadorMiddlewareKyc.php
@@ -105,6 +106,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Services/Kyc/BloqueoKyc.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/ClasificadorOperacionKyc.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/ConsultaKycAdmin.php
+    packages/Reda/RedaAlojamiento/src/Services/Kyc/DatosIdentidadKyc.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/DiditException.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/DiditService.php
     packages/Reda/RedaAlojamiento/src/Services/Kyc/DocumentoKycInvalidoException.php

@@ -1749,6 +1749,52 @@
         min-height: 90px;
     }
 
+    // Datos de identidad bloqueados por la verificación de identidad
+    #profile_update .form-control.reda-campo-bloqueado {
+        background-color: var(--reda-usuario-color-suave);
+        color: var(--reda-usuario-texto-secundario);
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    #profile_update .reda-campo-bloqueado__icono {
+        margin-left: 6px;
+        color: var(--reda-usuario-texto-secundario);
+        font-size: 12px;
+    }
+
+    .reda-perfil-usuario__aviso-identidad {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0 0 8px;
+        padding: 14px 16px;
+        border: 1px solid #cfe9dc;
+        border-radius: 12px;
+        background: #eef9f3;
+
+        > span {
+            display: flex;
+            flex: 0 0 34px;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #dcf3e7;
+            color: #167a4b;
+        }
+
+        p {
+            flex: 1 1 0;
+            min-width: 0;
+            margin: 0;
+            color: var(--reda-usuario-texto);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    }
+
     #profile_update .intl-tel-input {
         width: 100%;
     }

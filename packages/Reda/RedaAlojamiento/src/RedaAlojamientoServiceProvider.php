@@ -104,6 +104,8 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
 
         // Bloqueo KYC (Fase 6): middleware por acción y observadores de modelo como última barrera
         $router->aliasMiddleware(\Reda\RedaAlojamiento\Services\Kyc\AplicadorMiddlewareKyc::ALIAS, \Reda\RedaAlojamiento\Http\Middleware\EnsureKycVerified::class);
+        // Datos de identidad (nombres y fecha de nacimiento) bloqueados en el perfil del usuario verificado
+        $router->aliasMiddleware(\Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::ALIAS, \Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::class);
         \App\Models\Properties::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
         \App\Models\Bookings::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
         \Reda\RedaAlojamiento\Models\Experiencia\Experiencia::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
@@ -252,6 +254,13 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
         // y proteja la acción definitiva de cada ruta.
         $this->app->booted(function () {
             $this->app->make(\Reda\RedaAlojamiento\Services\Kyc\AplicadorMiddlewareKyc::class)->aplicar($this->app['router']);
+
+            // El envío del formulario de perfil del usuario restituye los datos de identidad si está verificado
+            foreach ($this->app['router']->getRoutes()->getRoutes() as $ruta) {
+                if ($ruta->uri() === 'users/profile' && in_array('POST', $ruta->methods(), true)) {
+                    $ruta->middleware(\Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::ALIAS);
+                }
+            }
         });
     }
 }
