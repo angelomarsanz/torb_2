@@ -2,6 +2,13 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [15 de Diciembre, 2026] - Disponibilidad del anfitrión en reservas
+- **Origen:** El calendario del anfitrión guarda cada día en `property_dates` con estado `Not available`; la consulta del modal solo tomaba reservas activas. El cálculo de precios del núcleo ya verifica las fechas persistidas.
+- **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261215-0636.sql`, generado internamente a las 05:36:25: dos reservas pendientes y nueve fechas no disponibles, tres futuras superpuestas con reservas activas. No se identificó un ejemplo futuro inequívocamente manual; no se modificaron datos.
+- **Servidor:** `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php` incorpora los días no disponibles de la propiedad a los intervalos existentes, conservando el checkout exclusivo de cada reserva.
+- **Pruebas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre días manuales, reservas, estados, otras propiedades, fechas pasadas y salida coincidente con una noche bloqueada. Pendiente ejecución en Vesta.
+- **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP y diferencias revisadas; pendientes subida y pruebas funcionales en Vesta. No se necesita migración ni compilación.
+
 ## [14 de Diciembre, 2026] - Nombre configurable en textos visibles
 - **Interfaz:** se reutiliza `siteName()` para el texto de testimonios del inicio, los mensajes de WhatsApp, la bienvenida móvil y el consentimiento KYC; el cartel QR usa el logo configurado y los mensajes técnicos usan un texto genérico con sus claves históricas cuando corresponde.
 - **Correos:** las vistas de correo revisadas ya usan `siteName()` y no contienen el nombre anterior. No se modificaron datos ni plantillas almacenadas en la base de datos; en el respaldo aparecen referencias en contenido y otras tablas que deben revisarse por separado.

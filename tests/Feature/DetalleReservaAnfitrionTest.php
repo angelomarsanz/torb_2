@@ -1,6 +1,6 @@
 <?php
 
-/** Verifica el acceso a reservas y los datos de contacto de la contraparte autorizada. */
+/** Verifica acceso a reservas, contacto de la contraparte y disponibilidad del calendario. */
 
 namespace Tests\Feature;
 
@@ -61,6 +61,12 @@ class DetalleReservaAnfitrionTest extends TestCase
             $tabla->unsignedInteger('booking_id');
             $tabla->string('field');
             $tabla->string('value')->nullable();
+        });
+        Schema::create('property_dates', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('property_id');
+            $tabla->date('date')->nullable();
+            $tabla->string('status');
         });
         Schema::create('property_photos', function (Blueprint $tabla) {
             $tabla->increments('id');
@@ -159,5 +165,45 @@ class DetalleReservaAnfitrionTest extends TestCase
         $respuesta = (new RedaBookingController())->getActiveBookingPropertyIds()->getData(true);
         $this->assertTrue($respuesta['success']);
         $this->assertSame([10 => 'propiedad-prueba'], $respuesta['respuesta']['propiedades_propias']);
+    }
+
+    /** Combina bloqueos manuales y reservas, sin bloquear la salida ni fechas de otras propiedades. */
+    public function test_disponibilidad_incluye_noches_bloqueadas_por_el_anfitrion(): void
+    {
+        $hoy = new \DateTimeImmutable('today');
+        $fechaManual = $hoy->modify('+3 days')->format('Y-m-d');
+        $fechaLibre = $hoy->modify('+4 days')->format('Y-m-d');
+        $fechaOtraPropiedad = $hoy->modify('+5 days')->format('Y-m-d');
+        $fechaPasada = $hoy->modify('-1 day')->format('Y-m-d');
+        $llegada = $hoy->modify('+10 days')->format('Y-m-d');
+        $nocheFinal = $hoy->modify('+11 days')->format('Y-m-d');
+        $salida = $hoy->modify('+12 days')->format('Y-m-d');
+
+        DB::table('bookings')->where('id', 21)->update(['start_date' => $llegada, 'end_date' => $salida]);
+        DB::table('bookings')->where('id', 22)->update(['status' => 'Cancelled']);
+        DB::table('property_dates')->insert([
+            ['property_id' => 10, 'date' => $fechaManual, 'status' => 'Not available'],
+            ['property_id' => 10, 'date' => $fechaLibre, 'status' => 'Available'],
+            ['property_id' => 11, 'date' => $fechaOtraPropiedad, 'status' => 'Not available'],
+            ['property_id' => 10, 'date' => $fechaPasada, 'status' => 'Not available'],
+        ]);
+        $respuesta = (new RedaBookingController())->obtenerFechasOcupadas(10)->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertEqualsCanonicalizing([
+            ['from' => $llegada, 'to' => $nocheFinal],
+            ['from' => $fechaManual, 'to' => $fechaManual],
+        ], $respuesta['respuesta']);
+    }
+
+    /** Una fecha bloqueada manualmente sigue ocupada aunque sea la salida de una reserva. */
+    public function test_salida_de_reserva_se_bloquea_si_el_anfitrion_bloqueo_esa_noche(): void
+    {
+        $llegada = (new \DateTimeImmutable('today'))->modify('+10 days')->format('Y-m-d');
+        $salida = (new \DateTimeImmutable('today'))->modify('+12 days')->format('Y-m-d');
+        DB::table('bookings')->where('id', 21)->update(['start_date' => $llegada, 'end_date' => $salida]);
+        DB::table('bookings')->where('id', 22)->update(['status' => 'Cancelled']);
+        DB::table('property_dates')->insert(['property_id' => 10, 'date' => $salida, 'status' => 'Not available']);
+        $respuesta = (new RedaBookingController())->obtenerFechasOcupadas(10)->getData(true);
+        $this->assertContains(['from' => $salida, 'to' => $salida], $respuesta['respuesta']);
     }
 }

@@ -4,7 +4,7 @@
  * RedaBookingController
  * 
  * Controlador para gestionar consultas relacionadas con las reservas 
- * desde el plugin REDA Alojamiento, incluyendo propiedades propias y detalles autorizados.
+ * desde el plugin REDA Alojamiento, incluyendo propiedades propias, disponibilidad y detalles autorizados.
  * El detalle de reserva entrega a cada participante el teléfono de su contraparte.
  */
 
@@ -14,6 +14,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Bookings;
 use App\Models\Properties;
+use App\Models\PropertyDates;
 use Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -217,8 +218,8 @@ class RedaBookingController extends Controller
     }
 
     /**
-     * Obtiene los intervalos ocupados de una propiedad para bloquearlos en el calendario de reservas.
-     * La fecha de salida no se incluye en el intervalo porque ese día puede iniciar otra estancia.
+     * Obtiene noches de reservas activas y fechas no disponibles del calendario del anfitrión.
+     * La salida de una reserva no se incluye; cada fecha manual bloquea esa noche completa.
      *
      * @param int $idPropiedad
      * @return \Illuminate\Http\JsonResponse
@@ -244,6 +245,18 @@ class RedaBookingController extends Controller
                 ->filter(function ($rango) {
                     return $rango['from'] <= $rango['to'];
                 })
+                ->values();
+
+            $fechasBloqueadas = PropertyDates::query()
+                ->where('property_id', $idPropiedad)
+                ->where('status', 'Not available')
+                ->whereDate('date', '>=', $hoy)
+                ->orderBy('date')
+                ->pluck('date')
+                ->map(fn ($fecha) => ['from' => $fecha, 'to' => $fecha]);
+
+            $rangosOcupados = $rangosOcupados->concat($fechasBloqueadas)
+                ->unique(fn ($rango) => $rango['from'] . '/' . $rango['to'])
                 ->values()
                 ->all();
 
