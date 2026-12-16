@@ -195,6 +195,29 @@ class DetalleReservaAnfitrionTest extends TestCase
         ], $respuesta['respuesta']);
     }
 
+    /** El calendario rápido solo entrega reservas y bloqueos al propietario. */
+    public function test_calendario_rapido_requiere_propietario_y_conserva_los_bloqueos(): void
+    {
+        $hoy = new \DateTimeImmutable('today');
+        $inicio = $hoy->modify('+10 days')->format('Y-m-d');
+        $ultimaNoche = $hoy->modify('+11 days')->format('Y-m-d');
+        $salida = $hoy->modify('+12 days')->format('Y-m-d');
+        $bloqueo = $hoy->modify('+15 days')->format('Y-m-d');
+        DB::table('bookings')->where('id', 21)->update(['start_date' => $inicio, 'end_date' => $salida]);
+        DB::table('bookings')->where('id', 22)->update(['status' => 'Cancelled']);
+        DB::table('property_dates')->insert(['property_id' => 10, 'date' => $bloqueo, 'status' => 'Not available']);
+
+        $this->actingAs(User::findOrFail(1));
+        $respuesta = (new RedaBookingController())->obtenerDisponibilidadPropia(10)->getData(true);
+        $this->assertTrue($respuesta['success']);
+        $this->assertEqualsCanonicalizing([
+            ['from' => $inicio, 'to' => $ultimaNoche],
+            ['from' => $bloqueo, 'to' => $bloqueo],
+        ], $respuesta['respuesta']);
+        $this->assertSame(404, (new RedaBookingController())->obtenerDisponibilidadPropia(11)->getStatusCode());
+        $this->assertSame(404, (new RedaBookingController())->obtenerDisponibilidadPropia(999)->getStatusCode());
+    }
+
     /** Una fecha bloqueada manualmente sigue ocupada aunque sea la salida de una reserva. */
     public function test_salida_de_reserva_se_bloquea_si_el_anfitrion_bloqueo_esa_noche(): void
     {

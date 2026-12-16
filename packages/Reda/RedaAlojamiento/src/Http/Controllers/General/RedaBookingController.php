@@ -4,13 +4,14 @@
  * RedaBookingController
  * 
  * Controlador para gestionar consultas relacionadas con las reservas 
- * desde el plugin REDA Alojamiento, incluyendo propiedades propias, disponibilidad y detalles autorizados.
+ * desde el plugin REDA Alojamiento, incluyendo disponibilidad de propiedades propias y detalles autorizados.
  * El detalle de reserva entrega a cada participante el teléfono de su contraparte.
  */
 
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use App\Models\Bookings;
 use App\Models\Properties;
@@ -215,6 +216,41 @@ class RedaBookingController extends Controller
             ];
             return response()->json($respuesta, $respuesta['code']);
         }
+    }
+
+    /**
+     * Consulta la disponibilidad solo cuando la propiedad pertenece al usuario autenticado.
+     *
+     * @param int $idPropiedad
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function obtenerDisponibilidadPropia(int $idPropiedad)
+    {
+        try {
+            $propiedad = Properties::where('host_id', Auth::id())->find($idPropiedad);
+        } catch (QueryException $error) {
+            Log::error('Error al verificar el propietario del alojamiento: ' . $error->getMessage());
+            $respuesta = [
+                'success' => false,
+                'message' => __('Error al consultar las fechas ocupadas'),
+                'mensaje_usuario' => __('Error al consultar las fechas ocupadas'),
+                'respuesta' => '',
+                'code' => 500,
+            ];
+            return response()->json($respuesta, $respuesta['code']);
+        }
+        if (!$propiedad) {
+            $respuesta = [
+                'success' => false,
+                'message' => __('Alojamiento no encontrado'),
+                'mensaje_usuario' => __('No se pudo encontrar el alojamiento'),
+                'respuesta' => '',
+                'code' => 404,
+            ];
+            return response()->json($respuesta, $respuesta['code']);
+        }
+
+        return $this->obtenerFechasOcupadas($propiedad->id);
     }
 
     /**

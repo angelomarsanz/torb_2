@@ -1,6 +1,6 @@
 <?php
 
-/** Registra las rutas del plugin, incluidas las plantillas de solicitud y el historial privado de mediación. */
+/** Registra las rutas del plugin, incluidas consultas privadas de disponibilidad, pagos y mediaciones. */
 
 use Illuminate\Support\Facades\Route;
 use Reda\RedaAlojamiento\Http\Controllers\General\RedaInboxController;
@@ -73,6 +73,9 @@ Route::group(['middleware' => ['web', 'locale', 'auth']], function () {
     Route::get('reda/bookings/fechas-ocupadas/{idPropiedad}', [RedaBookingController::class, 'obtenerFechasOcupadas'])
         ->whereNumber('idPropiedad')
         ->name('reda.bookings.fechas_ocupadas');
+    Route::get('reda/alojamientos/{idPropiedad}/disponibilidad', [RedaBookingController::class, 'obtenerDisponibilidadPropia'])
+        ->whereNumber('idPropiedad')
+        ->name('reda.alojamientos.disponibilidad');
     Route::get('reda/bookings/count-active', [RedaBookingController::class, 'getCountActiveBookings'])->name('reda.bookings.count_active');
     Route::get('reda/bookings/details/{property_id}', [RedaBookingController::class, 'getBookingDetails'])->name('reda.bookings.details');
     Route::get('reda/bookings/paid-ids', [RedaBookingController::class, 'getPaidBookingIds'])->name('reda.bookings.paid_ids');

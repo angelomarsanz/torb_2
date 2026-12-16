@@ -2,6 +2,29 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [15 de Diciembre, 2026] - Tutoriales en el panel
+- **Interfaz:** el panel añade una tarjeta con acceso a `https://ayuda.rumi.com.ve` y el nombre configurado; comparte estilo y anchura con la tarjeta de alojamientos y se apila en móvil. Su icono puede sustituirse por un SVG.
+- **Validación:** en navegador se ejecutó el script con una estructura simulada y reglas de distribución equivalentes a 360, 390, 768, 1024 y 1440 px; se revisaron las anchuras, los enlaces, el nombre configurable y la ausencia de desbordamiento. JSON y diferencias revisados; falta probar el CSS compilado en Vesta.
+- **Despliegue:** pendiente de aceptación, compilación y prueba en Vesta.
+
+---
+
+## [15 de Diciembre, 2026] - Corrección de apertura del calendario rápido
+- **Causa:** si la consulta respondía durante la transición de apertura del aviso de espera, su limpieza anticipada podía impedir el evento de cierre y el calendario no se mostraba.
+- **Corrección:** se espera a que la apertura termine y se cierra el aviso mediante Bootstrap sin activar la limpieza anticipada del componente global; el calendario se abre tras el evento de cierre.
+- **Validación:** con jQuery, Bootstrap y notificaciones reales, respuestas simuladas inmediatas y tardías abren el modal; también se verificaron cierre, reapertura y error. Flatpickr fue simulado; falta verificar el calendario real en Vesta.
+- **Despliegue:** pendiente de aceptación, compilación y prueba en Vesta.
+
+---
+
+## [15 de Diciembre, 2026] - Calendario rápido de alojamientos
+- **Interfaz:** cada tarjeta de `/properties` ofrece un calendario Flatpickr de solo consulta, con noches reservadas y fechas bloqueadas tachadas. Se conservan acciones y paginación existentes.
+- **Seguridad:** ruta autenticada comprueba la propiedad del alojamiento y reutiliza la consulta existente de reservas activas y bloqueos; la noche de salida queda libre salvo bloqueo manual.
+- **Validación:** sintaxis PHP, traducciones y formato revisados. En un navegador con datos y Flatpickr simulados se verificaron la asociación de dos tarjetas, la solicitud, los rangos, el estado de espera y el manejo de errores. Pruebas Laravel, compilación y calendario real pendientes en Vesta.
+- **Despliegue:** pendiente de aceptación, compilación y prueba en Vesta.
+
+---
+
 ## [15 de Diciembre, 2026] - Disponibilidad del anfitrión en reservas
 - **Origen:** El calendario del anfitrión guarda cada día en `property_dates` con estado `Not available`; la consulta del modal solo tomaba reservas activas. El cálculo de precios del núcleo ya verifica las fechas persistidas.
 - **Respaldo:** `documentacion-torbian-2/BD/appvac_torbDev2-20261215-0636.sql`, generado internamente a las 05:36:25: dos reservas pendientes y nueve fechas no disponibles, tres futuras superpuestas con reservas activas. No se identificó un ejemplo futuro inequívocamente manual; no se modificaron datos.

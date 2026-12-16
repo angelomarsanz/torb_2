@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos menús, botones del encabezado, resultados, panel, mediaciones, calificaciones, alojamientos y negocios. */
+/* Estilos frontend del plugin, incluidos menús, calendarios de alojamientos, accesos del panel, mediaciones y negocios. */
 
 .reda-resultados {
     #properties_show {
@@ -443,12 +443,19 @@
         }
     }
 
+    &__accesos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
     &__acceso {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        margin-bottom: 18px;
+        min-width: 0;
         padding: 22px 28px;
         border-radius: var(--reda-usuario-radio);
         background: var(--reda-usuario-color-suave);
@@ -464,11 +471,23 @@
             margin: 0 0 12px;
         }
 
-        > i {
-            margin-right: 5%;
-            color: var(--reda-usuario-color-oscuro);
-            font-size: 5rem;
+        > div {
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
+    }
+
+    &__acceso-icono {
+        flex: 0 0 auto;
+        margin-right: 5%;
+        color: var(--reda-usuario-color-oscuro);
+        font-size: 5rem;
+    }
+
+    svg.reda-panel-usuario__acceso-icono {
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
     }
 
     &__actividad {
@@ -537,6 +556,12 @@
     .reda-area-usuario__barra-movil a[aria-current="page"] {
         color: var(--reda-usuario-color-oscuro) !important;
         box-shadow: inset 0 -3px var(--reda-usuario-color);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .reda-panel-usuario__accesos {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -981,6 +1006,93 @@
         a:hover {
             color: var(--reda-usuario-color);
         }
+    }
+
+    &__calendario {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--reda-usuario-borde);
+        border-radius: 10px;
+        background: var(--reda-usuario-superficie);
+        color: var(--reda-usuario-color-oscuro);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--reda-usuario-color-oscuro);
+            background: var(--reda-usuario-color-suave);
+            outline: 2px solid var(--reda-usuario-color-suave);
+        }
+    }
+}
+
+.reda-calendario-alojamiento {
+    border: 0;
+    border-radius: 18px;
+
+    .modal-title {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    &__nombre {
+        color: var(--text-muted, #717171);
+        overflow-wrap: anywhere;
+    }
+
+    &__leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 12px;
+        font-size: 14px;
+
+        span::before {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 6px;
+            border: 1px solid var(--primary-color);
+            border-radius: 50%;
+            content: '';
+        }
+
+        span:last-child::before {
+            border-color: #b7b7b7;
+            background: #e7e7e7;
+        }
+    }
+
+    .flatpickr-calendar.inline {
+        width: min(100%, 308px);
+        margin: 0 auto;
+        box-shadow: none;
+    }
+
+    .flatpickr-days,
+    .dayContainer {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .flatpickr-day {
+        pointer-events: none;
+    }
+
+    .flatpickr-day.flatpickr-disabled {
+        color: #6e6e6e !important;
+        text-decoration: line-through;
+    }
+
+    .flatpickr-prev-month:focus-visible,
+    .flatpickr-next-month:focus-visible {
+        outline: 2px solid var(--primary-color);
     }
 }
 

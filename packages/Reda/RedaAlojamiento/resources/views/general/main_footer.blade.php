@@ -1,4 +1,4 @@
-{{-- Inyecta el nombre del sitio y recursos del área de usuario, negocios, pagos y funcionalidades generales. --}}
+{{-- Inyecta datos y recursos del área de usuario, disponibilidad de alojamientos, negocios, pagos y funcionalidades generales. --}}
 
 {{-- 1. Traducciones y Variables de Sesión de Laravel a JS --}}
 <script>
@@ -78,6 +78,9 @@
 @endif
 
 @if(request()->is('properties'))
+    <script>
+        window.RedaIdsAlojamientos = @json($properties->getCollection()->pluck('id')->values());
+    </script>
     <script src="{{ asset('public/js/reda/vistas/dashboard/alojamientosUsuario.min.js') }}?v={{ time() }}"></script>
 @endif
 

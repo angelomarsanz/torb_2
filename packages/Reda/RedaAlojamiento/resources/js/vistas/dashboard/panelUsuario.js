@@ -1,5 +1,5 @@
 /**
- * Adapta el dashboard existente a tarjetas responsivas sin sustituir sus datos ni enlaces.
+ * Adapta el dashboard a tarjetas responsivas y añade accesos a alojamientos y tutoriales.
  */
 import { agregarBarraMovilUsuario } from '../../general/navegacionUsuario.js';
 
@@ -94,21 +94,39 @@ const organizarActividadPanel = (filaResumen) => {
     }
 };
 
-/** Presenta el acceso existente para crear un alojamiento. */
-const agregarAccesoAlojamientos = (filaResumen) => {
+/** Presenta los accesos de publicación y de ayuda junto al resumen. */
+const agregarAccesosPanel = (filaResumen) => {
     const enlaceOriginal = $('#left_modal a[href$="/property/create"]').first();
-    if (!enlaceOriginal.length) return;
-    const acceso = $('<section class="reda-panel-usuario__acceso"></section>');
-    const textos = $('<div></div>').append(
-        $('<h2></h2>').text(textoPanel('Gestiona tus alojamientos')),
-        $('<p></p>').text(textoPanel('Publica tu espacio y recibe huéspedes'))
+    const accesos = $('<div class="reda-panel-usuario__accesos"></div>');
+    if (enlaceOriginal.length) {
+        const acceso = $('<section class="reda-panel-usuario__acceso"></section>');
+        const textos = $('<div></div>').append(
+            $('<h2></h2>').text(textoPanel('Gestiona tus alojamientos')),
+            $('<p></p>').text(textoPanel('Publica tu espacio y recibe huéspedes'))
+        );
+        const enlace = $('<a class="btn vbtn-outline-success reda-area-usuario__boton"></a>')
+            .attr('href', enlaceOriginal.attr('href'))
+            .text(textoPanel('Publicar alojamiento'));
+        textos.append(enlace);
+        acceso.append(textos, '<i class="fas fa-home reda-panel-usuario__acceso-icono" aria-hidden="true"></i>');
+        accesos.append(acceso);
+    } else {
+        console.error('No se pudo añadir el acceso de publicación: falta el enlace original.');
+    }
+
+    const tituloTutorial = textoPanel('Aprende a usar :nombre')
+        .replace(':nombre', () => window.RedaNombreSitio || 'Rumi');
+    const tutorial = $('<section class="reda-panel-usuario__acceso"></section>');
+    const textosTutorial = $('<div></div>').append(
+        $('<h2></h2>').text(tituloTutorial),
+        $('<p></p>').text(textoPanel('Consulta guías y tutoriales')),
+        $('<a class="btn vbtn-outline-success reda-area-usuario__boton"></a>')
+            .attr('href', 'https://ayuda.rumi.com.ve')
+            .text(textoPanel('Ver tutorial'))
     );
-    const enlace = $('<a class="btn vbtn-outline-success reda-area-usuario__boton"></a>')
-        .attr('href', enlaceOriginal.attr('href'))
-        .text(textoPanel('Publicar alojamiento'));
-    textos.append(enlace);
-    acceso.append(textos, '<i class="fas fa-home" aria-hidden="true"></i>');
-    filaResumen.after(acceso);
+    tutorial.append(textosTutorial, '<i class="fas fa-book reda-panel-usuario__acceso-icono" aria-hidden="true"></i>');
+    accesos.append(tutorial);
+    filaResumen.after(accesos);
 };
 
 $(function () {
@@ -124,6 +142,6 @@ $(function () {
     agregarEncabezadoPanel(contenedor);
     organizarResumenPanel(filaResumen);
     organizarActividadPanel(filaResumen);
-    agregarAccesoAlojamientos(filaResumen);
+    agregarAccesosPanel(filaResumen);
     agregarBarraMovilUsuario(pagina, true);
 });
