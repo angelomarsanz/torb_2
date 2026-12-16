@@ -7,6 +7,7 @@
  * limita los mensajes administrativos privados a su destinatario y maneja el estado
  * de lectura y la virtualización de datos para el frontend. Vincula las solicitudes
  * privadas vigentes con su mensaje y distingue respuestas iniciales de ampliaciones.
+ * Permite abrir una reserva autorizada aun sin mensajes anteriores.
  * Los comprobantes de pago no se entregan a los participantes del chat.
  */
 namespace Reda\RedaAlojamiento\Http\Controllers\General;
@@ -66,7 +67,9 @@ class RedaInboxController extends Controller
      * Muestra la página principal del Inbox con el listado de conversaciones activas.
      * Identifica a los compañeros de chat, agrupa mensajes por propiedad y carga
      * el historial unificado inicial para la conversación seleccionada. Omite del
-     * sidebar mensajes sin una reserva vigente, ya que no se puede abrir su contexto.
+     * sidebar mensajes sin una reserva relacionada, ya que no se puede abrir su contexto.
+     * Una reserva indicada en la URL solo se abre para sus participantes, incluso
+     * si todavía no tiene mensajes.
      * Los mensajes administrativos privados solo se incluyen para su destinatario;
      * incorpora el identificador de solicitud en los mensajes correspondientes.
      * los grupales permanecen visibles para ambas partes. Las solicitudes se filtran
@@ -162,18 +165,28 @@ class RedaInboxController extends Controller
         $data['messages'] = [];
         $data['conversation'] = [];
 
-        if (count($data['sidebar_messages']) > 0) {
-            $targetBookingId = $request->id;
+        $targetBookingId = $request->query('id');
+        $targetBooking = null;
+        if ($targetBookingId !== null) {
+            abort_unless((is_string($targetBookingId) || is_int($targetBookingId))
+                && ctype_digit((string) $targetBookingId) && (int) $targetBookingId > 0, 404);
+            $targetBooking = Bookings::whereKey($targetBookingId)
+                ->where(function ($consulta) use ($userId) {
+                    $consulta->where('user_id', $userId)->orWhere('host_id', $userId);
+                })
+                ->with('users', 'host', 'properties')
+                ->firstOrFail();
+            abort_unless($targetBooking->users && $targetBooking->host && $targetBooking->properties, 404);
+        }
+
+        if (count($data['sidebar_messages']) > 0 || $targetBooking) {
             $selectedPartnerId = null;
             $selectedPropertyId = null;
 
-            if ($targetBookingId) {
-                $targetBooking = Bookings::find($targetBookingId);
-                if ($targetBooking && in_array((int) $userId, [(int) $targetBooking->user_id, (int) $targetBooking->host_id], true)) {
-                    $selectedPartnerId = ($targetBooking->user_id == $userId) ? $targetBooking->host_id : $targetBooking->user_id;
-                    $selectedPropertyId = $targetBooking->property_id;
-                    $data['booking'] = $targetBooking->load('users', 'host', 'properties');
-                }
+            if ($targetBooking) {
+                $selectedPartnerId = ($targetBooking->user_id == $userId) ? $targetBooking->host_id : $targetBooking->user_id;
+                $selectedPropertyId = $targetBooking->property_id;
+                $data['booking'] = $targetBooking;
             }
 
             if (!$selectedPartnerId) {

@@ -3,6 +3,7 @@
  * 
  * Este script se encarga de inyectar dinámicamente el botón de "Reservar" o "Ver reserva"
  * en las tarjetas de inmuebles, respetando propiedades propias y reservas del anfitrión.
+ * En Mis viajes utiliza el contenedor compartido de acciones cuando está disponible.
  */
 
 (function( $ ) {
@@ -85,7 +86,7 @@
     }
 
     /**
-     * Presenta la reserva específica al anfitrión y evita reservar propiedades propias.
+     * Presenta la reserva al anfitrión, evita propiedades propias y agrupa las acciones de viajes.
      */
     function addReserveButton(card) {
         if (card.querySelector('#booking_form')) return;
@@ -211,7 +212,8 @@
 
         if (!propertySlug && !propertyId) return;
 
-        const container = card.querySelector('.review-0') || card.querySelector('.card-body') || card;
+        const container = (isTripsPage && card.querySelector('.reda-viajes-usuario__acciones'))
+            || card.querySelector('.review-0') || card.querySelector('.card-body') || card;
         if (!container) return;
 
         const buttonWrapper = document.createElement('div');
@@ -237,7 +239,11 @@
             </a>
         `;
 
-        container.appendChild(buttonWrapper);
+        if (isTripsPage && container.classList.contains('reda-viajes-usuario__acciones')) {
+            container.prepend(buttonWrapper);
+        } else {
+            container.appendChild(buttonWrapper);
+        }
     }
 
     /** Obtiene el identificador de propiedad disponible en la tarjeta. */

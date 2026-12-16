@@ -1,10 +1,12 @@
 /**
  * Adapta Mis viajes al diseño del área de usuario sin sustituir el filtro,
- * los enlaces de reserva, los pagos ni las acciones agregadas por Reda.
+ * los enlaces de reserva, los pagos ni las acciones agregadas por Reda;
+ * añade acceso al chat con el anfitrión y agrupa las acciones de cada viaje.
  */
 import { agregarBarraMovilUsuario, agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
+import { agregarEnlaceChatReserva } from '../../general/enlaceChatReserva.js';
 
-/** Presenta el encabezado y adapta las tarjetas originales de viajes. */
+/** Presenta las tarjetas y agrupa las acciones de reserva y chat de cada viaje. */
 const organizarViajesUsuario = () => {
     const filtro = $('#my-trip-form');
     const panel = filtro.closest('.main-panel');
@@ -26,6 +28,11 @@ const organizarViajesUsuario = () => {
         const datos = tarjeta.children('.col-md-9').addClass('reda-alojamientos-usuario__datos');
         datos.children('.row').first().addClass('reda-reservaciones-usuario__titulo');
         datos.children('.d-flex').first().addClass('reda-reservaciones-usuario__detalle');
+        const nombreAnfitrion = datos.find('a[href*="/users/show/"]').last().text().trim();
+        const acciones = $('<div class="reda-viajes-usuario__acciones"></div>');
+        acciones.append(tarjeta.find('.reda-reserve-btn').first());
+        datos.append(acciones);
+        agregarEnlaceChatReserva(tarjeta, acciones, nombreAnfitrion);
     });
 
     agregarEncabezadoArea(contenido, texto('Mis viajes'), texto('Consulta tus viajes y administra tus reservas'));

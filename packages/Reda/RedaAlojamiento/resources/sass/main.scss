@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos menús, calendarios de alojamientos, accesos del panel, mediaciones y negocios. */
+/* Estilos frontend del plugin, incluidos menús, calendarios, acciones de reservas y viajes, panel y mediaciones. */
 
 .reda-resultados {
     #properties_show {
@@ -1415,6 +1415,32 @@
         > div:first-child {
             min-width: 0;
         }
+    }
+
+    .reda-chat-btn a.btn-reda-chat-soft-v2 {
+        min-height: 44px;
+
+        &:focus-visible {
+            outline: 2px solid var(--reda-usuario-color-oscuro) !important;
+            outline-offset: 2px;
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    .reda-viajes-usuario__acciones {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .reda-viajes-usuario__acciones > .reda-reserve-btn,
+    .reda-viajes-usuario__acciones > .reda-chat-btn {
+        width: auto;
+        padding: 0;
+        clear: none;
     }
 }
 

@@ -4,7 +4,9 @@ Define la estructura de la interfaz de mensajería, incluyendo el sidebar con
 avatares duales (propiedad y participantes) y el contenedor para los mensajes
 enriquecidos y detalles de la reserva. Tolera mensajes sin reserva relacionada
 o con relaciones de participantes ausentes para evitar errores de renderizado.
-En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat.
+En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat; identifica
+cada conversación por alojamiento y participante para seleccionar enlaces directos.
+Presenta una entrada temporal cuando se abre una reserva sin mensajes previos.
 --}}
 @extends('template')
 @section('main')
@@ -30,6 +32,29 @@ En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat.
 								<div class="container-inbox reda-inbox-wrapper">
 									<sidebar>
 										<div class="list-wrap overflow-hidden-x">
+                                            @php
+                                                $participanteActual = $booking->host_id == Auth::id() ? $booking->user_id : $booking->host_id;
+                                                $conversacionNueva = !$sidebar_messages->contains(function ($mensaje) use ($booking, $participanteActual) {
+                                                    return (string) $mensaje->property_id === (string) $booking->property_id
+                                                        && (string) $mensaje->chat_partner_id === (string) $participanteActual;
+                                                });
+                                            @endphp
+                                            @if ($conversacionNueva)
+                                                <div class="list p-2 conversassion" data-id="{{ $booking->id }}" data-reda-propiedad-id="{{ $booking->property_id }}" data-reda-participante-id="{{ $participanteActual }}">
+                                                    <div class="reda-chat-avatar-container">
+                                                        <img class="reda-property-bg" src="{{ optional($booking->properties)->cover_photo ?? asset('img/unnamed.png') }}" alt="property" />
+                                                        <div class="reda-user-avatars">
+                                                            <img class="reda-user-avatar guest" src="{{ reda_get_profile_src($booking->users) }}" title="{{ __('Turista') }}: {{ optional($booking->users)->first_name }}" />
+                                                            <img class="reda-user-avatar host" src="{{ reda_get_profile_src($booking->host) }}" title="{{ __('Anfitrión') }}: {{ optional($booking->host)->first_name }}" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="info">
+                                                        <h3 class="font-weight-700 mb-1"><span class="reda-name-sidebar line-clamp-2">{{ optional($booking->properties)->name ?? __('Propiedad') }}</span></h3>
+                                                        <p class="text-muted text-14 mb-1">{{ optional($booking->host_id == Auth::id() ? $booking->users : $booking->host)->first_name }}</p>
+                                                        <p class="text-14 m-0">{{ __('Sin mensajes todavía') }}</p>
+                                                    </div>
+                                                </div>
+                                            @endif
 											@forelse ($sidebar_messages as $sideMsg)
 												@php
                                                     $user = $sideMsg->chat_partner;
@@ -39,7 +64,7 @@ En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat.
                                                     // Determinar si el último mensaje lo envió el usuario actual (web)
                                                     $loEnvieYo = ($sideMsg->sender_id == Auth::id() && ($sideMsg->sender_type === 'user' || !$sideMsg->sender_type));
 												@endphp
-												<div class="list p-2 {{ $bookingRelacionada ? 'conversassion' : '' }}" @if($bookingRelacionada) data-id="{{ $sideMsg->booking_id }}" @endif>
+												<div class="list p-2 {{ $bookingRelacionada ? 'conversassion' : '' }}" @if($bookingRelacionada) data-id="{{ $sideMsg->booking_id }}" data-reda-propiedad-id="{{ $sideMsg->property_id }}" data-reda-participante-id="{{ $sideMsg->chat_partner_id }}" @endif>
                                                     <div class="reda-chat-avatar-container">
                                                         <img class="reda-property-bg" src="{{ optional($sideMsg->properties)->cover_photo ?? asset('img/unnamed.png') }}" alt="property" />
                                                         <div class="reda-user-avatars">
@@ -75,7 +100,9 @@ En móvil oculta inicialmente los detalles de la reserva hasta abrir el chat.
 													</div>
 												</div>
 											@empty
-												{{ __('No conversation found') }}
+                                                @unless ($conversacionNueva)
+												    {{ __('No conversation found') }}
+                                                @endunless
 											@endforelse
 										</div>
 									</sidebar>

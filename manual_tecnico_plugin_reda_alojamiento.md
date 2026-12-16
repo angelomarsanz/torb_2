@@ -52,10 +52,13 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     `organizarPublicacionAlojamiento()` incorpora el encabezado y la navegación móvil compartidos a la creación y edición del alojamiento. `organizarCreacion()` presenta el formulario original en una tarjeta; `organizarPasos()` adapta la navegación y secciones existentes, identifica el paso activo y lo deja visible en móvil; `asociarEtiquetas()` vincula las etiquetas con los campos de creación y datos básicos. Se conservan formularios, rutas, controles, validaciones y eventos originales.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/reservacionesUsuario.js`
-    `organizarReservacionesUsuario()` adapta `/my-bookings` con el encabezado, navegación móvil y tarjetas compartidas, conservando el filtro, la paginación y las acciones originales y de Reda, incluido «Ver reserva».
+    `organizarReservacionesUsuario()` adapta `/my-bookings` con el encabezado, navegación móvil y tarjetas compartidas, conserva el filtro, la paginación y las acciones originales y añade «Enviar mensaje» con el ID de la reserva.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/dashboard/viajesUsuario.js`
-    `organizarViajesUsuario()` adapta `/trips/active` con el encabezado, navegación móvil y tarjetas compartidas, conservando el filtro, la paginación, los enlaces y las acciones de Reda.
+    `organizarViajesUsuario()` adapta `/trips/active` con el encabezado, navegación móvil y tarjetas compartidas, conserva el filtro, la paginación y las acciones originales, añade «Enviar mensaje» al anfitrión y agrupa las acciones aun si la de reserva ya fue insertada.
+
+### `packages/Reda/RedaAlojamiento/resources/js/general/enlaceChatReserva.js`
+    `agregarEnlaceChatReserva()` añade a una tarjeta de reservación o viaje un enlace accesible al Inbox con el ID de su reserva y el nombre de la contraparte.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/experiencia/indexExperiencias.js`
     `organizarNegociosUsuario()` identifica la barra de creación dentro del panel del índice, evitando los enlaces del menú; añade el encabezado y navegación móvil compartidos y aplica clases a las tarjetas existentes. El controlador de eliminación conserva la confirmación y sus acciones originales.
@@ -85,7 +88,7 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     Expone `siteName()` como `window.RedaNombreSitio` y los identificadores paginados para el calendario rápido en `properties`. Carga el script del perfil en `users/profile`, `users/profile/media`, `users/edit-verification` y `users/security`, el del panel en `dashboard`, el de alojamientos en `properties`, el de favoritos en `user/favourite`, el de reseñas en `users/reviews` y `users/reviews_by_you`, el de calificaciones de negocios en `reda/negocios/mis-calificaciones/qr` y `reda/negocios/mis-calificaciones/listado`, el de publicación en `property/create` y los pasos `listing/{id}/{step}`, el de reservaciones en `my-bookings` y el de viajes en `trips/active`.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Alojamientos del usuario
-    Estiliza filtros, tarjetas y calendario de consulta rápida con las variables del área de usuario; adapta imágenes, estados y acciones a móvil sin alterar los controles originales. En reservaciones y viajes mantiene el estado vacío en el flujo de la página para que no cubra el filtro.
+    Estiliza filtros, tarjetas y calendario de consulta rápida con las variables del área de usuario; adapta imágenes, estados y acciones a móvil sin alterar los controles originales. El enlace de mensaje tiene tamaño táctil y foco visible. En viajes alinea las acciones de reserva y mensaje en escritorio y las apila en móvil. En reservaciones y viajes mantiene el estado vacío en el flujo de la página para que no cubra el filtro.
 
 ### `packages/Reda/RedaAlojamiento/routes/web.php` — Disponibilidad propia
     Protege la consulta de disponibilidad del anfitrión mediante la sesión y la ruta `reda/alojamientos/{idPropiedad}/disponibilidad`.
@@ -94,7 +97,7 @@ Las directrices de `.github/copilot-instructions.md` incluyen en el manifiesto l
     `obtenerDisponibilidadPropia()` verifica que el alojamiento pertenezca al usuario antes de reutilizar `obtenerFechasOcupadas()`, que combina noches de reservas activas y fechas no disponibles, excluyendo la noche de salida salvo que esté bloqueada.
 
 ### `packages/Reda/RedaAlojamiento/resources/lang/es.json` — Disponibilidad propia
-    Añade textos del calendario rápido, sus controles y mensajes de error, y del acceso a tutoriales del panel.
+    Añade textos del calendario rápido, sus controles y mensajes de error, del acceso a tutoriales y de la etiqueta accesible del enlace de chat de reservaciones.
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Favoritos del usuario
     `reda-favoritos-usuario*` complementa las tarjetas compartidas del área de usuario, adapta el corazón a un control táctil y distingue su estado con las variables de color; mantiene el estado vacío dentro del flujo de la página.
@@ -319,7 +322,7 @@ Los pagos de demostración que se encontraran abiertos antes del cambio deben vo
   `ajustarAlturaMensaje($campo)` adapta la altura de los mensajes de selección de pago y comprobante a su contenido tanto en móvil como en escritorio. Se recalcula al inicializar, cargar o cambiar la plantilla, editar el mensaje, cambiar país o método de pago, restaurar la página o cambiar el tamaño de pantalla; no altera el texto ni la validación.
 
 ### `packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaInboxController.php`
-  `index()` y `message()` presentan las conversaciones sin añadir información de comprobantes.
+  `index()` permite abrir una reserva autorizada aun sin mensajes y conserva el historial agrupado por propiedad y participante; una reserva ajena o inexistente devuelve 404. `index()` y `message()` no añaden información de comprobantes.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/messages.blade.php`
   Muestra la nota escapada con saltos, sin enlaces a comprobantes de pago.
@@ -405,10 +408,10 @@ Los correos pendientes se guardan en la base de datos y el agente asignado puede
   `abrirSolicitud()` consulta autorización y vencimiento, permite texto o archivos acumulativos y actualiza el chat tras responder; si falla la actualización, advierte que la respuesta ya fue enviada y se debe reabrir la conversación. `prepararVigencias()` retira el botón al vencer el plazo informado por el servidor en cargas iniciales o dinámicas; el servidor vuelve a validar cada envío. `restaurarChat()` recupera el modal de mediación al cerrar el formulario o el aviso de error, sin superponer ambos formularios. `renderizarRespuestas()` presenta respuestas propias y `mostrarError()` informa errores sin interpretar HTML. El enlace desde correo abre el mismo modal.
 
 ### `packages/Reda/RedaAlojamiento/resources/js/vistas/inbox/inbox.js`
-  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo. `RedaActualizarChatInformacion()` recarga la conversación visible tras una respuesta y evita reemplazar otra si se cambió de reserva durante la petición. `aplicarDiseñoInbox()` localiza el panel a partir del título de Inbox, lo oculta, marca la página con las clases del área de usuario y añade el encabezado común. `actualizarVisibilidadReserva()` sincroniza la tarjeta con la apertura y carga del chat móvil; el controlador delegado descarta respuestas de selecciones anteriores y el de Enter conserva el envío al cambiar de conversación.
+  Importa el módulo de información adicional, notifica la sustitución dinámica de mensajes para inicializar sus plazos y evita abrir simultáneamente el aviso de privacidad al entrar desde un correo. `process()` selecciona el hilo por propiedad y participante en enlaces directos y abre en móvil el chat sin mensajes; al enviar actualiza la entrada agrupada y recarga únicamente si falta. `RedaActualizarChatInformacion()` recarga la conversación visible tras una respuesta y evita reemplazar otra si se cambió de reserva durante la petición. `aplicarDiseñoInbox()` localiza el panel a partir del título de Inbox, lo oculta, marca la página con las clases del área de usuario y añade el encabezado común. `actualizarVisibilidadReserva()` sincroniza la tarjeta con la apertura y carga del chat móvil; el controlador delegado descarta respuestas de selecciones anteriores y el de Enter conserva el envío al cambiar de conversación.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/inbox.blade.php`
-  Presenta las conversaciones, mensajes y detalles de reserva sin sustituir sus acciones; el panel de reserva comienza oculto en móvil y se conserva visible en escritorio con las clases de Bootstrap.
+  Presenta las conversaciones, mensajes y detalles de reserva sin sustituir sus acciones; cada entrada expone la propiedad y el participante para seleccionar el hilo agrupado. Si la reserva abierta no tiene hilo, muestra una entrada temporal sin guardar mensajes. El panel de reserva comienza oculto en móvil y se conserva visible en escritorio con las clases de Bootstrap.
 
 ### `packages/Reda/RedaAlojamiento/resources/views/users/messages.blade.php`
   Presenta el contenido privado escapado generado en el servidor y «Responder solicitud» o «Agregar más información» únicamente cuando la solicitud sigue vigente para el destinatario autenticado. El envío con Enter lo gestiona `inbox.js`, sin cargar anticipadamente el script original dependiente de jQuery.
@@ -619,7 +622,7 @@ En Alojamientos → Reservaciones, cada fila ofrece «Ver reserva» para esa res
 
 El modal también muestra el estado traducido y el teléfono de la contraparte: el huésped ve el del anfitrión registrado en la reserva y el anfitrión ve el del huésped de la reserva seleccionada. El servidor solo entrega el teléfono tras verificar el acceso a la reserva. Prefiere el número internacional guardado y utiliza el nacional si no hay uno completo; un prefijo aislado no es un teléfono. Si el usuario está eliminado o no tiene número, se indica «No disponible».
 
-- **packages/Reda/RedaAlojamiento/resources/js/reserve-injection.js:** `fetchActiveBookings()` consulta la lista de propiedades propias y reservas vigentes; `addReserveButton()` omite propiedades propias y usa el identificador de la fila en Reservaciones; `notificarErrorConsulta()` informa fallos. La consulta del huésped conserva la prioridad de vigencia.
+- **packages/Reda/RedaAlojamiento/resources/js/reserve-injection.js:** `fetchActiveBookings()` consulta la lista de propiedades propias y reservas vigentes; `addReserveButton()` omite propiedades propias, usa el identificador de la fila en Reservaciones y coloca la acción de viajes en su contenedor compartido cuando existe; `notificarErrorConsulta()` informa fallos. La consulta del huésped conserva la prioridad de vigencia.
 - **packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/propiedad_detalle.js:** `setupUI()` conserva el resumen sin crear el botón flotante del dueño; `init()` no registra el acceso de reserva para ese caso. `checkActiveBookingStatus()` y `ejecutarAperturaSegura()` leen el mapa correcto de reservas.
 - **packages/Reda/RedaAlojamiento/resources/js/vistas/frontend/verDetalleReservaModal.js:** `obtenerDetallesReserva()` envía opcionalmente el ID de la reserva; `mostrarModalDetalle()` incorpora el huésped, estado y teléfono mediante texto escapado, presenta el desglose como «Personas» y alinea los iconos con `fa-fw`.
 - **packages/Reda/RedaAlojamiento/src/Http/Controllers/General/RedaBookingController.php:** `getActiveBookingPropertyIds()` agrega el mapa de propiedades propias; `getBookingDetails()` distingue la consulta del huésped de la reserva seleccionada por el anfitrión, autoriza esta última por reserva, propiedad y anfitrión y entrega el nombre del huésped, estado y teléfono de la contraparte.

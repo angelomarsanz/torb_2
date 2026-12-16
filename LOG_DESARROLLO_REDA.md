@@ -2,6 +2,27 @@
 
 Este archivo sirve como memoria técnica para que Gemini pueda recordar los avances, decisiones arquitectónicas y tareas completadas en sesiones anteriores.
 
+## [16 de Diciembre, 2026] - Acciones de Mis viajes
+- **Interfaz:** las acciones de reserva y mensaje comparten contenedor en cada viaje y se alinean en escritorio; en móvil permanecen apiladas.
+- **Validación:** en navegador con tarjetas y respuestas simuladas se probaron ambos órdenes de carga de los scripts y el orden accesible de las acciones. Las reglas de distribución se comprobaron a 360, 390, 768, 1024 y 1440 px; falta verificar el CSS compilado en Vesta.
+- **Despliegue:** pendientes aceptación, compilación y prueba en Vesta.
+
+---
+
+## [16 de Diciembre, 2026] - Chat desde Mis viajes
+- **Interfaz:** cada viaje enlaza al Inbox de su reserva para contactar al anfitrión. Un atributo en la vista original expone el ID y un módulo compartido genera el mismo botón usado por las reservaciones del anfitrión.
+- **Validación:** en navegador, con tarjetas simuladas, se comprobaron dos reservas y la conservación de acciones en viajes y reservaciones; sintaxis PHP revisada. La prueba Laravel y el flujo real requieren Vesta.
+- **Despliegue:** pendientes aceptación, compilación y prueba en Vesta.
+
+---
+
+## [15 de Diciembre, 2026] - Chat desde las reservaciones
+- **Interfaz:** cada reserva de `/my-bookings` enlaza al Inbox usando su identificador y conserva el botón de detalles. El chat abre en móvil y escritorio.
+- **Buzón:** acepta únicamente reservas de sus participantes, permite iniciar un chat sin mensajes y selecciona correctamente los hilos agrupados por huésped y alojamiento. Muestra una entrada temporal sin crear mensajes y actualiza la lista al enviar.
+- **Despliegue:** pendiente de aceptación, compilación y prueba en Vesta.
+
+---
+
 ## [15 de Diciembre, 2026] - Tutoriales en el panel
 - **Interfaz:** el panel añade una tarjeta con acceso a `https://ayuda.rumi.com.ve` y el nombre configurado; comparte estilo y anchura con la tarjeta de alojamientos y se apila en móvil. Su icono puede sustituirse por un SVG.
 - **Validación:** en navegador se ejecutó el script con una estructura simulada y reglas de distribución equivalentes a 360, 390, 768, 1024 y 1440 px; se revisaron las anchuras, los enlaces, el nombre configurable y la ausencia de desbordamiento. JSON y diferencias revisados; falta probar el CSS compilado en Vesta.

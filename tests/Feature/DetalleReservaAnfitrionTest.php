@@ -5,11 +5,14 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Reda\RedaAlojamiento\Http\Controllers\General\RedaBookingController;
+use Reda\RedaAlojamiento\Http\Controllers\General\RedaInboxController;
+use Reda\RedaAlojamiento\Services\EstadoSolicitudInformacionService;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -147,6 +150,97 @@ class DetalleReservaAnfitrionTest extends TestCase
         $respuesta = (new RedaBookingController())->getBookingDetails(Request::create('/', 'GET', ['reserva_id' => 22]), 10)->getData(true);
         $this->assertTrue($respuesta['success']);
         $this->assertNull($respuesta['respuesta']['telefono_contraparte']);
+    }
+
+    /** Prepara las tablas mínimas para abrir el Inbox sin consultar servicios externos. */
+    private function prepararInbox(): void
+    {
+        Schema::create('messages', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('booking_id');
+            $tabla->unsignedInteger('property_id');
+            $tabla->unsignedInteger('sender_id');
+            $tabla->unsignedInteger('receiver_id');
+            $tabla->text('message');
+            $tabla->boolean('read')->default(false);
+            $tabla->softDeletes();
+            $tabla->timestamps();
+        });
+        Schema::create('reda_mensajes_metadata', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('message_id');
+            $tabla->string('sender_type');
+        });
+        Schema::create('destinatarios_informacion_mediacion', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('mensaje_id');
+            $tabla->unsignedInteger('usuario_id');
+        });
+        Schema::create('disputas', function (Blueprint $tabla) {
+            $tabla->increments('id');
+            $tabla->unsignedInteger('booking_id');
+        });
+        Schema::create('admin', function (Blueprint $tabla) {
+            $tabla->increments('id');
+        });
+        $servicio = \Mockery::mock(EstadoSolicitudInformacionService::class);
+        $servicio->shouldReceive('adjuntar')->zeroOrMoreTimes();
+        $this->app->instance(EstadoSolicitudInformacionService::class, $servicio);
+    }
+
+    /** Una reserva propia sin mensajes abre un chat vacío con el huésped correcto. */
+    public function test_abre_chat_de_reserva_sin_mensajes(): void
+    {
+        $this->prepararInbox();
+        $this->actingAs(User::findOrFail(1));
+        $vista = (new RedaInboxController())->index(Request::create('/inbox', 'GET', ['id' => '21']));
+        $datos = $vista->getData();
+        $this->assertSame(21, $datos['booking']->id);
+        $this->assertSame(2, $datos['booking']->user_id);
+        $this->assertCount(0, $datos['sidebar_messages']);
+        $this->assertCount(0, $datos['messages']);
+    }
+
+    /** El viajero abre la reserva propia y conversa con el anfitrión correspondiente. */
+    public function test_el_viajero_abre_chat_con_su_anfitrion(): void
+    {
+        $this->prepararInbox();
+        $this->actingAs(User::findOrFail(3));
+        $datos = (new RedaInboxController())->index(Request::create('/inbox', 'GET', ['id' => '22']))->getData();
+        $this->assertSame(22, $datos['booking']->id);
+        $this->assertSame(3, $datos['booking']->user_id);
+        $this->assertSame(1, $datos['booking']->host_id);
+        $this->assertCount(0, $datos['messages']);
+    }
+
+    /** El hilo previo de la misma pareja se conserva aunque pertenezca a otra reserva. */
+    public function test_abre_historial_agrupado_de_otra_reserva(): void
+    {
+        $this->prepararInbox();
+        DB::table('bookings')->insert([
+            'id' => 23, 'property_id' => 10, 'host_id' => 1, 'user_id' => 2, 'code' => 'CCC',
+            'status' => 'Accepted', 'start_date' => '2030-03-01', 'end_date' => '2030-03-03',
+            'guest' => 1, 'total_night' => 2, 'total' => 50,
+        ]);
+        DB::table('messages')->insert([
+            'booking_id' => 23, 'property_id' => 10, 'sender_id' => 2, 'receiver_id' => 1,
+            'message' => 'Mensaje anterior', 'read' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs(User::findOrFail(1));
+        $datos = (new RedaInboxController())->index(Request::create('/inbox', 'GET', ['id' => '21']))->getData();
+        $this->assertSame(21, $datos['booking']->id);
+        $this->assertSame(23, $datos['sidebar_messages']->first()->booking_id);
+        $this->assertCount(1, $datos['messages']);
+        $this->assertSame('Mensaje anterior', $datos['messages']->first()->message);
+    }
+
+    /** Un usuario ajeno no puede abrir el chat de una reserva por su identificador. */
+    public function test_no_abre_chat_de_reserva_ajena(): void
+    {
+        $this->prepararInbox();
+        $this->actingAs(User::findOrFail(4));
+        $this->expectException(ModelNotFoundException::class);
+        (new RedaInboxController())->index(Request::create('/inbox', 'GET', ['id' => '21']));
     }
 
     /** Se conserva el número nacional cuando no existe un formato internacional útil. */

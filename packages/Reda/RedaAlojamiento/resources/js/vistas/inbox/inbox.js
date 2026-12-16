@@ -7,6 +7,7 @@
  * al módulo de solicitudes al sustituir dinámicamente los mensajes y actualiza el chat al responder.
  * Aplica además el diseño compartido del área de usuario y mantiene sincronizados
  * los datos y la visibilidad de la reserva al cambiar de conversación en móvil.
+ * Permite abrir reservas sin mensajes y selecciona hilos agrupados desde enlaces directos.
  */
 import './informacionAdicional';
 import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
@@ -120,8 +121,8 @@ import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
 
     /**
      * Inicializa el procesamiento de la lista de conversaciones y vincula los eventos iniciales.
-     * Prioriza la conversación indicada en la URL (?id=...) para sincronizar el estado activo
-     * de inmediato sin depender de eventos de clic artificiales o temporizadores.
+     * Prioriza la reserva indicada en la URL (?id=...), incluso si su hilo está
+     * agrupado bajo otra reserva o aún no aparece en la lista.
      * @returns {void}
      */
     function process() {
@@ -139,9 +140,15 @@ import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
         const urlBookingId = urlParams.get('id');
 
         let targetIndex = -1;
-        if (urlBookingId) {
+        const envioActual = $('#messages .send-btn');
+        const reservaAbierta = envioActual.attr('data-booking');
+        const enlaceDirecto = urlBookingId && reservaAbierta === String(Number(urlBookingId));
+        if (enlaceDirecto) {
+            const propiedad = envioActual.attr('data-property');
+            const participante = envioActual.attr('data-receiver');
             list.forEach((l, i) => {
-                if (String($(l).data('id')) === String(urlBookingId)) {
+                if ($(l).attr('data-reda-propiedad-id') === propiedad
+                    && $(l).attr('data-reda-participante-id') === participante) {
                     targetIndex = i;
                 }
             });
@@ -155,6 +162,12 @@ import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
             try {
                 list[targetIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
             } catch (e) {}
+        } else if (enlaceDirecto) {
+            selected = true;
+            if (window.innerWidth < 768) {
+                $('.reda-inbox-wrapper').addClass('chat-active');
+                actualizarVisibilidadReserva();
+            }
         } else if (ls != null && list[ls]) {
             selected = true;
             // No activar vista de chat automáticamente en móvil al cargar si no viene de acción directa
@@ -333,11 +346,18 @@ import { agregarEncabezadoArea } from '../../general/navegacionUsuario.js';
             scrollChatToBottom();
 
             // Actualizar el último mensaje en el sidebar dinámicamente
-            const $sidebarItem = $(`.conversassion[data-id="${booking_id}"]`);
+            const $sidebarItem = $('.conversassion').filter(function () {
+                return $(this).attr('data-reda-propiedad-id') === String(property_id)
+                    && $(this).attr('data-reda-participante-id') === String(receiver_id);
+            }).first();
             if ($sidebarItem.length) {
                 const truncatedMsg = msg.length > 20 ? msg.substring(0, 20) + '...' : msg;
                 const checkIcon = '<i class="fas fa-check mr-1"></i>';
                 $sidebarItem.find('p.m-0.text-14').html(checkIcon + sanitize(truncatedMsg));
+            } else {
+                isSending = false;
+                window.location.reload();
+                return;
             }
         } else {
             alert(data.mensaje_usuario || (window.RedaAlojamientoJson["Error al enviar mensaje"] || "Error al enviar mensaje"));
