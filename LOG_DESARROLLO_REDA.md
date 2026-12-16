@@ -9,6 +9,15 @@ Este archivo sirve como memoria técnica para que Gemini pueda recordar los avan
 - **Pruebas:** `tests/Feature/DetalleReservaAnfitrionTest.php` cubre días manuales, reservas, estados, otras propiedades, fechas pasadas y salida coincidente con una noche bloqueada. Pendiente ejecución en Vesta.
 - **Control:** Actualizados `manual_tecnico_plugin_reda_alojamiento.md`, `previo_cambios_realizados.md`, este registro y la lista de `subir_archivos_puntuales.sh`. Sintaxis PHP y diferencias revisadas; pendientes subida y pruebas funcionales en Vesta. No se necesita migración ni compilación.
 
+---
+
+## [14 de Diciembre, 2026] - Botones de publicación del encabezado
+- **Interfaz:** el botón de alojamiento conserva su estado normal y usa gris claro y texto del color principal al pasar el cursor o recibir foco visible; el de negocio usa borde y texto principales sobre fondo transparente, y fondo principal con texto blanco en esos estados. Reglas para escritorio y menú móvil, sin modificar enlaces.
+- **Validación:** estilos temporales probados en la página de acceso a 1440 y 390 px con un color principal alternativo; se verificaron los estados normales y activos sin desplegar. `git diff --check` sin errores.
+- **Despliegue:** pendiente de aceptación, compilación y prueba en Vesta.
+
+---
+
 ## [14 de Diciembre, 2026] - Nombre configurable en textos visibles
 - **Interfaz:** se reutiliza `siteName()` para el texto de testimonios del inicio, los mensajes de WhatsApp, la bienvenida móvil y el consentimiento KYC; el cartel QR usa el logo configurado y los mensajes técnicos usan un texto genérico con sus claves históricas cuando corresponde.
 - **Correos:** las vistas de correo revisadas ya usan `siteName()` y no contienen el nombre anterior. No se modificaron datos ni plantillas almacenadas en la base de datos; en el respaldo aparecen referencias en contenido y otras tablas que deben revisarse por separado.

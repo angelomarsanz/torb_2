@@ -1,4 +1,4 @@
-/* Estilos frontend del plugin, incluidos menús de visitantes y usuarios, resultados, panel, mediaciones, calificaciones, alojamientos y negocios. */
+/* Estilos frontend del plugin, incluidos menús, botones del encabezado, resultados, panel, mediaciones, calificaciones, alojamientos y negocios. */
 
 .reda-resultados {
     #properties_show {
@@ -6818,6 +6818,38 @@
         border-color: #17a665 !important;
         box-shadow: 0 6px 12px rgba(29, 191, 115, 0.3) !important;
     }
+}
+
+a[aria-label="property-create"] > .btn-menu-reda-compact:hover,
+a[aria-label="property-create"] > .btn-menu-reda-compact:focus-visible,
+#left_modal .mobile-side > a[href*="property/create"] > .btn-menu-reda-compact:hover,
+#left_modal .mobile-side > a[href*="property/create"] > .btn-menu-reda-compact:focus-visible,
+#left_modal.reda-menu-movil-visitante .mobile-side > a[href*="property/create"] > .btn-menu-reda-compact:hover,
+#left_modal.reda-menu-movil-visitante .mobile-side > a[href*="property/create"] > .btn-menu-reda-compact:focus-visible {
+    background-color: var(--bg-soft, #f7f7f7) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+    box-shadow: none !important;
+}
+
+#nav-publica-experiencia .btn-menu-reda-compact,
+#nav-publica-experiencia-movil .btn-menu-reda-compact,
+#left_modal.reda-menu-movil-visitante .mobile-side > #nav-publica-experiencia-movil > .btn-menu-reda-compact {
+    background-color: transparent !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+    box-shadow: none !important;
+}
+
+#nav-publica-experiencia .btn-menu-reda-compact:hover,
+#nav-publica-experiencia .btn-menu-reda-compact:focus-visible,
+#nav-publica-experiencia-movil .btn-menu-reda-compact:hover,
+#nav-publica-experiencia-movil .btn-menu-reda-compact:focus-visible,
+#left_modal.reda-menu-movil-visitante .mobile-side > #nav-publica-experiencia-movil > .btn-menu-reda-compact:hover,
+#left_modal.reda-menu-movil-visitante .mobile-side > #nav-publica-experiencia-movil > .btn-menu-reda-compact:focus-visible {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #fff !important;
 }
 
 @media (max-width: 991px) {

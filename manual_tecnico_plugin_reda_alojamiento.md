@@ -1,5 +1,10 @@
 # Documentación de Archivos del Plugin RedaAlojamiento
 
+## Botones de publicación del encabezado
+
+### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Botones de publicación
+    El botón de alojamiento conserva su estado normal y usa fondo gris claro y texto del color principal al pasar el cursor o recibir foco visible. El botón de negocio usa borde y texto del color principal sobre fondo transparente, y cambia a fondo principal y texto blanco en esos estados, tanto en escritorio como en el menú móvil.
+
 ## Logo del encabezado en móvil
 
 ### `packages/Reda/RedaAlojamiento/resources/sass/main.scss` — Logo del encabezado
