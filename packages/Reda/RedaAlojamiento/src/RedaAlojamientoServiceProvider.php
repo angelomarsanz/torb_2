@@ -106,6 +106,8 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
         $router->aliasMiddleware(\Reda\RedaAlojamiento\Services\Kyc\AplicadorMiddlewareKyc::ALIAS, \Reda\RedaAlojamiento\Http\Middleware\EnsureKycVerified::class);
         // Datos de identidad (nombres y fecha de nacimiento) bloqueados en el perfil del usuario verificado
         $router->aliasMiddleware(\Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::ALIAS, \Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::class);
+        // Datos de perfil (user_details) que el administrador corrige en admin/edit-customer/{id}
+        $router->aliasMiddleware(\Reda\RedaAlojamiento\Http\Middleware\GuardarPerfilClienteAdmin::ALIAS, \Reda\RedaAlojamiento\Http\Middleware\GuardarPerfilClienteAdmin::class);
         \App\Models\Properties::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
         \App\Models\Bookings::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
         \Reda\RedaAlojamiento\Models\Experiencia\Experiencia::observe(\Reda\RedaAlojamiento\Observers\BloqueoKycObserver::class);
@@ -259,6 +261,10 @@ class RedaAlojamientoServiceProvider extends ServiceProvider
             foreach ($this->app['router']->getRoutes()->getRoutes() as $ruta) {
                 if ($ruta->uri() === 'users/profile' && in_array('POST', $ruta->methods(), true)) {
                     $ruta->middleware(\Reda\RedaAlojamiento\Http\Middleware\ProtegerDatosIdentidadKyc::ALIAS);
+                }
+
+                if ($ruta->uri() === 'admin/edit-customer/{id}' && in_array('POST', $ruta->methods(), true)) {
+                    $ruta->middleware(\Reda\RedaAlojamiento\Http\Middleware\GuardarPerfilClienteAdmin::ALIAS);
                 }
             }
         });

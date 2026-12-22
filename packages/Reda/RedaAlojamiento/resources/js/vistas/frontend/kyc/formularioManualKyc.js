@@ -4,7 +4,8 @@
  * tamaño de archivo) y envía todo al servidor, que repite y decide todas las validaciones. Los documentos que se
  * piden dependen del tipo elegido (por ejemplo, el pasaporte no tiene reverso). También atiende las correcciones
  * pedidas por un administrador: precarga los datos y deja los documentos como opcionales (se conserva el actual
- * si no se elige uno nuevo).
+ * si no se elige uno nuevo). En una solicitud nueva precarga el tipo y el número de documento del perfil del
+ * usuario (opciones.datos_perfil), que puede cambiar.
  *
  * Diseño: formulario de una columna en el celular (campos grandes, 16 px para evitar el zoom de iOS) y de dos
  * columnas en escritorio. Los errores del servidor se muestran junto a cada campo.
@@ -167,7 +168,9 @@ export const abrirFormularioManualKyc = ({ opciones, correccion = null }) => {
         const tamanoMaximo = (limites.tamano_maximo_kb || 5120) * 1024;
         const paises = listarPaises(opciones.paises, opciones.pais_predeterminado);
         const edadMinima = opciones.edad_minima || 18;
-        const tipoInicial = datos.tipo_documento || (tipos[0] ? tipos[0].clave : '');
+        // Valores predefinidos desde el perfil (solo en solicitudes nuevas; en una corrección mandan los datos enviados)
+        const perfil = esCorreccion ? {} : (opciones.datos_perfil || {});
+        const tipoInicial = datos.tipo_documento || perfil.tipo_documento || (tipos[0] ? tipos[0].clave : '');
 
         $('#' + ID_MODAL).remove();
 
@@ -194,7 +197,7 @@ export const abrirFormularioManualKyc = ({ opciones, correccion = null }) => {
                         <div class="form-row">
                             ${campoSeleccion({ nombre: 'tipo_documento', etiqueta: t('Tipo de documento'), opciones: opcionesTipos })}
                             ${campoSeleccion({ nombre: 'pais_expedicion', etiqueta: t('País que expidió el documento'), opciones: opcionesPaises(paises, datos.pais_expedicion || opciones.pais_predeterminado) })}
-                            ${campoTexto({ nombre: 'numero_documento', etiqueta: t('Número de documento'), valor: datos.numero_documento || '', atributos: 'maxlength="30"' })}
+                            ${campoTexto({ nombre: 'numero_documento', etiqueta: t('Número de documento'), valor: datos.numero_documento || perfil.numero_documento || '', atributos: 'maxlength="30"' })}
                         </div>
 
                         <h6 class="reda-kyc-seccion">${escapar(t('Tus datos'))}</h6>

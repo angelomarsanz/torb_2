@@ -40,6 +40,8 @@ if (buildAlojamiento) {
     // Js Admin KYC (verificación de identidad)
     mix.js('packages/Reda/RedaAlojamiento/resources/js/admin/vistas/kyc/indexKyc.js', 'public/js/reda/admin/vistas/kyc/indexKyc.min.js');
     mix.js('packages/Reda/RedaAlojamiento/resources/js/admin/vistas/kyc/detalleKyc.js', 'public/js/reda/admin/vistas/kyc/detalleKyc.min.js');
+    // Js Admin: campos de perfil del cliente en admin/edit-customer
+    mix.js('packages/Reda/RedaAlojamiento/resources/js/admin/vistas/cliente/camposPerfilCliente.js', 'public/js/reda/admin/vistas/cliente/camposPerfilCliente.min.js');
     // Js Admin por vistas
     mix.js('packages/Reda/RedaAlojamiento/resources/js/admin/vistas/experiencia/opcionesTipoDeNegocios.js',
         'public/js/reda/admin/vistas/experiencia/opcionesTipoDeNegocios.min.js');

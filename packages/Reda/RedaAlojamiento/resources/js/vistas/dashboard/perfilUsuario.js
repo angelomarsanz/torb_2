@@ -2,8 +2,9 @@
  * Prepara las cuatro pantallas del perfil sin sustituir formularios, validaciones
  * ni enlaces. Comparte el encabezado, las pestañas y la navegación móvil reutilizable;
  * presenta opciones de archivo y cámara con vista previa y comprobación de formato.
- * En el formulario de datos personales bloquea nombres, apellidos y fecha de nacimiento cuando la identidad
- * está verificada (window.RedaDatosIdentidadBloqueados, definido por el servidor). El servidor hace cumplir
+ * En el formulario de datos personales agrega «Tipo de documento» y «Número de documento» (se guardan como
+ * details[...] y los persiste el controlador original) y bloquea nombres, apellidos, fecha de nacimiento y
+ * documento cuando la identidad está verificada (window.RedaDatosIdentidadBloqueados, definido por el servidor). El servidor hace cumplir
  * el bloqueo de todos modos; aquí solo se evita que el usuario intente editarlos.
  */
 
@@ -191,6 +192,53 @@ const organizarSeccionesPerfil = (navegacion) => {
 };
 
 /**
+ * Agrega al formulario original los campos «Tipo de documento» (desplegable) y «Número de documento», justo
+ * después de «Dónde vives». Los datos los define el servidor en window.RedaPerfilDocumento.
+ *
+ * @param {jQuery} formulario Formulario original #profile_update.
+ */
+const agregarCamposDocumento = (formulario) => {
+    const datos = window.RedaPerfilDocumento;
+    const referencia = formulario.find('input[name="details[live]"]').closest('.col-md-6');
+    if (!datos || !Array.isArray(datos.tipos) || !referencia.length) return;
+
+    const selector = $('<select class="form-control text-16" id="tipo_documento_identidad" name="details[tipo_documento_identidad]"></select>');
+    selector.append($('<option value=""></option>').text(textoPerfil('Selecciona el tipo de documento')));
+    datos.tipos.forEach((tipo) => {
+        selector.append($('<option></option>').val(tipo.clave).text(tipo.etiqueta).prop('selected', tipo.clave === datos.tipo));
+    });
+
+    const numero = $('<input class="form-control text-16" type="text" id="numero_documento_identidad" name="details[numero_documento_identidad]" maxlength="30" autocomplete="off">')
+        .val(datos.numero || '')
+        .attr('placeholder', textoPerfil('Ejemplo: V-12345678, E-123456789 o J-405123456789'));
+
+    const grupo = (id, etiqueta, control) => $('<div class="col-md-6"></div>').append(
+        $('<div class="form-group mt-3"></div>').append($('<label></label>').attr('for', id).text(etiqueta), control)
+    );
+    referencia.after(
+        grupo('tipo_documento_identidad', textoPerfil('Tipo de documento'), selector),
+        grupo('numero_documento_identidad', textoPerfil('Número de documento'), numero)
+    );
+
+    // Validación del navegador con el validador del formulario original (el servidor repite la comprobación)
+    if ($.validator && formulario.data('validator')) {
+        $.validator.addMethod('documentoIdentidad', function (valor, elemento) {
+            return this.optional(elemento) || (/^[A-Za-z0-9][A-Za-z0-9\-.\s]*$/.test(valor) && valor.replace(/[^A-Za-z0-9]/g, '').length >= 4);
+        }, textoPerfil('El número de documento solo puede tener letras, números y guiones (por ejemplo E-123456789).'));
+        numero.rules('add', {
+            documentoIdentidad: true,
+            required: () => selector.val() !== '',
+            messages: { required: textoPerfil('Indica el tipo y el número de documento.') }
+        });
+        selector.rules('add', {
+            required: () => $.trim(numero.val()) !== '',
+            messages: { required: textoPerfil('Indica el tipo y el número de documento.') }
+        });
+        selector.on('change', () => numero.valid());
+    }
+};
+
+/**
  * Bloquea los controles de identidad del formulario cuando el usuario tiene la identidad verificada y
  * muestra el motivo. Los campos de texto quedan de solo lectura (se siguen enviando); los selectores de la
  * fecha se deshabilitan y el servidor restituye su valor guardado.
@@ -202,7 +250,8 @@ const bloquearDatosIdentidad = (formulario, titulo) => {
     const bloqueados = Array.isArray(window.RedaDatosIdentidadBloqueados) ? window.RedaDatosIdentidadBloqueados : [];
     const bloqueaNombres = bloqueados.includes('nombres');
     const bloqueaFecha = bloqueados.includes('fecha_nacimiento');
-    if (!bloqueaNombres && !bloqueaFecha) return;
+    const bloqueaDocumento = bloqueados.includes('documento');
+    if (!bloqueaNombres && !bloqueaFecha && !bloqueaDocumento) return;
 
     /** Marca el control y agrega el candado a la etiqueta de su grupo (una vez por grupo). */
     const marcar = (campos) => {
@@ -221,11 +270,17 @@ const bloquearDatosIdentidad = (formulario, titulo) => {
         marcar(formulario.find('#user_birthday_month, #user_birthday_day, #user_birthday_year').prop('disabled', true));
     }
 
+    if (bloqueaDocumento) {
+        // El tipo (deshabilitado, el servidor restituye su valor) y el número (solo lectura, se sigue enviando)
+        marcar(formulario.find('#tipo_documento_identidad').prop('disabled', true));
+        marcar(formulario.find('#numero_documento_identidad').prop('readonly', true).attr('aria-readonly', 'true'));
+    }
+
     const aviso = $('<div class="reda-perfil-usuario__aviso-identidad" id="reda-aviso-identidad" role="note"></div>');
     aviso.append(
         $('<span aria-hidden="true"><i class="fas fa-shield-alt"></i></span>'),
         $('<p></p>').text(textoPerfil(
-            'Tu identidad está verificada, por eso tu nombre, apellidos y fecha de nacimiento no se pueden modificar. Si alguno es incorrecto, contacta a soporte.'
+            'Tu identidad está verificada, por eso tus datos de identidad (nombre, apellidos, fecha de nacimiento y documento) no se pueden modificar. Si alguno es incorrecto, contacta a soporte.'
         ))
     );
     titulo.after(aviso);
@@ -263,6 +318,7 @@ const organizarPerfilUsuario = () => {
     formulario.find('select[name="details[gender]"]').attr('id', 'user_gender');
     formulario.find('label[for="user_birthdate"]').attr('for', 'user_birthday_month');
     formulario.find('#save_btn').addClass('reda-area-usuario__boton');
+    agregarCamposDocumento(formulario);
     bloquearDatosIdentidad(formulario, titulo);
 };
 

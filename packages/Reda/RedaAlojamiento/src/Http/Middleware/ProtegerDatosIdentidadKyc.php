@@ -6,7 +6,11 @@
  * mantiene bloqueados (nombre, apellido y fecha de nacimiento) cuando el usuario tiene la identidad verificada.
  * Así el UserController original no cambia: recibe siempre los datos guardados, aunque el navegador envíe otros
  * (formulario manipulado, controles habilitados desde la consola o petición directa).
- * No interviene en peticiones GET, sin usuario autenticado, en el panel administrativo ni con la protección apagada.
+ * También valida y normaliza el tipo y el número de documento del perfil (details[tipo_documento_identidad] y
+ * details[numero_documento_identidad]) para cualquier usuario: si el par es inválido, vuelve al formulario con el
+ * mensaje de error sin guardar nada; si es válido, deja el número sin espacios sobrantes y en mayúsculas.
+ * No interviene en peticiones GET, sin usuario autenticado ni en el panel administrativo; la restitución de los
+ * campos bloqueados se apaga con KYC_BLOQUEAR_DATOS_IDENTIDAD=false (la validación del documento sigue activa).
  * Se añade a la ruta desde el ServiceProvider.
  *
  * @package    Reda\RedaAlojamiento
@@ -44,6 +48,36 @@ class ProtegerDatosIdentidadKyc
         }
 
         $campos = $this->datosIdentidad->camposBloqueados((int) $usuario->getAuthIdentifier());
+        $documento = null;
+
+        if (in_array(DatosIdentidadKyc::CAMPO_DOCUMENTO, $campos, true)) {
+            // Documento bloqueado: se restituye el guardado (ya es válido)
+            $documento = $this->datosIdentidad->documentoGuardado((int) $usuario->getAuthIdentifier());
+        } else {
+            $detalles = $peticion->input('details');
+            $detalles = is_array($detalles) ? $detalles : [];
+            $tipo = $detalles[DatosIdentidadKyc::DETALLE_TIPO] ?? '';
+            $numero = $detalles[DatosIdentidadKyc::DETALLE_NUMERO] ?? '';
+
+            if (!is_scalar($tipo) || !is_scalar($numero)) {
+                return $this->rechazar(__('El tipo de documento no es válido.'));
+            }
+
+            $tipo = trim((string) $tipo);
+            $numero = $this->datosIdentidad->normalizarNumero((string) $numero);
+            $error = $this->datosIdentidad->errorDocumento($tipo, $numero);
+
+            if ($error !== null) {
+                return $this->rechazar($error);
+            }
+
+            if ($tipo !== '') {
+                $peticion->merge(['details' => array_merge($detalles, [
+                    DatosIdentidadKyc::DETALLE_TIPO => $tipo,
+                    DatosIdentidadKyc::DETALLE_NUMERO => $numero,
+                ])]);
+            }
+        }
 
         if ($campos === []) {
             return $siguiente($peticion);
@@ -64,10 +98,30 @@ class ProtegerDatosIdentidadKyc
             }
         }
 
+        if ($documento !== null) {
+            $valores['details'] = array_merge(is_array($peticion->input('details')) ? $peticion->input('details') : [], [
+                DatosIdentidadKyc::DETALLE_TIPO => $documento['tipo'],
+                DatosIdentidadKyc::DETALLE_NUMERO => $documento['numero'],
+            ]);
+        }
+
         // Un valor enviado como arreglo también cuenta como intento de cambio (no se convierte a texto)
+        $detallesEnviados = $peticion->input('details');
+        $detallesEnviados = is_array($detallesEnviados) ? $detallesEnviados : [];
         $intento = array_filter(
             $valores,
-            function ($valor, $campo) use ($peticion) {
+            function ($valor, $campo) use ($peticion, $detallesEnviados) {
+                if ($campo === 'details') {
+                    foreach ([DatosIdentidadKyc::DETALLE_TIPO, DatosIdentidadKyc::DETALLE_NUMERO] as $detalle) {
+                        $enviado = $detallesEnviados[$detalle] ?? '';
+                        if ($enviado !== '' && (!is_scalar($enviado) || (string) $enviado !== (string) $valor[$detalle])) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }
+
                 $enviado = $peticion->input($campo);
 
                 return !is_scalar($enviado) || (string) $enviado !== (string) $valor;
@@ -85,5 +139,15 @@ class ProtegerDatosIdentidadKyc
         $peticion->merge($valores);
 
         return $siguiente($peticion);
+    }
+
+    /**
+     * Vuelve al perfil con el mensaje de error en el formato que muestra la vista original.
+     */
+    private function rechazar(string $mensaje): Response
+    {
+        return redirect('users/profile')
+            ->with('message', $mensaje)
+            ->with('alert-class', 'alert-danger');
     }
 }

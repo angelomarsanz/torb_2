@@ -37,6 +37,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Tipo de documento del perfil
+    |--------------------------------------------------------------------------
+    | Opciones del desplegable «Tipo de documento» de users/profile (se guarda la clave en user_details).
+    | tipo_kyc: tipo de documento de la verificación manual (kyc.tipos_documento) que se precarga al abrir el
+    | formulario manual; null si no equivale a ninguno (p. ej. el Rif es un registro fiscal, no un documento con
+    | fotografía): en ese caso no se precarga ni el tipo ni el número.
+    */
+    'tipos_documento_perfil' => [
+        'ci'                   => ['etiqueta' => 'CI', 'tipo_kyc' => 'cedula_identidad'],
+        'ce'                   => ['etiqueta' => 'CE', 'tipo_kyc' => 'permiso_residencia'],
+        'rif'                  => ['etiqueta' => 'Rif', 'tipo_kyc' => null],
+        'tarjeta_identidad'    => ['etiqueta' => 'Tarjeta de identidad', 'tipo_kyc' => 'cedula_identidad'],
+        'pasaporte'            => ['etiqueta' => 'Pasaporte', 'tipo_kyc' => 'pasaporte'],
+        'documento_extranjero' => ['etiqueta' => 'Documento Extranjero', 'tipo_kyc' => 'documento_extranjero'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Edición de publicaciones existentes (decisión D1)
     |--------------------------------------------------------------------------
     | Siempre se bloquea crear, completar borradores y volver a activar publicaciones.

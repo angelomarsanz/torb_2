@@ -66,6 +66,10 @@
         window.RedaDatosIdentidadBloqueados = @json(Auth::check()
             ? app(\Reda\RedaAlojamiento\Services\Kyc\DatosIdentidadKyc::class)->camposBloqueados((int) Auth::id())
             : []);
+        // Opciones y valores guardados de «Tipo de documento» y «Número de documento» del perfil
+        window.RedaPerfilDocumento = @json(Auth::check()
+            ? app(\Reda\RedaAlojamiento\Services\Kyc\DatosIdentidadKyc::class)->datosParaPerfil((int) Auth::id())
+            : null);
     </script>
 @endif
 

@@ -83,6 +83,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Services/ReinicioMediacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/ReinicioReservacionesService.php
     packages/Reda/RedaAlojamiento/src/Services/PlantillasTextoService.php
+    packages/Reda/RedaAlojamiento/src/Services/PerfilClienteAdmin.php
     packages/Reda/RedaAlojamiento/src/Services/ProcesadorTransferenciaPrivada.php
 
     packages/Reda/RedaAlojamiento/resources/sass/main.scss
@@ -98,6 +99,7 @@ PLUGIN REDA ALOJAMIENTO: GENERAL
     packages/Reda/RedaAlojamiento/src/Events/VerificacionKycEliminada.php
     packages/Reda/RedaAlojamiento/src/Exceptions/KycNoVerificadoException.php
     packages/Reda/RedaAlojamiento/src/Http/Middleware/EnsureKycVerified.php
+    packages/Reda/RedaAlojamiento/src/Http/Middleware/GuardarPerfilClienteAdmin.php
     packages/Reda/RedaAlojamiento/src/Http/Middleware/ProtegerDatosIdentidadKyc.php
     packages/Reda/RedaAlojamiento/src/Observers/BloqueoKycObserver.php
     packages/Reda/RedaAlojamiento/src/Policies/KycPolicy.php
@@ -322,6 +324,7 @@ ARCHIVOS JAVASCRIPT ADMIN
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/experiencia/configuracionPlanes.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/experiencia/opcionesTipoDeNegocios.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/alerta/indexAlertas.js
+    packages/Reda/RedaAlojamiento/resources/js/admin/vistas/cliente/camposPerfilCliente.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/plantillas/textos.js
     packages/Reda/RedaAlojamiento/resources/js/admin/general/menus/menuKycAdmin.js
     packages/Reda/RedaAlojamiento/resources/js/admin/vistas/kyc/agregarObservacionKyc.js

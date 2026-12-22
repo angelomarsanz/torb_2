@@ -32,6 +32,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Reda\RedaAlojamiento\Enums\EstadoKyc;
 use Reda\RedaAlojamiento\Models\Kyc\DocumentoKyc;
+use Reda\RedaAlojamiento\Services\Kyc\DatosIdentidadKyc;
 use Reda\RedaAlojamiento\Services\Kyc\KycService;
 use Reda\RedaAlojamiento\Services\Kyc\ValidadorKycManual;
 use Reda\RedaAlojamiento\Support\PaisesIso;
@@ -108,8 +109,10 @@ class KycUsuarioController extends Controller
     /**
      * Opciones del formulario manual: tipos de documento (con los documentos que exige cada uno), país
      * predeterminado (Venezuela, sin impedir otros países), países admitidos y límites de archivos.
+     * Incluye en datos_perfil el tipo y el número de documento guardados en el perfil del usuario (si los hay y
+     * equivalen a un tipo del KYC) para precargarlos en el formulario.
      */
-    public function opcionesManual(): JsonResponse
+    public function opcionesManual(DatosIdentidadKyc $datosIdentidad): JsonResponse
     {
         $tipos = [];
         foreach ((array) config('kyc.tipos_documento', []) as $clave => $tipo) {
@@ -127,6 +130,7 @@ class KycUsuarioController extends Controller
             'mensaje_usuario' => '',
             'respuesta'       => [
                 'tipos_documento'     => $tipos,
+                'datos_perfil'        => (object) $datosIdentidad->datosParaKycManual((int) Auth::id()),
                 'pais_predeterminado' => config('kyc.pais_predeterminado', 'VE'),
                 'paises'              => PaisesIso::codigos(),
                 'edad_minima'         => (int) config('kyc.manual.edad_minima', 18),

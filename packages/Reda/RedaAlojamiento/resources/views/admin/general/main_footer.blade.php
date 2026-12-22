@@ -77,3 +77,11 @@
 {{-- 3. Scripts de uso general del plugin --}}
 <script type="text/javascript" src="{{  asset('public/js/reda/admin/general/reda-admin-general-main.min.js') }}?v={{ time() }}"></script>
 <script type="text/javascript" src="{{  asset('public/js/reda/vistas/frontend/desgloseHuespedes.min.js') }}?v={{ time() }}"></script>
+
+@if(request()->is('admin/edit-customer/*'))
+    {{-- Campos del perfil que el formulario original no tiene (se agregan por JS y los guarda GuardarPerfilClienteAdmin) --}}
+    <script>
+        window.RedaPerfilClienteAdmin = @json(app(\Reda\RedaAlojamiento\Services\PerfilClienteAdmin::class)->datosParaFormulario((int) request()->route('id')));
+    </script>
+    <script type="text/javascript" src="{{ asset('public/js/reda/admin/vistas/cliente/camposPerfilCliente.min.js') }}?v={{ time() }}"></script>
+@endif
